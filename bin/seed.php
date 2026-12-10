@@ -59,6 +59,10 @@ foreach (SettingsService::DEFAULTS as $k => $v) {
         $settings->setIfMissing($k, $v);
     }
 }
+// The first release shipped a 77-character homepage title; replace it only if it was never edited.
+if ((array_column($settings->all(), 'setting_value', 'setting_key')['default_meta_title'] ?? null) === 'Website Design, Business Systems & KRA Services in Kenya | AlbaTech Solutions') {
+    $settings->set('default_meta_title', SettingsService::DEFAULTS['default_meta_title']);
+}
 echo "Settings: ok\n";
 
 // ---- Services ----

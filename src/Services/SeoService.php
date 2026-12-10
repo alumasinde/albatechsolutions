@@ -9,6 +9,9 @@ use App\Core\Str;
 /** Builds the `seo` array every public template receives: title, description, canonical, OG, JSON-LD. */
 final class SeoService
 {
+    /** Longest <title> we output; Google cuts off around here. */
+    private const TITLE_MAX = 70;
+
     private SettingsService $settings;
     private string $base;
 
@@ -21,7 +24,9 @@ final class SeoService
     public function page(string $path, ?string $title = null, ?string $description = null, array $schema = [], ?string $image = null, string $type = 'website'): array
     {
         $siteName = (string) $this->settings->get('site_name');
-        $fullTitle = $title ? (mb_strlen($title) <= 50 ? "$title | $siteName" : $title) : (string) $this->settings->get('default_meta_title');
+        $fullTitle = $title
+            ? (mb_strlen("$title | $siteName") <= self::TITLE_MAX ? "$title | $siteName" : $title)
+            : (string) $this->settings->get('default_meta_title');
         $image = $image ?: (string) $this->settings->get('og_image');
         return [
             'title' => $fullTitle,

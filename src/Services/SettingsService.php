@@ -37,7 +37,7 @@ final class SettingsService
         'business_hours' => 'Mon–Sat, 8:00am – 7:00pm',
         'show_prices' => '1',
         'quote_label' => 'Get a free quote',
-        'default_meta_title' => 'Website Design, Business Systems & KRA Services in Kenya | AlbaTech Solutions',
+        'default_meta_title' => 'Web Design, Business Systems & KRA Services Kenya | AlbaTech Solutions',
         'default_meta_description' => 'Websites that bring enquiries, booking, rental and POS systems with M-Pesa, and fixed-fee KRA, eTIMS and business registration help. Nairobi-based, serving all of Kenya.',
         'og_image' => 'assets/brand/og-cover.png',
         'google_site_verification' => '',
