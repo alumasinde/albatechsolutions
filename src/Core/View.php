@@ -21,7 +21,8 @@ final class View
         $debug = APP_DEBUG;
         $twig = new Environment(new FilesystemLoader(BASE_PATH . '/templates'), [
             'cache' => BASE_PATH . '/storage/cache/twig',
-            'auto_reload' => $debug,
+            // Recompile a page when its template changes, so a git pull shows up without clearing the cache
+            'auto_reload' => true,
             'debug' => $debug,
             'strict_variables' => false,
             'autoescape' => 'html',
