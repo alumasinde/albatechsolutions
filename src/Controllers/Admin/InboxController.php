@@ -9,6 +9,9 @@ use App\Core\Response;
 use App\Repositories\ConversationRepository;
 use App\Repositories\MailboxRepository;
 use App\Repositories\MessageRepository;
+use App\Repositories\SavedReplyRepository;
+use App\Repositories\WaTemplateRepository;
+use App\Services\MediaStore;
 use App\Services\InboxService;
 use App\Services\WhatsAppService;
 
@@ -39,13 +42,28 @@ final class InboxController extends Controller
         if (!$conv) {
             Response::abort(404);
         }
+        $wa = new WhatsAppService();
+        $inbox = new InboxService();
+        $msgRepo = new MessageRepository();
+        // Blue ticks for the customer when you open a WhatsApp chat with unread messages
+        if ((int) $conv['unread_count'] > 0 && $conv['channel'] === 'whatsapp' && $wa->isConfigured()) {
+            $wamid = $msgRepo->lastInboundWamid((int) $id);
+            if ($wamid) {
+                $wa->markRead($wamid);
+            }
+        }
         $convRepo->markRead((int) $id);
+        $lastWa = $msgRepo->lastWhatsAppInboundAt((int) $conv['contact_id']);
+        $windowEnds = $lastWa ? strtotime($lastWa) + 24 * 3600 : null;
         $this->view('admin/inbox/show.twig', [
             'conv' => $conv,
-            'messages' => (new MessageRepository())->forConversation((int) $id),
+            'messages' => $msgRepo->forConversation((int) $id),
             'others' => $convRepo->otherForContact((int) $conv['contact_id'], (int) $id),
-            'wa_ready' => (new WhatsAppService())->isConfigured(),
-            'wa_window_open' => (new InboxService())->whatsAppWindowOpen((int) $conv['contact_id']),
+            'wa_ready' => $wa->isConfigured(),
+            'wa_window_open' => $windowEnds !== null && $windowEnds > time(),
+            'wa_window_left' => $windowEnds !== null && $windowEnds > time() ? $windowEnds - time() : null,
+            'wa_templates' => $wa->isConfigured() ? (new WaTemplateRepository())->usable() : [],
+            'saved_replies' => (new SavedReplyRepository())->all(),
             'has_mailbox' => (bool) (new MailboxRepository())->defaultSender(),
         ]);
     }
@@ -65,6 +83,48 @@ final class InboxController extends Controller
         }
         $this->flash($result['ok'] ? 'success' : 'error', $result['message']);
         $this->redirect("/admin/inbox/$id#reply");
+    }
+
+    /** Start a WhatsApp chat with an approved template (works when the 24-hour window is closed). */
+    public function template(string $id): void
+    {
+        $this->authorize('inbox.reply');
+        $values = $this->request->input('params');
+        $result = (new InboxService())->sendTemplate((int) $id, (int) $this->request->input('template_id', 0), is_array($values) ? $values : [], (int) Auth::id());
+        $this->flash($result['ok'] ? 'success' : 'error', $result['message']);
+        $this->redirect('/admin/inbox/' . $result['conversation_id']);
+    }
+
+    /** Photos, voice notes and documents customers sent. Staff only; files never sit in the web root. */
+    public function media(string $id): void
+    {
+        $this->authorize('inbox.view');
+        $repo = new MessageRepository();
+        $msg = $repo->find((int) $id);
+        if (!$msg || !$msg['media_type']) {
+            Response::abort(404);
+        }
+        try {
+            $msg = (new InboxService())->ensureMedia($msg);
+        } catch (\Throwable $e) {
+            Response::text('Could not get this file from WhatsApp: ' . $e->getMessage(), 'text/plain', 502);
+        }
+        $path = MediaStore::absolute($msg['media_path']);
+        if (!$path) {
+            Response::abort(404);
+        }
+        $mime = MediaStore::servedType($msg['media_mime']);
+        $name = $msg['media_name'] ?: ($msg['media_type'] . '-' . $msg['id'] . '.' . MediaStore::extension($msg['media_mime']));
+        $name = preg_replace('/[^\w.\- ]+/u', '_', $name) ?: 'file';
+        $disposition = MediaStore::inline($msg['media_mime']) && !$this->request->query('download') ? 'inline' : 'attachment';
+        header('Content-Type: ' . $mime);
+        header('Content-Length: ' . filesize($path));
+        header("Content-Disposition: $disposition; filename=\"" . addcslashes($name, '"\\') . "\"; filename*=UTF-8''" . rawurlencode($name));
+        header('X-Content-Type-Options: nosniff');
+        header("Content-Security-Policy: default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'");
+        header('Cache-Control: private, max-age=86400');
+        readfile($path);
+        exit;
     }
 
     public function status(string $id): void

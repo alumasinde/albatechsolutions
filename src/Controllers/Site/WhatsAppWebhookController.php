@@ -6,6 +6,7 @@ namespace App\Controllers\Site;
 use App\Controllers\Controller;
 use App\Core\Log;
 use App\Core\Response;
+use App\Repositories\SettingRepository;
 use App\Services\InboxService;
 use App\Services\WhatsAppService;
 
@@ -31,15 +32,36 @@ final class WhatsAppWebhookController extends Controller
             Log::write('whatsapp', 'Rejected webhook: bad signature (check App Secret in Settings)');
             Response::text('Invalid signature', 'text/plain', 401);
         }
+        (new SettingRepository())->set('wa_last_webhook_at', date('Y-m-d H:i:s'));
         $payload = json_decode($raw, true);
+        $inbox = new InboxService();
         if (is_array($payload)) {
             try {
-                (new InboxService())->handleWhatsAppPayload($payload);
+                $inbox->handleWhatsAppPayload($payload);
             } catch (\Throwable $e) {
                 Log::write('whatsapp', 'Webhook processing failed: ' . $e->getMessage());
             }
         }
-        // Always 200 quickly so Meta doesn't retry and disable the webhook
-        Response::text('OK');
+        // Answer Meta straight away (slow answers make it retry and eventually disable the webhook),
+        // then download media and send any auto-reply.
+        http_response_code(200);
+        header('Content-Type: text/plain; charset=utf-8');
+        header('Content-Length: 2');
+        header('Connection: close');
+        echo 'OK';
+        if (function_exists('fastcgi_finish_request')) {
+            fastcgi_finish_request();
+        } elseif (function_exists('litespeed_finish_request')) {
+            litespeed_finish_request();
+        } else {
+            while (ob_get_level() > 0) {
+                ob_end_flush();
+            }
+            flush();
+        }
+        ignore_user_abort(true);
+        set_time_limit(120);
+        $inbox->runDeferred();
+        exit;
     }
 }

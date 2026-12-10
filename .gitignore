@@ -9,3 +9,6 @@
 /public_html/uploads/*
 !/public_html/uploads/.gitkeep
 !/public_html/uploads/.htaccess
+/storage/media/*
+!/storage/media/.gitkeep
+!/storage/media/.htaccess

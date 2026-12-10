@@ -126,17 +126,26 @@ Notes: first connect imports the last 7 days; newsletters/no-reply/auto-replies 
 The WhatsApp buttons on the site (click-to-chat) work immediately with your number in **Settings**. To also see and answer WhatsApp messages inside the admin:
 
 1. <https://developers.facebook.com> → create an app (type *Business*) → add **WhatsApp**. Add and verify your business number.
-2. Business Settings → System users → create one, assign the app, generate a **permanent token** with `whatsapp_business_messaging` + `whatsapp_business_management`.
-3. Admin → Settings → WhatsApp: paste **Phone number ID**, **access token**, **App secret** (App settings → Basic) and make up a **verify token**.
+2. Business Settings → System users → create one, assign the app, generate a **permanent token** (expiry: *Never*) with `whatsapp_business_messaging` + `whatsapp_business_management`. The temporary token on the API Setup page dies after 24 hours and WhatsApp silently stops working.
+3. Admin → Settings → WhatsApp: paste **Phone number ID**, **WhatsApp Business Account ID** (for templates), **access token**, **App secret** (App settings → Basic) and make up a **verify token**. All of these can come from `.env` instead (`WHATSAPP_*`).
 4. Meta → WhatsApp → Configuration → Webhook: callback URL `https://albatechsolutions.co.ke/webhooks/whatsapp`, same verify token, subscribe to **messages**.
-5. Use *Send test* in Settings.
+5. Send your business number a WhatsApp. Settings → WhatsApp then shows **Last event from Meta: just now**. If it ever says more than a week ago, check the webhook and the token.
 
-WhatsApp rule: you can reply freely for **24 hours** after the customer's last message. After that, Meta only allows approved templates. The inbox warns you and offers **Open in WhatsApp** (your phone) instead.
+**The 24-hour rule.** You can type replies freely for 24 hours after the customer's last WhatsApp message to you; the conversation shows how long is left. Website-form and email contacts have never messaged your number, so the WhatsApp option is switched off for them and you start the chat with a **template** instead.
+
+**Templates** (Admin → WhatsApp templates). Create them in WhatsApp Manager → Message templates (category *Utility* for enquiry replies, text only, variables like `{{1}}` are fine), wait for approval, then click **Sync from Meta**. In a conversation, pick the template, check the filled-in fields (first name, topic) and send. Meta bills each template message; ordinary replies inside the 24 hours are free. A template sent from a website enquiry goes into the customer's WhatsApp chat, so their reply lands in the same thread.
+
+**Photos, voice notes and documents** customers send are downloaded automatically and shown in the conversation (play voice notes, open PDFs, download Word files). They're kept in `storage/media`, outside the website, and only logged-in staff can open them. Files over 25 MB are skipped with a note.
+
+**Saved replies** (Admin → Saved replies). Payment details, document checklists and follow-ups, inserted with one click from the reply box. `{first_name}`, `{topic}`, `{business}`, `{hours}` and `{phone}` are filled in for you. The seed adds starters; replace the `[square bracket]` parts with your own details (Paybill etc.).
+
+**Out-of-hours auto-reply** (Settings → Opening hours & WhatsApp auto-reply). Pick your days and hours and switch it on. Customers who message outside those hours get your message straight away, at most once every 12 hours each. It's free because they messaged first.
+
+**Blue ticks.** Opening a WhatsApp conversation marks the customer's message as read on their phone.
 
 > **Your number is on the Cloud API, so the admin inbox *is* your WhatsApp for it.** The site's WhatsApp buttons still open a chat with 0792 159 806; those messages land in Admin → Inbox and you reply there.
 > - Set **Settings → Notifications** to your Gmail: every new WhatsApp chat emails you a link straight to the conversation.
 > - On your phone, open `/admin/inbox` and choose **Add to Home screen**: it opens like an app.
-> - Voice notes, photos and documents show as "[Voice note] Open WhatsApp to listen" because media download isn't built yet.
 > - Want the WhatsApp Business app on that number again? Delete it from the Cloud API in WhatsApp Manager, register it in the app, then reconnect it to the API through Meta's **coexistence** onboarding (via a provider that supports it). A number that is already API-only can't be switched to coexistence directly.
 
 ## Moving your old .env across
@@ -219,7 +228,7 @@ src/Repositories/  all SQL
 src/Services/   Inbox, Mail (IMAP/SMTP/MIME), WhatsApp, Image, SEO, Settings, Catalog, Auth
 src/Controllers/  Site/ and Admin/
 templates/      site/ and admin/ Twig templates
-storage/        logs, twig cache (not web-accessible)
+storage/        logs, twig cache, WhatsApp media (not web-accessible)
 ```
 
 ## Security (built in) and go-live checklist

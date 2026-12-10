@@ -168,5 +168,14 @@ foreach (require BASE_PATH . '/database/seeds/redirects.php' as $from => $to) {
 }
 echo "Redirects: $addedR added\n";
 
+// ---- Saved replies (only when there are none, so your edits and deletions stay) ----
+$savedRepo = new App\Repositories\SavedReplyRepository();
+if ($savedRepo->count() === 0) {
+    foreach (require BASE_PATH . '/database/seeds/saved_replies.php' as $i => $r) {
+        $savedRepo->insert(['title' => $r[0], 'body' => $r[1], 'sort_order' => ($i + 1) * 10]);
+    }
+    echo "Saved replies: added starters (edit them in Admin → Saved replies)\n";
+}
+
 $admins = (int) $db->query("SELECT COUNT(*) FROM users")->fetchColumn();
 echo $admins ? "Done.\n" : "Done. Now create your login:  php bin/create-admin.php \"Albert Masinde\" you@example.com\n";

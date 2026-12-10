@@ -64,6 +64,45 @@
     t.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) t.form.requestSubmit(); });
   });
 
+  // Saved replies: insert at the cursor, filling {first_name}, {topic} etc. from the conversation
+  $$('[data-saved-reply]').forEach(sel => sel.addEventListener('change', () => {
+    const opt = sel.selectedOptions[0];
+    const form = sel.closest('form');
+    const box = form && form.querySelector('textarea[name="body"]');
+    if (!opt || !opt.value || !box) return;
+    const text = opt.dataset.body.replace(/\{(first_name|name|topic|business|hours|phone)\}/g, (m, k) => form.dataset['fill' + k.replace('_', '').replace(/^\w/, c => c.toUpperCase())] || m);
+    const start = box.selectionStart ?? box.value.length, end = box.selectionEnd ?? box.value.length;
+    const before = box.value.slice(0, start), after = box.value.slice(end);
+    const pad = before && !/\n$/.test(before) ? '\n\n' : '';
+    box.value = before + pad + text + after;
+    const pos = (before + pad + text).length;
+    box.focus(); box.setSelectionRange(pos, pos);
+    box.dispatchEvent(new Event('input'));
+    sel.value = '';
+  }));
+
+  // Template picker: show the chosen template's fields and a live preview
+  $$('[data-template-form]').forEach(form => {
+    const select = form.querySelector('[data-template-select]');
+    const blocks = $$('[data-template]', form);
+    const preview = block => {
+      const out = block.querySelector('[data-template-preview]');
+      if (!out) return;
+      let text = out.dataset.text;
+      $$('[data-param]', block).forEach(i => { text = text.split('{{' + i.dataset.param + '}}').join(i.value || '{{' + i.dataset.param + '}}'); });
+      out.textContent = text;
+    };
+    const show = () => blocks.forEach(b => {
+      const on = select && b.dataset.template === select.value;
+      b.classList.toggle('hidden', !on);
+      $$('input', b).forEach(i => { i.disabled = !on; });
+      if (on) preview(b);
+    });
+    if (select) select.addEventListener('change', show);
+    blocks.forEach(b => $$('[data-param]', b).forEach(i => i.addEventListener('input', () => preview(b))));
+    show();
+  });
+
   // Unread badge (polls every 60s, pauses when tab hidden)
   const badges = $$('[data-unread]');
   const poll = () => {

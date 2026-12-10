@@ -23,6 +23,7 @@ final class SettingsService
         'wa_phone_number_id' => 'WHATSAPP_PHONE_NUMBER_ID',
         'wa_verify_token' => 'WHATSAPP_VERIFY_TOKEN',
         'wa_api_version' => 'WHATSAPP_GRAPH_VERSION',
+        'wa_business_account_id' => 'WHATSAPP_BUSINESS_ACCOUNT_ID',
     ];
     private const PRIVATE_PREFIXES = ['wa_'];
 
@@ -47,7 +48,14 @@ final class SettingsService
         'instagram_url' => '',
         'linkedin_url' => '',
         'tiktok_url' => '',
+        'auto_reply_enabled' => '0',
+        'auto_reply_message' => "Hi {first_name}, thanks for messaging {business}. We're closed right now (our hours: {hours}) and will reply first thing when we open. Feel free to send the details of what you need in the meantime.",
+        'hours_days' => '1,2,3,4,5,6',
+        'hours_open' => '08:00',
+        'hours_close' => '19:00',
         'wa_api_version' => 'v23.0',
+        'wa_business_account_id' => '',
+        'wa_last_webhook_at' => '',
         'wa_phone_number_id' => '',
         'wa_verify_token' => '',
         'wa_access_token' => '',

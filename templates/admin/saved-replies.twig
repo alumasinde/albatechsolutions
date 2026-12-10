@@ -1,0 +1,35 @@
+{% extends 'admin/layout.twig' %}
+{% import 'admin/macros.twig' as ui %}
+{% block title %}Saved replies{% endblock %}
+{% block content %}
+{{ ui.page_header('Saved replies', 'Answers you send often. Insert them into any reply from the "Saved reply" menu in a conversation.') }}
+
+<p class="mb-4 text-sm text-ink-500">These words are filled in for you: <code>{first_name}</code>, <code>{name}</code>, <code>{topic}</code>, <code>{business}</code>, <code>{hours}</code>, <code>{phone}</code>.</p>
+
+<details class="card p-5 mb-6" {{ errors is not empty or rows is empty ? 'open' }}>
+  <summary class="font-bold cursor-pointer">+ Add a saved reply</summary>
+  <form method="post" action="/admin/saved-replies" class="mt-4 grid gap-3">
+    {{ csrf_field() }}
+    <div><label class="field-label" for="new-title">Name (only you see this)</label><input id="new-title" name="title" required maxlength="80" class="field" value="{{ old.title ?? '' }}" placeholder="e.g. M-Pesa payment details">{% if errors.title is defined %}<p class="field-error">{{ errors.title }}</p>{% endif %}</div>
+    <div><label class="field-label" for="new-body">Message</label><textarea id="new-body" name="body" required rows="5" maxlength="4000" class="field">{{ old.body ?? '' }}</textarea>{% if errors.body is defined %}<p class="field-error">{{ errors.body }}</p>{% endif %}</div>
+    <div class="flex items-center gap-4"><label class="text-sm text-ink-500">Order <input type="number" name="sort_order" value="100" class="field w-24 inline-block ml-1"></label><button class="btn-teal btn-sm ml-auto">Add</button></div>
+  </form>
+</details>
+
+<div class="space-y-3">
+  {% for r in rows %}
+    <details id="reply-{{ r.id }}" class="card p-4">
+      <summary class="flex justify-between gap-4"><span class="font-semibold">{{ r.title }}</span><span class="text-xs text-ink-300 truncate max-w-[50%]">{{ r.body|excerpt(70) }}</span></summary>
+      <form method="post" action="/admin/saved-replies/{{ r.id }}" class="mt-4 grid gap-3">
+        {{ csrf_field() }}
+        <input name="title" required maxlength="80" class="field" value="{{ r.title }}" aria-label="Name">
+        <textarea name="body" required rows="5" maxlength="4000" class="field" aria-label="Message">{{ r.body }}</textarea>
+        <div class="flex items-center gap-4"><label class="text-sm text-ink-500">Order <input type="number" name="sort_order" value="{{ r.sort_order }}" class="field w-24 inline-block ml-1"></label><button class="btn-teal btn-sm ml-auto">Save</button></div>
+      </form>
+      <form method="post" action="/admin/saved-replies/{{ r.id }}/delete" class="mt-2" data-confirm="Delete this saved reply?">{{ csrf_field() }}<button class="text-xs text-red-600 hover:underline">Delete</button></form>
+    </details>
+  {% else %}
+    <p class="card p-8 text-center text-ink-500">No saved replies yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}
