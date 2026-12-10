@@ -15,8 +15,8 @@
         <tr class="hover:bg-mist">
           <td><a href="/admin/services/{{ r.id }}/edit" class="font-semibold hover:text-teal-700">{{ r.name }}</a>{% if r.category != 'addon' %}<a href="/services/{{ r.slug }}" target="_blank" class="block text-xs text-ink-300 hover:text-teal-700">/services/{{ r.slug }} ↗</a>{% endif %}</td>
           <td class="whitespace-nowrap">{{ cats[r.category] }}</td>
-          <td class="whitespace-nowrap">{{ r.price_from ? r.price_from|kes ~ (r.price_suffix ? ' ' ~ r.price_suffix : '') : (r.price_label ?: '—') }}{% if r.quote_only %} <span class="badge bg-amber-50 text-amber-700">Quote</span>{% endif %}</td>
-          <td class="text-ink-500">{{ r.focus_keyword ?: '—' }}</td>
+          <td class="whitespace-nowrap">{{ r.price_from ? r.price_from|kes ~ (r.price_suffix ? ' ' ~ r.price_suffix : '') : (r.price_label ?: '-') }}{% if r.quote_only %} <span class="badge bg-amber-50 text-amber-700">Quote</span>{% endif %}</td>
+          <td class="text-ink-500">{{ r.focus_keyword ?: '-' }}</td>
           <td>{% if r.category != 'addon' %}<span class="badge {{ r.seo_score >= 85 ? 'bg-teal-50 text-teal-800' : (r.seo_score >= 60 ? 'bg-amber-50 text-amber-700' : 'bg-red-50 text-red-700') }}">{{ r.seo_score }}%</span>{% endif %}</td>
           <td>{{ r.is_published ? '<span class="badge bg-teal-50 text-teal-800">Live</span>' : '<span class="badge bg-gray-100 text-gray-600">Draft</span>' }}{% if r.is_featured %} <span class="badge bg-amber-50 text-amber-700">★</span>{% endif %}</td>
           <td class="text-right"><a href="/admin/services/{{ r.id }}/edit" class="text-teal-700 hover:underline text-sm">Edit</a></td>

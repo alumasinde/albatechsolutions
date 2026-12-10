@@ -50,7 +50,7 @@
       {{ ui.input('wa_api_version', 'Graph API version', val.wa_api_version, e) }}
       {{ ui.input('wa_access_token', 'Permanent access token', '', e|merge({type: 'password', autocomplete: 'new-password', help: 'wa_access_token' in from_env ? '✓ Set in .env. Leave blank to keep using it.' : secrets_set.wa_access_token ? '✓ Saved (encrypted). Leave blank to keep.' : 'Create a System User token with whatsapp_business_messaging permission.'})) }}
       {{ ui.input('wa_app_secret', 'App secret', '', e|merge({type: 'password', autocomplete: 'new-password', help: 'wa_app_secret' in from_env ? '✓ Set in .env. Leave blank to keep using it.' : secrets_set.wa_app_secret ? '✓ Saved (encrypted). Leave blank to keep.' : 'App settings → Basic. Used to verify webhooks.'})) }}
-      {{ ui.input('wa_verify_token', 'Webhook verify token', val.wa_verify_token, e|merge({help: 'Any long random text — paste the same value in Meta.'})) }}
+      {{ ui.input('wa_verify_token', 'Webhook verify token', val.wa_verify_token, e|merge({help: 'Any long random text, paste the same value in Meta.'})) }}
       <div><p class="field-label">Webhook callback URL</p><code class="block field bg-mist select-all text-[13px] break-all">{{ webhook_url }}</code><p class="field-help">Subscribe to the <strong>messages</strong> field.</p></div>
     </div>
   </section>

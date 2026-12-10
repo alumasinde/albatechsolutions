@@ -102,7 +102,7 @@ final class InboxService
             'topic' => $topic,
             'meta' => $meta,
         ]);
-        $this->notifyTeam("New enquiry from $name — $topic", "Name: $name\nPhone: " . Phone::pretty($msisdn) . "\nEmail: " . ($email ?: '-') . "\nTopic: $topic\n\n$body\n\nOpen in admin: " . rtrim((string) \App\Core\Env::get('APP_URL'), '/') . "/admin/inbox/$id");
+        $this->notifyTeam("New enquiry from $name, $topic", "Name: $name\nPhone: " . Phone::pretty($msisdn) . "\nEmail: " . ($email ?: '-') . "\nTopic: $topic\n\n$body\n\nOpen in admin: " . rtrim((string) \App\Core\Env::get('APP_URL'), '/') . "/admin/inbox/$id");
         return $id;
     }
 

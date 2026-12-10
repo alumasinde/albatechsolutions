@@ -34,7 +34,7 @@ final class SettingsService
         'email_public' => 'info@albatechsolutions.co.ke',
         'address_locality' => 'Nairobi',
         'service_area' => 'Kenya',
-        'business_hours' => 'Mon–Sat, 8:00am – 7:00pm',
+        'business_hours' => 'Mon-Sat, 8:00am to 7:00pm',
         'show_prices' => '1',
         'quote_label' => 'Get a free quote',
         'default_meta_title' => 'Web Design, Business Systems & KRA Services Kenya | AlbaTech Solutions',

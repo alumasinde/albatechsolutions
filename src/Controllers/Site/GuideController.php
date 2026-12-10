@@ -16,7 +16,7 @@ final class GuideController extends Controller
         $guides = (new GuideRepository())->published();
         $seo = new SeoService();
         $this->view('site/guides/index.twig', [
-            'seo' => $seo->page('/guides', 'Free Guides — KRA, eTIMS, Business Registration & Websites in Kenya', 'Step-by-step guides for Kenyan businesses: filing KRA returns, eTIMS, registering a business, eCitizen services and getting your business online.', [
+            'seo' => $seo->page('/guides', 'Free Guides: KRA, eTIMS, Business Registration & Websites in Kenya', 'Step-by-step guides for Kenyan businesses: filing KRA returns, eTIMS, registering a business, eCitizen services and getting your business online.', [
                 $seo->breadcrumbs(['Home' => '/', 'Guides' => '/guides']),
             ]),
             'guides' => $guides,

@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace App\Services\Mail;
 
 /**
- * Tiny IMAP4rev1 client over PHP streams — no ext-imap needed (removed from core in PHP 8.4).
+ * Tiny IMAP4rev1 client over PHP streams, no ext-imap needed (removed from core in PHP 8.4).
  * Works with Gmail (imap.gmail.com:993 SSL + App Password), cPanel, Zoho, Outlook (basic auth where allowed).
  */
 final class ImapClient

@@ -7,7 +7,7 @@ use App\Repositories\MediaRepository;
 
 /**
  * Re-encodes every upload (strips EXIF/GPS, blocks disguised files) and writes
- * responsive WebP variants + one JPEG fallback. Typical 4 MB phone photo -> ~60–150 KB WebP.
+ * responsive WebP variants + one JPEG fallback. Typical 4 MB phone photo -> ~60-150 KB WebP.
  */
 final class ImageService
 {

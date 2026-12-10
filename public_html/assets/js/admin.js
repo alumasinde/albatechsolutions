@@ -1,4 +1,4 @@
-/* AlbaTech admin helpers — no dependencies */
+/* AlbaTech admin helpers, no dependencies */
 (() => {
   'use strict';
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));

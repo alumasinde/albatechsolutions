@@ -45,7 +45,7 @@ final class WhatsAppService
         $code = (int) ($err['code'] ?? 0);
         $msg = $err['error_data']['details'] ?? $err['message'] ?? $res['error'] ?? ('HTTP ' . $res['status']);
         if ($code === 131047) {
-            $msg = 'More than 24 hours since this customer last messaged. WhatsApp only allows approved template messages now — use "Open in WhatsApp" instead.';
+            $msg = 'More than 24 hours since this customer last messaged. WhatsApp only allows approved template messages now. Use "Open in WhatsApp" instead.';
         }
         throw new \RuntimeException('WhatsApp: ' . $msg);
     }
@@ -108,8 +108,8 @@ final class WhatsAppService
             'text' => (string) ($m['text']['body'] ?? ''),
             'button' => (string) ($m['button']['text'] ?? ''),
             'interactive' => (string) ($m['interactive']['button_reply']['title'] ?? $m['interactive']['list_reply']['title'] ?? '[Interactive reply]'),
-            'image', 'video', 'document' => '[' . ucfirst($type) . ($type === 'document' && !empty($m['document']['filename']) ? ': ' . $m['document']['filename'] : '') . ']' . (!empty($m[$type]['caption']) ? ' ' . $m[$type]['caption'] : '') . ' — open WhatsApp to view',
-            'audio' => '[Voice note] — open WhatsApp to listen',
+            'image', 'video', 'document' => '[' . ucfirst($type) . ($type === 'document' && !empty($m['document']['filename']) ? ': ' . $m['document']['filename'] : '') . ']' . (!empty($m[$type]['caption']) ? ' ' . $m[$type]['caption'] : '') . ', open WhatsApp to view',
+            'audio' => '[Voice note] Open WhatsApp to listen',
             'sticker' => '[Sticker]',
             'location' => '[Location] ' . trim(($m['location']['name'] ?? '') . ' ' . ($m['location']['address'] ?? '')) . ' https://maps.google.com/?q=' . ($m['location']['latitude'] ?? '') . ',' . ($m['location']['longitude'] ?? ''),
             'contacts' => '[Contact card] ' . ($m['contacts'][0]['name']['formatted_name'] ?? ''),

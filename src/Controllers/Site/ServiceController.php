@@ -18,24 +18,24 @@ final class ServiceController extends Controller
     private const CATEGORIES = [
         'website' => [
             'path' => '/website-design',
-            'title' => 'Website Design in Kenya — Fast, Mobile-First Websites',
+            'title' => 'Website Design in Kenya: Fast, Mobile-First Websites',
             'h1' => 'Website design in Kenya that brings you customers',
-            'intro' => 'Landing pages, business websites and online shops with M-Pesa checkout — built to load fast on mobile data, rank on Google and turn visitors into WhatsApp enquiries. Clear KES prices, live previews, and you own everything.',
+            'intro' => 'Landing pages, business websites and online shops with M-Pesa checkout, built to load fast on mobile data, rank on Google and turn visitors into WhatsApp enquiries. Clear KES prices, live previews, and you own everything.',
             'description' => 'Professional website design in Kenya: mobile-first business websites, landing pages and online shops with M-Pesa and WhatsApp. Nairobi-based, serving all of Kenya.',
             'eyebrow' => 'Website design',
         ],
         'system' => [
             'path' => '/business-systems',
-            'title' => 'Business Systems in Kenya — Booking, Rental & POS with M-Pesa',
+            'title' => 'Business Systems in Kenya: Booking, Rental & POS with M-Pesa',
             'h1' => 'Business systems that run your operations for you',
-            'intro' => 'Booking systems, rental management, POS and custom tools built for how Kenyan businesses actually work — with M-Pesa STK Push, WhatsApp and SMS alerts, and simple reports built in.',
+            'intro' => 'Booking systems, rental management, POS and custom tools built for how Kenyan businesses actually work, with M-Pesa STK Push, WhatsApp and SMS alerts, and simple reports built in.',
             'description' => 'Booking systems, rental management software, POS and custom business systems for Kenyan SMEs. M-Pesa STK Push, WhatsApp alerts and reports built in. Request a demo.',
             'eyebrow' => 'Business systems',
         ],
         'compliance' => [
             'path' => '/kra-services',
             'title' => 'KRA, eTIMS & Business Registration Services in Kenya',
-            'h1' => 'KRA, eTIMS and business registration — sorted from your phone',
+            'h1' => 'KRA, eTIMS and business registration, sorted from your phone',
             'intro' => 'KRA returns filing, KRA PIN registration, eTIMS setup, business name registration, company annual returns and eCitizen applications. Fixed fees, M-Pesa payment, confirmations sent to you on WhatsApp.',
             'description' => 'Fixed-fee KRA returns filing, KRA PIN, eTIMS registration, business name registration and eCitizen help in Kenya. Send details on WhatsApp, pay by M-Pesa, get confirmation.',
             'eyebrow' => 'KRA & registration',
@@ -47,7 +47,7 @@ final class ServiceController extends Controller
         $repo = new ServiceRepository();
         $seo = new SeoService();
         $this->view('site/services/index.twig', [
-            'seo' => $seo->page('/services', 'All Services & Prices — Websites, Systems, KRA Help', 'Every AlbaTech service with clear KES prices: website design, online shops, booking and rental systems, POS, KRA returns, eTIMS and business registration in Kenya.', [
+            'seo' => $seo->page('/services', 'All Services & Prices: Websites, Systems, KRA Help', 'Every AlbaTech service with clear KES prices: website design, online shops, booking and rental systems, POS, KRA returns, eTIMS and business registration in Kenya.', [
                 $seo->breadcrumbs(['Home' => '/', 'Services' => '/services']),
             ]),
             'groups' => [

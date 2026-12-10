@@ -53,7 +53,7 @@
         <button class="btn-teal" data-loading="Sending…">Send</button>
       </div>
       {% if conv.channel == 'whatsapp' and not wa_window_open %}
-        <p class="text-xs text-amber-700">It has been more than 24 hours since {{ who }} last messaged. WhatsApp will block a normal reply — use “Open in WhatsApp” below to message from your phone.</p>
+        <p class="text-xs text-amber-700">It has been more than 24 hours since {{ who }} last messaged. WhatsApp will block a normal reply. Use “Open in WhatsApp” below to message from your phone.</p>
       {% endif %}
     </form>
     {% endif %}

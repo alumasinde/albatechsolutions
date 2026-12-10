@@ -17,7 +17,7 @@
 {% endif %}
 
 {% for m in mailbox_errors %}
-  <div class="mb-4 rounded-xl px-4 py-3 text-sm bg-red-50 text-red-800 border border-red-200">Mailbox <strong>{{ m.label }}</strong> could not sync: {{ m.last_error }} — <a href="/admin/mailboxes/{{ m.id }}/edit" class="underline">fix it</a></div>
+  <div class="mb-4 rounded-xl px-4 py-3 text-sm bg-red-50 text-red-800 border border-red-200">Mailbox <strong>{{ m.label }}</strong> could not sync: {{ m.last_error }}. <a href="/admin/mailboxes/{{ m.id }}/edit" class="underline">fix it</a></div>
 {% endfor %}
 
 <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -25,7 +25,7 @@
     ['Unread messages', unread, '/admin/inbox?unread=1', 'text-amber-700'],
     ['Open conversations', stats.open_count ?? 0, '/admin/inbox?status=open', 'text-teal-700'],
     ['New leads (7 days)', stats.new_7d ?? 0, '/admin/inbox', 'text-ink'],
-    ['Avg first reply', response_minutes is null ? '—' : (response_minutes < 60 ? response_minutes ~ ' min' : (response_minutes / 60)|round(1) ~ ' h'), '/admin/inbox', 'text-ink']
+    ['Avg first reply', response_minutes is null ? '-' : (response_minutes < 60 ? response_minutes ~ ' min' : (response_minutes / 60)|round(1) ~ ' h'), '/admin/inbox', 'text-ink']
   ] %}
   {% for c in cards %}
     <a href="{{ c[2] }}" class="card-hover p-5"><p class="text-sm text-ink-500">{{ c[0] }}</p><p class="mt-2 font-display font-bold text-3xl {{ c[3] }}">{{ c[1] }}</p></a>

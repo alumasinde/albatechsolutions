@@ -164,9 +164,9 @@ final class SeoService
         return [
             ['ok' => $kw !== '', 'label' => 'Focus keyword set'],
             ['ok' => $has($title), 'label' => 'Keyword in SEO title'],
-            ['ok' => mb_strlen($title) >= 30 && mb_strlen($title) <= 60, 'label' => 'SEO title 30–60 characters (' . mb_strlen($title) . ')'],
+            ['ok' => mb_strlen($title) >= 30 && mb_strlen($title) <= 60, 'label' => 'SEO title 30-60 characters (' . mb_strlen($title) . ')'],
             ['ok' => $has($desc), 'label' => 'Keyword in meta description'],
-            ['ok' => mb_strlen($desc) >= 120 && mb_strlen($desc) <= 160, 'label' => 'Meta description 120–160 characters (' . mb_strlen($desc) . ')'],
+            ['ok' => mb_strlen($desc) >= 120 && mb_strlen($desc) <= 160, 'label' => 'Meta description 120-160 characters (' . mb_strlen($desc) . ')'],
             ['ok' => $kw !== '' && str_contains((string) ($s['slug'] ?? ''), explode('-', $kwSlug)[0]), 'label' => 'Keyword reflected in URL'],
             ['ok' => $has($firstPara), 'label' => 'Keyword in the first paragraph'],
             ['ok' => $words >= 300, 'label' => "Body has 300+ words ($words)"],

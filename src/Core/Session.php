@@ -10,7 +10,7 @@ final class Session
         if (session_status() === PHP_SESSION_ACTIVE) {
             return;
         }
-        // Secure cookies only when the request really is HTTPS — otherwise the browser drops the
+        // Secure cookies only when the request really is HTTPS, otherwise the browser drops the
         // cookie and logins loop (e.g. testing on http://127.0.0.1:8000 with a production .env).
         $isHttps = (($_SERVER['HTTPS'] ?? '') !== '' && $_SERVER['HTTPS'] !== 'off') || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
         $secure = $isHttps && Env::bool('SESSION_SECURE_COOKIE', true);
