@@ -11,13 +11,22 @@ final class RedirectRepository extends Repository
     public static function normalize(string $path): string
     {
         $p = parse_url(trim($path), PHP_URL_PATH) ?: '/';
-        $p = '/' . trim(strtolower(rawurldecode($p)), '/');
-        return $p;
+        $wild = str_ends_with(trim($p), '/*');
+        $p = '/' . trim(strtolower(rawurldecode($wild ? substr(trim($p), 0, -2) : $p)), '/');
+        return $wild ? rtrim($p, '/') . '/*' : $p;
     }
 
+    /** Exact match first, then wildcard rules like "/blog/*" (longest prefix wins). */
     public function findTarget(string $path): ?string
     {
-        $row = $this->one('SELECT id, to_path FROM redirects WHERE from_path = ?', [self::normalize($path)]);
+        $path = self::normalize($path);
+        $row = $this->one('SELECT id, to_path FROM redirects WHERE from_path = ?', [$path]);
+        if (!$row) {
+            $row = $this->one(
+                "SELECT id, to_path FROM redirects WHERE from_path LIKE '%/*' AND ? LIKE CONCAT(LEFT(from_path, CHAR_LENGTH(from_path) - 1), '%') ORDER BY CHAR_LENGTH(from_path) DESC LIMIT 1",
+                [$path]
+            );
+        }
         if (!$row) {
             return null;
         }

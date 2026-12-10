@@ -5,7 +5,7 @@
 {{ ui.page_header('Redirects', 'Old URLs keep their Google rankings by sending visitors to the new page (301). Changing a slug in the admin adds one automatically.') }}
 <form method="post" action="/admin/redirects" class="card p-4 mb-6 grid md:grid-cols-12 gap-3 items-end">
   {{ csrf_field() }}
-  <div class="md:col-span-4"><label class="field-label">Old path</label><input name="from_path" required class="field" placeholder="/services/old-page" value="{{ old.from_path ?? '' }}"></div>
+  <div class="md:col-span-4"><label class="field-label">Old path</label><input name="from_path" required class="field" placeholder="/services/old-page  or  /blog/*" value="{{ old.from_path ?? '' }}"></div>
   <div class="md:col-span-4"><label class="field-label">New path or full URL</label><input name="to_path" required class="field" placeholder="/services/new-page" value="{{ old.to_path ?? '' }}"></div>
   <div class="md:col-span-2"><label class="field-label">Note</label><input name="note" class="field" maxlength="150"></div>
   <button class="btn-teal md:col-span-2">Add</button>
