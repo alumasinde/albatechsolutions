@@ -1,0 +1,58 @@
+{% macro input(name, label, value, opts = {}) %}
+  {% set err = opts.errors[name] ?? null %}
+  <div class="{{ opts.wrap|default('') }}">
+    <label for="f-{{ name }}" class="field-label">{{ label }}{% if opts.required|default(false) %} <span class="text-red-500">*</span>{% endif %}</label>
+    <input id="f-{{ name }}" name="{{ name }}" type="{{ opts.type|default('text') }}" value="{{ value }}"
+      class="field {{ err ? 'border-red-400' : '' }}" {% if opts.required|default(false) %}required{% endif %}
+      {% if opts.max is defined %}maxlength="{{ opts.max }}" data-count{% endif %}
+      {% if opts.placeholder is defined %}placeholder="{{ opts.placeholder }}"{% endif %}
+      {% if opts.autocomplete is defined %}autocomplete="{{ opts.autocomplete }}"{% endif %}
+      {% if opts.attrs is defined %}{{ opts.attrs|raw }}{% endif %}>
+    {% if err %}<p class="field-error">{{ err }}</p>{% elseif opts.help is defined %}<p class="field-help">{{ opts.help|raw }}</p>{% endif %}
+  </div>
+{% endmacro %}
+
+{% macro textarea(name, label, value, opts = {}) %}
+  {% set err = opts.errors[name] ?? null %}
+  <div class="{{ opts.wrap|default('') }}">
+    <label for="f-{{ name }}" class="field-label">{{ label }}{% if opts.required|default(false) %} <span class="text-red-500">*</span>{% endif %}</label>
+    <textarea id="f-{{ name }}" name="{{ name }}" rows="{{ opts.rows|default(4) }}" class="field {{ opts.mono|default(false) ? 'font-mono text-[13px]' : '' }} {{ err ? 'border-red-400' : '' }}"
+      {% if opts.required|default(false) %}required{% endif %} {% if opts.max is defined %}maxlength="{{ opts.max }}" data-count{% endif %}
+      {% if opts.attrs is defined %}{{ opts.attrs|raw }}{% endif %}>{{ value }}</textarea>
+    {% if err %}<p class="field-error">{{ err }}</p>{% elseif opts.help is defined %}<p class="field-help">{{ opts.help|raw }}</p>{% endif %}
+  </div>
+{% endmacro %}
+
+{% macro select(name, label, value, options, opts = {}) %}
+  <div class="{{ opts.wrap|default('') }}">
+    <label for="f-{{ name }}" class="field-label">{{ label }}</label>
+    <select id="f-{{ name }}" name="{{ name }}" class="field" {% if opts.attrs is defined %}{{ opts.attrs|raw }}{% endif %}>
+      {% for k, v in options %}<option value="{{ k }}" {{ k ~ '' == value ~ '' ? 'selected' : '' }}>{{ v }}</option>{% endfor %}
+    </select>
+    {% if opts.help is defined %}<p class="field-help">{{ opts.help|raw }}</p>{% endif %}
+  </div>
+{% endmacro %}
+
+{% macro checkbox(name, label, checked, help = null) %}
+  <label class="flex items-start gap-3 cursor-pointer">
+    <input type="checkbox" name="{{ name }}" value="1" class="mt-1 w-4 h-4 accent-teal" {{ checked ? 'checked' : '' }}>
+    <span><span class="text-sm font-semibold">{{ label }}</span>{% if help %}<span class="block text-xs text-ink-500">{{ help }}</span>{% endif %}</span>
+  </label>
+{% endmacro %}
+
+{% macro channel(ch) %}
+  {% set map = {web: ['Website', 'bg-teal-50 text-teal-800'], email: ['Email', 'bg-blue-50 text-blue-800'], whatsapp: ['WhatsApp', 'bg-green-50 text-green-800']} %}
+  <span class="badge {{ map[ch][1] }}">{{ map[ch][0] }}</span>
+{% endmacro %}
+
+{% macro status(st) %}
+  {% set map = {open: 'bg-amber-50 text-amber-700', pending: 'bg-blue-50 text-blue-800', closed: 'bg-gray-100 text-gray-600'} %}
+  <span class="badge {{ map[st] }}">{{ st|capitalize }}</span>
+{% endmacro %}
+
+{% macro page_header(title, subtitle = null, actions = null) %}
+  <div class="mb-6 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+    <div><h1 class="text-2xl md:text-3xl font-bold">{{ title }}</h1>{% if subtitle %}<p class="text-ink-500 mt-1">{{ subtitle }}</p>{% endif %}</div>
+    {% if actions %}<div class="flex gap-2 flex-wrap">{{ actions|raw }}</div>{% endif %}
+  </div>
+{% endmacro %}

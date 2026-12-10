@@ -1,0 +1,27 @@
+{% extends 'site/layout.twig' %}
+{% import 'site/partials/icons.twig' as icon %}
+
+{% block content %}
+<section class="bg-ink text-white">
+  <div class="wrap py-12 md:py-16 grid lg:grid-cols-2 gap-12 items-start">
+    <div>
+      {% include 'site/partials/breadcrumbs.twig' with {crumbs: {'Home': '/', 'Contact': '/contact'}} %}
+      <h1 class="mt-4 text-3xl md:text-5xl font-bold">Let's talk about your business</h1>
+      {% if sent %}
+        <div class="mt-6 rounded-2xl bg-teal p-5" role="status">
+          <p class="font-bold text-lg">Thanks — we've got your message ✅</p>
+          <p class="mt-1 text-white/90">We'll call or WhatsApp you shortly. For anything urgent, message us directly on WhatsApp.</p>
+        </div>
+      {% endif %}
+      <p class="mt-4 text-white/75 text-[17px]">The fastest way to reach us is WhatsApp. You can also call, email, or leave your number and we'll call you back.</p>
+      <ul class="mt-8 space-y-4">
+        <li><a href="{{ wa_link('Hi AlbaTech, I would like help with: ') }}" class="flex items-center gap-4 rounded-2xl bg-white/5 border border-white/10 p-4 hover:bg-white/10" rel="noopener" data-track="wa_contact"><span class="grid place-items-center w-11 h-11 rounded-xl bg-amber text-ink">{{ icon.wa() }}</span><span><span class="block font-bold">WhatsApp</span><span class="text-white/70">{{ settings.phone_display }}</span></span></a></li>
+        <li><a href="tel:+{{ settings.whatsapp_number }}" class="flex items-center gap-4 rounded-2xl bg-white/5 border border-white/10 p-4 hover:bg-white/10" data-track="call_contact"><span class="grid place-items-center w-11 h-11 rounded-xl bg-teal text-white text-xl">☎</span><span><span class="block font-bold">Call</span><span class="text-white/70">{{ settings.phone_display }} · {{ settings.business_hours }}</span></span></a></li>
+        <li><a href="mailto:{{ settings.email_public }}" class="flex items-center gap-4 rounded-2xl bg-white/5 border border-white/10 p-4 hover:bg-white/10" data-track="email_contact"><span class="grid place-items-center w-11 h-11 rounded-xl bg-teal text-white text-xl">✉</span><span><span class="block font-bold">Email</span><span class="text-white/70 break-all">{{ settings.email_public }}</span></span></a></li>
+      </ul>
+      <p class="mt-6 text-sm text-white/60">{{ settings.address_locality }}, Kenya · We meet clients in Nairobi and Kiambu and work remotely across Kenya.</p>
+    </div>
+    <div id="contact">{% include 'site/partials/contact_form.twig' %}</div>
+  </div>
+</section>
+{% endblock %}

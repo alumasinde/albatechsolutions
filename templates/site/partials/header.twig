@@ -1,0 +1,29 @@
+{% import 'site/partials/icons.twig' as icon %}
+{% set nav = [
+  {href: '/website-design', label: 'Websites'},
+  {href: '/business-systems', label: 'Business systems'},
+  {href: '/kra-services', label: 'KRA & registration'},
+  {href: '/work', label: 'Our work'},
+  {href: '/guides', label: 'Guides'},
+  {href: '/contact', label: 'Contact'}
+] %}
+<header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-line">
+  <div class="wrap h-[68px] flex items-center justify-between gap-4">
+    {% include 'site/partials/brand.twig' %}
+    <nav class="hidden lg:flex items-center gap-7 text-[15px] font-medium text-ink-700" aria-label="Main">
+      {% for item in nav %}
+        <a href="{{ item.href }}" class="hover:text-teal {{ current_path starts with item.href ? 'text-teal' : '' }}" {% if current_path starts with item.href %}aria-current="page"{% endif %}>{{ item.label }}</a>
+      {% endfor %}
+    </nav>
+    <div class="flex items-center gap-2">
+      <a href="{{ wa_link('Hi AlbaTech, I would like help with: ') }}" class="hidden sm:inline-flex btn-amber btn-sm" data-track="wa_header" rel="noopener">{{ icon.wa('w-4 h-4') }} WhatsApp us</a>
+      <button type="button" data-menu-toggle class="lg:hidden p-2 rounded-lg hover:bg-mist" aria-expanded="false" aria-controls="mobileNav" aria-label="Open menu">
+        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav id="mobileNav" class="hidden lg:hidden border-t border-line bg-white px-4 pb-4 font-medium" aria-label="Mobile">
+    {% for item in nav %}<a href="{{ item.href }}" class="block py-3 border-b border-line last:border-0">{{ item.label }}</a>{% endfor %}
+    <a href="{{ wa_link('Hi AlbaTech, I would like help with: ') }}" class="mt-3 w-full btn-amber" rel="noopener" data-track="wa_mobile_nav">{{ icon.wa() }} WhatsApp us</a>
+  </nav>
+</header>

@@ -1,0 +1,18 @@
+{% extends 'admin/layout.twig' %}
+{% import 'admin/macros.twig' as ui %}
+{% block title %}Users{% endblock %}
+{% block content %}
+{{ ui.page_header('Users', 'Give staff their own login. Roles control what they can see.', '<a href="/admin/users/create" class="btn-teal btn-sm">+ Add user</a>') }}
+<div class="card overflow-x-auto">
+  <table class="table-atk">
+    <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Last sign-in</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      {% for u in rows %}
+        <tr><td class="font-semibold">{{ u.name }}</td><td>{{ u.email }}</td><td>{{ u.role_label }}</td><td class="text-ink-500">{{ u.last_login_at ? u.last_login_at|ago : 'Never' }}</td>
+          <td>{{ u.is_active ? '<span class="badge bg-teal-50 text-teal-800">Active</span>' : '<span class="badge bg-gray-100 text-gray-600">Disabled</span>' }}</td>
+          <td class="text-right"><a href="/admin/users/{{ u.id }}/edit" class="text-teal-700 hover:underline text-sm">Edit</a></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

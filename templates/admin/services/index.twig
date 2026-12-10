@@ -1,0 +1,30 @@
+{% extends 'admin/layout.twig' %}
+{% import 'admin/macros.twig' as ui %}
+{% block title %}Services{% endblock %}
+{% block content %}
+{{ ui.page_header('Services', 'Each service has its own page, price and SEO keyword.', '<a href="/admin/services/create" class="btn-teal btn-sm">+ New service</a>') }}
+{% set cats = {'': 'All', website: 'Websites', system: 'Systems', compliance: 'KRA & registration', bundle: 'Bundles', addon: 'Add-ons'} %}
+<div class="flex flex-wrap gap-2 mb-4">
+  {% for k, v in cats %}<a href="/admin/services{{ k ? '?category=' ~ k : '' }}" class="px-3 py-1.5 rounded-lg text-sm {{ (category ?? '') == k ? 'bg-teal text-white' : 'bg-white border border-line hover:border-teal' }}">{{ v }}</a>{% endfor %}
+</div>
+<div class="card overflow-x-auto">
+  <table class="table-atk">
+    <thead><tr><th>Service</th><th>Category</th><th>Price</th><th>Focus keyword</th><th>SEO</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      {% for r in rows %}
+        <tr class="hover:bg-mist">
+          <td><a href="/admin/services/{{ r.id }}/edit" class="font-semibold hover:text-teal-700">{{ r.name }}</a>{% if r.category != 'addon' %}<a href="/services/{{ r.slug }}" target="_blank" class="block text-xs text-ink-300 hover:text-teal-700">/services/{{ r.slug }} ↗</a>{% endif %}</td>
+          <td class="whitespace-nowrap">{{ cats[r.category] }}</td>
+          <td class="whitespace-nowrap">{{ r.price_from ? r.price_from|kes ~ (r.price_suffix ? ' ' ~ r.price_suffix : '') : (r.price_label ?: '—') }}{% if r.quote_only %} <span class="badge bg-amber-50 text-amber-700">Quote</span>{% endif %}</td>
+          <td class="text-ink-500">{{ r.focus_keyword ?: '—' }}</td>
+          <td>{% if r.category != 'addon' %}<span class="badge {{ r.seo_score >= 85 ? 'bg-teal-50 text-teal-800' : (r.seo_score >= 60 ? 'bg-amber-50 text-amber-700' : 'bg-red-50 text-red-700') }}">{{ r.seo_score }}%</span>{% endif %}</td>
+          <td>{{ r.is_published ? '<span class="badge bg-teal-50 text-teal-800">Live</span>' : '<span class="badge bg-gray-100 text-gray-600">Draft</span>' }}{% if r.is_featured %} <span class="badge bg-amber-50 text-amber-700">★</span>{% endif %}</td>
+          <td class="text-right"><a href="/admin/services/{{ r.id }}/edit" class="text-teal-700 hover:underline text-sm">Edit</a></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="7" class="text-center text-ink-500 py-10">No services yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

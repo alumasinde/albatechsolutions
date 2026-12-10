@@ -1,0 +1,16 @@
+{% extends 'admin/layout.twig' %}
+{% import 'admin/macros.twig' as ui %}
+{% block title %}Our work{% endblock %}
+{% block content %}
+{{ ui.page_header('Our work', 'Case studies build trust and rank for "[industry] website Kenya" searches.', '<a href="/admin/work/create" class="btn-teal btn-sm">+ Add project</a>') }}
+<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+  {% for r in rows %}
+    <a href="/admin/work/{{ r.id }}/edit" class="card-hover overflow-hidden">
+      <div class="aspect-[16/10] bg-mist">{% if media[r.image_id] is defined %}{{ picture(media[r.image_id], r.title, 'w-full h-full object-cover object-top') }}{% else %}<div class="h-full grid place-items-center text-ink-300 text-sm">No screenshot yet</div>{% endif %}</div>
+      <div class="p-4"><p class="font-semibold">{{ r.title }}</p><p class="text-xs text-ink-500 mt-1">{{ r.service_name ?: 'No linked service' }} · {{ r.is_published ? 'Live' : 'Draft' }}{{ r.is_featured ? ' · ★ Featured' : '' }}</p></div>
+    </a>
+  {% else %}
+    <div class="card p-10 text-center text-ink-500 sm:col-span-2 lg:col-span-3">No projects yet. <a href="/admin/work/create" class="text-teal-700 underline">Add your first one</a>.</div>
+  {% endfor %}
+</div>
+{% endblock %}

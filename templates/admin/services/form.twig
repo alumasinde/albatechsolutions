@@ -1,0 +1,97 @@
+{% extends 'admin/layout.twig' %}
+{% import 'admin/macros.twig' as ui %}
+{% block title %}{{ item.id is defined ? 'Edit ' ~ item.name : 'New service' }}{% endblock %}
+{% block content %}
+{% set v = old is not empty ? old : item %}
+{% set e = {errors: errors} %}
+<a href="/admin/services" class="text-sm text-teal-700 hover:underline">← Services</a>
+<div class="mt-2">{{ ui.page_header(item.id is defined ? item.name : 'New service', null, item.id is defined and item.category != 'addon' ? '<a href="/services/' ~ item.slug ~ '" target="_blank" class="btn-ghost btn-sm bg-white">View page ↗</a>' : null) }}</div>
+
+<form method="post" action="{{ item.id is defined ? '/admin/services/' ~ item.id : '/admin/services' }}" enctype="multipart/form-data" class="grid lg:grid-cols-12 gap-6" data-seo-form>
+  {{ csrf_field() }}
+  <div class="lg:col-span-8 space-y-6">
+    <section class="card p-5 space-y-4">
+      <h2 class="font-bold">Basics</h2>
+      <div class="grid sm:grid-cols-2 gap-4">
+        {{ ui.input('name', 'Service name', v.name ?? '', e|merge({required: true, max: 150, attrs: 'data-seo-name'})) }}
+        {{ ui.select('category', 'Category', v.category ?? 'website', {website: 'Website', system: 'Business system', compliance: 'KRA & registration', bundle: 'Bundle (e.g. Launch Kit)', addon: 'Add-on (no page)'}) }}
+      </div>
+      {{ ui.input('tagline', 'Small label above the name', v.tagline ?? '', e|merge({max: 120, help: 'e.g. "For most SMEs" or "Car hire · salons · clinics"'})) }}
+      {{ ui.textarea('summary', 'Short summary (shown on cards)', v.summary ?? '', e|merge({required: true, max: 300, rows: 2})) }}
+      {{ ui.textarea('features', 'Key features — one per line', v.features ?? '', e|merge({rows: 5, help: 'First 3 show on cards; all show on the service page.'})) }}
+      {{ ui.input('audience', 'Best for', v.audience ?? '', e|merge({max: 190})) }}
+    </section>
+
+    <section class="card p-5 space-y-4">
+      <h2 class="font-bold">Page content</h2>
+      {{ ui.textarea('body', 'Body (HTML allowed: h2, h3, p, ul, li, strong, a)', v.body ?? '', e|merge({rows: 16, mono: true, attrs: 'data-seo-body', help: 'Aim for 300+ words. Use the focus keyword in the first paragraph and add H2 sub-headings.'})) }}
+      <div>
+        <p class="field-label">Image</p>
+        {% if image %}<div class="mb-2 w-48 rounded-lg overflow-hidden border border-line">{{ picture(image, '', 'w-full h-auto') }}</div>{{ ui.checkbox('remove_image', 'Remove current image', false) }}{% endif %}
+        <input type="file" name="image" accept="image/jpeg,image/png,image/webp" class="mt-2 block text-sm">
+        <p class="field-help">JPG, PNG or WebP up to 8 MB. Automatically resized and converted to WebP.</p>
+        {% if errors.image is defined %}<p class="field-error">{{ errors.image }}</p>{% endif %}
+        {{ ui.input('image_alt', 'Image description (alt text)', '', e|merge({wrap: 'mt-3', help: 'Describe the image for Google and screen readers.'})) }}
+      </div>
+    </section>
+
+    <section id="seo" class="card p-5 space-y-4">
+      <div class="flex items-center justify-between"><h2 class="font-bold">SEO — get found on Google</h2><span class="text-xs text-ink-500">One keyword per page</span></div>
+      {{ ui.input('focus_keyword', 'Focus keyword', v.focus_keyword ?? '', e|merge({max: 100, attrs: 'data-seo-kw', help: 'The exact phrase people search, e.g. <em>booking system Kenya</em>.'})) }}
+      {{ ui.input('meta_title', 'SEO title', v.meta_title ?? '', e|merge({max: 70, attrs: 'data-seo-title', help: '30–60 characters. Start with the keyword.'})) }}
+      {{ ui.textarea('meta_description', 'Meta description', v.meta_description ?? '', e|merge({max: 170, rows: 3, attrs: 'data-seo-desc', help: '120–160 characters. Include the keyword and a reason to click.'})) }}
+      {{ ui.input('slug', 'URL slug', v.slug ?? '', e|merge({max: 160, attrs: 'data-seo-slug', help: 'Leave blank to generate from the name. Changing it on a live page breaks old links.'})) }}
+      <div class="rounded-xl border border-line p-4 bg-mist" aria-live="polite">
+        <p class="text-xs text-ink-500 mb-2">Google preview</p>
+        <p class="text-[13px] text-ink-500 truncate">{{ app_url|replace({'https://': '', 'http://': ''}) }} › services › <span data-preview-slug>{{ v.slug ?? '' }}</span></p>
+        <p class="text-[19px] text-[#1a0dab] leading-snug truncate" data-preview-title>{{ v.meta_title ?? v.name ?? '' }}</p>
+        <p class="text-[14px] text-[#4d5156] line-clamp-2" data-preview-desc>{{ v.meta_description ?? v.summary ?? '' }}</p>
+      </div>
+      {% if audit is not empty %}
+        <ul class="grid sm:grid-cols-2 gap-1.5 text-sm">{% for a in audit %}<li class="flex gap-2"><span class="{{ a.ok ? 'text-teal' : 'text-red-500' }} font-bold">{{ a.ok ? '✓' : '✕' }}</span>{{ a.label }}</li>{% endfor %}</ul>
+        <p class="text-xs text-ink-500">Checks update after you save.</p>
+      {% endif %}
+    </section>
+  </div>
+
+  <div class="lg:col-span-4 space-y-6">
+    <section class="card p-5 space-y-4 lg:sticky lg:top-6">
+      <h2 class="font-bold">Publish</h2>
+      {{ ui.checkbox('is_published', 'Published', v.is_published ?? false, 'Visible on the website') }}
+      {{ ui.checkbox('is_featured', 'Featured', v.is_featured ?? false) }}
+      {{ ui.input('sort_order', 'Sort order', v.sort_order ?? 0, e|merge({type: 'number', help: 'Lower numbers show first.'})) }}
+      <button class="btn-teal w-full">{{ item.id is defined ? 'Save changes' : 'Create service' }}</button>
+    </section>
+    <section class="card p-5 space-y-4">
+      <h2 class="font-bold">Price & CTA</h2>
+      <div class="grid grid-cols-2 gap-3">
+        {{ ui.input('price_from', 'Price from (KES)', v.price_from ?? '', e|merge({type: 'number'})) }}
+        {{ ui.input('price_suffix', 'Suffix', v.price_suffix ?? '', e|merge({placeholder: '/ month'})) }}
+      </div>
+      {{ ui.input('price_compare', 'Compare-at price (KES)', v.price_compare ?? '', e|merge({type: 'number', help: 'Optional, shown crossed out (bundles).'})) }}
+      {{ ui.checkbox('quote_only', 'Quote only — hide the price for this service', v.quote_only ?? false, 'Shows the text below (or "' ~ settings.quote_label ~ '") instead of the price.') }}
+      {{ ui.input('price_label', 'Text instead of price', v.price_label ?? '', e|merge({placeholder: settings.quote_label})) }}
+      {{ ui.input('timeline', 'Timeline', v.timeline ?? '', e|merge({placeholder: 'Ready in 7–10 days'})) }}
+      {{ ui.input('badge', 'Badge', v.badge ?? '', e|merge({placeholder: 'Most chosen'})) }}
+      {{ ui.input('cta_label', 'Button text', v.cta_label ?? '', e|merge({placeholder: 'Ask on WhatsApp'})) }}
+      {{ ui.textarea('wa_message', 'Pre-filled WhatsApp message', v.wa_message ?? '', e|merge({rows: 2, max: 300})) }}
+      {% import 'site/partials/icons.twig' as icon %}
+      <div>
+        <p class="field-label">Icon</p>
+        <div class="grid grid-cols-6 gap-2">
+          {% for key, label in {'monitor': 'Monitor', 'zap': 'Zap', 'cart': 'Cart', 'refresh': 'Refresh', 'calendar': 'Calendar', 'building': 'Building', 'receipt': 'Receipt', 'code': 'Code', 'file-text': 'File text', 'id-card': 'Id card', 'file-check': 'File check', 'briefcase': 'Briefcase', 'folder-check': 'Folder check', 'landmark': 'Landmark', 'user-file': 'User file', 'rocket': 'Rocket', 'globe': 'Globe', 'map-pin': 'Map pin', 'search': 'Search', 'shield': 'Shield', 'sparkles': 'Sparkles'} %}
+            <label class="cursor-pointer" title="{{ label }}">
+              <input type="radio" name="icon" value="{{ key }}" class="peer sr-only" {{ (v.name is defined ? service_icon(v) : (v.icon ?? '')) == key ? 'checked' }}>
+              <span class="grid place-items-center h-11 rounded-lg border border-line text-ink-500 peer-checked:border-teal peer-checked:bg-teal-50 peer-checked:text-teal-700 hover:border-teal">{{ icon.svc(key, 'w-5 h-5') }}</span>
+            </label>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+  </div>
+</form>
+
+{% if item.id is defined %}
+  <form method="post" action="/admin/services/{{ item.id }}/delete" class="mt-6" data-confirm="Delete {{ item.name }}? The page will stop showing on the website.">{{ csrf_field() }}<button class="text-sm text-red-600 hover:underline">Delete this service</button></form>
+{% endif %}
+{% endblock %}

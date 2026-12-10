@@ -1,0 +1,20 @@
+{% extends 'site/layout.twig' %}
+{% block content %}
+<section class="wrap py-14 md:py-20 max-w-3xl">
+  <h1 class="text-3xl md:text-4xl font-bold">Terms of service</h1>
+  <div class="prose-atk mt-6">
+    <h2>Quotes and payment</h2>
+    <p>Every project starts with a written scope and a fixed price in KES. Projects are paid in milestones (normally 50% to start, 30% at preview approval and 20% at launch). Fixed-fee compliance services are paid upfront. Government fees are charged at cost.</p>
+    <h2>Changes</h2>
+    <p>Work outside the agreed scope is quoted separately before it starts.</p>
+    <h2>Ownership</h2>
+    <p>Once paid in full, you own your website content, design and domain. Systems licensed monthly remain our software, and your data remains yours and can be exported.</p>
+    <h2>Compliance services</h2>
+    <p>{{ settings.site_name }} is an independent service provider, not a government agency. We submit applications using the information you provide; approvals and decisions rest with the relevant authority. You are responsible for the accuracy of the information you give us.</p>
+    <h2>Support</h2>
+    <p>Websites include 30 days of free fixes after launch. Ongoing support is available through a care plan.</p>
+    <h2>Contact</h2>
+    <p>Questions about these terms: <a href="mailto:{{ settings.email_public }}">{{ settings.email_public }}</a>.</p>
+  </div>
+</section>
+{% endblock %}

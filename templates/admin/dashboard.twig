@@ -1,0 +1,106 @@
+{% extends 'admin/layout.twig' %}
+{% import 'admin/macros.twig' as ui %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+{{ ui.page_header('Karibu, ' ~ auth_user().name|split(' ')|first ~ ' 👋', 'Here is what is happening with your enquiries.', '<a href="/admin/inbox" class="btn-teal btn-sm">Open inbox</a>') }}
+
+{% set pending_setup = setup|filter(s => not s.done) %}
+{% if pending_setup is not empty %}
+  <div class="mb-6 rounded-2xl bg-white border border-line p-5">
+    <p class="font-bold">Finish setting up ({{ setup|length - pending_setup|length }}/{{ setup|length }})</p>
+    <ul class="mt-3 grid sm:grid-cols-2 gap-2 text-sm">
+      {% for s in setup %}
+        <li class="flex items-center gap-2">{% if s.done %}<span class="text-teal font-bold">✓</span><span class="text-ink-500 line-through">{{ s.label }}</span>{% else %}<span class="w-4 h-4 rounded-full border-2 border-amber"></span><a href="{{ s.href }}" class="text-teal-700 hover:underline">{{ s.label }}</a>{% endif %}</li>
+      {% endfor %}
+    </ul>
+  </div>
+{% endif %}
+
+{% for m in mailbox_errors %}
+  <div class="mb-4 rounded-xl px-4 py-3 text-sm bg-red-50 text-red-800 border border-red-200">Mailbox <strong>{{ m.label }}</strong> could not sync: {{ m.last_error }} — <a href="/admin/mailboxes/{{ m.id }}/edit" class="underline">fix it</a></div>
+{% endfor %}
+
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+  {% set cards = [
+    ['Unread messages', unread, '/admin/inbox?unread=1', 'text-amber-700'],
+    ['Open conversations', stats.open_count ?? 0, '/admin/inbox?status=open', 'text-teal-700'],
+    ['New leads (7 days)', stats.new_7d ?? 0, '/admin/inbox', 'text-ink'],
+    ['Avg first reply', response_minutes is null ? '—' : (response_minutes < 60 ? response_minutes ~ ' min' : (response_minutes / 60)|round(1) ~ ' h'), '/admin/inbox', 'text-ink']
+  ] %}
+  {% for c in cards %}
+    <a href="{{ c[2] }}" class="card-hover p-5"><p class="text-sm text-ink-500">{{ c[0] }}</p><p class="mt-2 font-display font-bold text-3xl {{ c[3] }}">{{ c[1] }}</p></a>
+  {% endfor %}
+</div>
+
+<div class="mt-6 grid lg:grid-cols-3 gap-6">
+  <section class="card p-5 lg:col-span-2">
+    <div class="flex items-center justify-between"><h2 class="font-bold">Incoming messages · last 14 days</h2>
+      <div class="flex gap-3 text-xs"><span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-teal inline-block"></i>Website</span><span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-[#25D366] inline-block"></i>WhatsApp</span><span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-amber inline-block"></i>Email</span></div>
+    </div>
+    <div class="mt-5 h-48 flex items-end gap-1.5" role="img" aria-label="Bar chart of incoming messages per day">
+      {% for d in daily %}
+        <div class="flex-1 flex flex-col items-center gap-1 h-full justify-end group relative">
+          <div class="w-full flex flex-col justify-end rounded-t overflow-hidden" style="height: {{ (d.total / max * 100)|round }}%">
+            {% if d.email %}<div class="bg-amber" style="flex: {{ d.email }}"></div>{% endif %}
+            {% if d.whatsapp %}<div class="bg-[#25D366]" style="flex: {{ d.whatsapp }}"></div>{% endif %}
+            {% if d.web %}<div class="bg-teal" style="flex: {{ d.web }}"></div>{% endif %}
+          </div>
+          {% if d.total == 0 %}<div class="w-full h-0.5 bg-line rounded"></div>{% endif %}
+          <span class="absolute -top-6 hidden group-hover:block text-xs bg-ink text-white rounded px-1.5 py-0.5 whitespace-nowrap">{{ d.total }}</span>
+          <span class="text-[10px] text-ink-300 {{ loop.index is odd ? '' : 'invisible sm:visible' }}">{{ d.label|split(' ')|first }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="card p-5">
+    <h2 class="font-bold">Leads by channel · 30 days</h2>
+    {% set total = (by_channel.web + by_channel.whatsapp + by_channel.email) ?: 1 %}
+    <ul class="mt-4 space-y-4 text-sm">
+      {% for key, label in {web: 'Website form', whatsapp: 'WhatsApp', email: 'Email'} %}
+        <li><div class="flex justify-between"><span>{{ label }}</span><span class="font-semibold">{{ by_channel[key] }}</span></div>
+          <div class="mt-1.5 h-2 rounded-full bg-mist overflow-hidden"><div class="h-full rounded-full {{ key == 'web' ? 'bg-teal' : (key == 'whatsapp' ? 'bg-[#25D366]' : 'bg-amber') }}" style="width: {{ (by_channel[key] / total * 100)|round }}%"></div></div></li>
+      {% endfor %}
+    </ul>
+    {% if by_topic is not empty %}
+      <h3 class="mt-6 font-bold text-sm">What people ask for</h3>
+      <ul class="mt-2 space-y-1.5 text-sm">{% for t in by_topic %}<li class="flex justify-between"><span class="text-ink-700">{{ t.topic }}</span><span class="font-semibold">{{ t.n }}</span></li>{% endfor %}</ul>
+    {% endif %}
+  </section>
+</div>
+
+<div class="mt-6 grid lg:grid-cols-3 gap-6">
+  <section class="card lg:col-span-2 overflow-hidden">
+    <div class="p-5 flex items-center justify-between"><h2 class="font-bold">Latest messages</h2><a href="/admin/inbox" class="text-sm text-teal-700 hover:underline">View all</a></div>
+    {% if recent is empty %}
+      <p class="px-5 pb-6 text-sm text-ink-500">No messages yet. Website enquiries, WhatsApp chats and emails will appear here.</p>
+    {% else %}
+      <ul class="divide-y divide-line">
+        {% for m in recent %}
+          <li><a href="/admin/inbox/{{ m.conversation_id }}" class="flex gap-3 px-5 py-3 hover:bg-mist">
+            <span class="mt-0.5">{{ ui.channel(m.channel) }}</span>
+            <span class="flex-1 min-w-0"><span class="block font-semibold truncate">{{ m.contact_name ?: (m.contact_email ?: m.contact_phone|phone) }}</span><span class="block text-sm text-ink-500 truncate">{{ m.body }}</span></span>
+            <span class="text-xs text-ink-300 whitespace-nowrap">{{ m.created_at|ago }}</span>
+          </a></li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </section>
+  <section class="card p-5">
+    <h2 class="font-bold">SEO checklist</h2>
+    <p class="text-sm text-ink-500 mt-1">{{ service_count }} published services · {{ project_count }} case studies</p>
+    {% if seo_issues is empty %}
+      <p class="mt-4 text-sm text-teal-700">✓ All published service pages pass the main SEO checks.</p>
+    {% else %}
+      <ul class="mt-4 space-y-2 text-sm">
+        {% for s in seo_issues %}<li class="flex justify-between gap-2"><a href="/admin/services/{{ s.id }}/edit#seo" class="text-teal-700 hover:underline truncate">{{ s.name }}</a><span class="font-semibold {{ s.score < 60 ? 'text-red-600' : 'text-amber-700' }}">{{ s.score }}%</span></li>{% endfor %}
+      </ul>
+    {% endif %}
+    <div class="mt-5 pt-4 border-t border-line text-sm space-y-1.5">
+      <a href="/sitemap.xml" target="_blank" class="block text-teal-700 hover:underline">View sitemap.xml ↗</a>
+      <a href="https://search.google.com/search-console" target="_blank" rel="noopener" class="block text-teal-700 hover:underline">Google Search Console ↗</a>
+      <a href="https://business.google.com" target="_blank" rel="noopener" class="block text-teal-700 hover:underline">Google Business Profile ↗</a>
+    </div>
+  </section>
+</div>
+{% endblock %}

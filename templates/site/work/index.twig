@@ -1,0 +1,20 @@
+{% extends 'site/layout.twig' %}
+{% import 'site/partials/cards.twig' as cards %}
+
+{% block content %}
+<section class="bg-ink text-white">
+  <div class="wrap py-12 md:py-16">
+    {% include 'site/partials/breadcrumbs.twig' with {crumbs: {'Home': '/', 'Our work': '/work'}} %}
+    <h1 class="mt-4 text-3xl md:text-5xl font-bold max-w-3xl">Websites and systems we've built for Kenyan businesses</h1>
+    <p class="mt-4 text-white/75 text-[17px] max-w-2xl">Real projects with M-Pesa payments, WhatsApp, bookings and admin dashboards.</p>
+  </div>
+</section>
+<section class="wrap py-14 md:py-20">
+  {% if projects is empty %}
+    <p class="text-ink-500">New case studies are on the way. <a href="{{ wa_link('Hi AlbaTech, can you share examples of your work?') }}" class="text-teal-700 underline">Ask us on WhatsApp</a> for examples relevant to your business.</p>
+  {% else %}
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">{% for p in projects %}{{ cards.project(p, media) }}{% endfor %}</div>
+  {% endif %}
+</section>
+{% include 'site/partials/cta.twig' with {cta_title: 'Want something like this for your business?'} %}
+{% endblock %}

@@ -1,0 +1,71 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Repositories;
+
+final class ServiceRepository extends Repository
+{
+    protected string $table = 'services';
+    protected array $fillable = [
+        'category', 'name', 'slug', 'tagline', 'summary', 'body', 'features', 'audience', 'price_from', 'price_compare',
+        'price_suffix', 'price_label', 'quote_only', 'timeline', 'badge', 'cta_label', 'wa_message', 'icon', 'image_id',
+        'meta_title', 'meta_description', 'focus_keyword', 'sort_order', 'is_featured', 'is_published',
+    ];
+
+    public function published(?string $category = null): array
+    {
+        $sql = 'SELECT * FROM services WHERE is_published = 1 AND deleted_at IS NULL';
+        $params = [];
+        if ($category) {
+            $sql .= ' AND category = ?';
+            $params[] = $category;
+        }
+        return $this->many($sql . ' ORDER BY sort_order, id', $params);
+    }
+
+    public function findPublishedBySlug(string $slug): ?array
+    {
+        return $this->one("SELECT * FROM services WHERE slug = ? AND is_published = 1 AND category <> 'addon' AND deleted_at IS NULL", [$slug]);
+    }
+
+    public function related(array $service, int $limit = 3): array
+    {
+        $stmt = $this->db->prepare("SELECT * FROM services WHERE category = ? AND id <> ? AND is_published = 1 AND category <> 'addon' AND deleted_at IS NULL ORDER BY sort_order LIMIT ?");
+        $stmt->bindValue(1, $service['category']);
+        $stmt->bindValue(2, (int) $service['id'], \PDO::PARAM_INT);
+        $stmt->bindValue(3, $limit, \PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchAll();
+    }
+
+    public function adminList(?string $category = null, string $q = ''): array
+    {
+        $sql = 'SELECT * FROM services WHERE deleted_at IS NULL';
+        $params = [];
+        if ($category) {
+            $sql .= ' AND category = ?';
+            $params[] = $category;
+        }
+        if ($q !== '') {
+            $sql .= ' AND (name LIKE ? OR focus_keyword LIKE ?)';
+            $params[] = "%$q%";
+            $params[] = "%$q%";
+        }
+        return $this->many($sql . " ORDER BY FIELD(category,'website','system','compliance','bundle','addon'), sort_order, id", $params);
+    }
+
+    public function forSelect(): array
+    {
+        return $this->many("SELECT id, name, category FROM services WHERE deleted_at IS NULL AND category <> 'addon' ORDER BY category, sort_order");
+    }
+
+    public function sitemapRows(): array
+    {
+        return $this->many("SELECT slug, updated_at FROM services WHERE is_published = 1 AND category <> 'addon' AND deleted_at IS NULL ORDER BY sort_order");
+    }
+
+    public function countPublished(): int
+    {
+        return (int) $this->scalar('SELECT COUNT(*) FROM services WHERE is_published = 1 AND deleted_at IS NULL');
+    }
+}

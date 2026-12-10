@@ -1,0 +1,50 @@
+{% extends 'admin/layout.twig' %}
+{% import 'admin/macros.twig' as ui %}
+{% block title %}Inbox{% endblock %}
+{% block content %}
+{% set fetch_btn %}{% if mailboxes is not empty %}<form method="post" action="/admin/inbox/fetch-mail">{{ csrf_field() }}<button class="btn-ghost btn-sm bg-white" data-loading="Checking…">↻ Check email now</button></form>{% endif %}{% endset %}
+{{ ui.page_header('Inbox', 'Website enquiries, WhatsApp chats and email in one place.', fetch_btn) }}
+
+<form method="get" class="card p-3 mb-4 flex flex-col md:flex-row gap-2 md:items-center">
+  <input type="search" name="q" value="{{ filters.q }}" placeholder="Search name, phone, email, subject…" class="field md:flex-1">
+  <select name="channel" class="field md:w-40"><option value="">All channels</option>{% for k, v in {web: 'Website', whatsapp: 'WhatsApp', email: 'Email'} %}<option value="{{ k }}" {{ filters.channel == k ? 'selected' }}>{{ v }}</option>{% endfor %}</select>
+  <select name="status" class="field md:w-36"><option value="">Any status</option>{% for s in ['open', 'pending', 'closed'] %}<option value="{{ s }}" {{ filters.status == s ? 'selected' }}>{{ s|capitalize }}</option>{% endfor %}</select>
+  <label class="flex items-center gap-2 text-sm px-2"><input type="checkbox" name="unread" value="1" class="accent-teal" {{ filters.unread ? 'checked' }}> Unread</label>
+  <button class="btn-teal btn-sm">Filter</button>
+</form>
+
+<div class="card overflow-hidden">
+  {% if list.rows is empty %}
+    <div class="p-10 text-center text-ink-500">
+      <p class="font-semibold text-ink">No conversations{{ filters|filter(v => v)|length ? ' match these filters' : ' yet' }}.</p>
+      <p class="text-sm mt-1">New website enquiries appear instantly. Connect <a href="/admin/mailboxes" class="text-teal-700 underline">a mailbox</a> and <a href="/admin/settings#whatsapp" class="text-teal-700 underline">WhatsApp</a> to bring those in too.</p>
+    </div>
+  {% else %}
+    <ul class="divide-y divide-line">
+      {% for c in list.rows %}
+        <li><a href="/admin/inbox/{{ c.id }}" class="flex gap-3 px-4 md:px-5 py-4 hover:bg-mist {{ c.unread_count ? 'bg-amber-50/40' : '' }}">
+          <span class="grid place-items-center w-10 h-10 shrink-0 rounded-full {{ c.channel == 'whatsapp' ? 'bg-green-100 text-green-800' : (c.channel == 'email' ? 'bg-blue-100 text-blue-800' : 'bg-teal-100 text-teal-800') }} font-bold">{{ (c.contact_name ?: c.contact_email ?: '?')|first|upper }}</span>
+          <span class="flex-1 min-w-0">
+            <span class="flex items-center gap-2 flex-wrap">
+              <span class="{{ c.unread_count ? 'font-bold' : 'font-semibold' }} truncate">{{ c.contact_name ?: (c.contact_email ?: c.contact_phone|phone) }}</span>
+              {{ ui.channel(c.channel) }} {{ ui.status(c.status) }}
+              {% if c.unread_count %}<span class="badge bg-amber text-ink">{{ c.unread_count }} new</span>{% endif %}
+            </span>
+            {% if c.subject %}<span class="block text-sm font-medium text-ink-700 truncate mt-0.5">{{ c.subject }}</span>{% endif %}
+            <span class="block text-sm text-ink-500 truncate">{{ c.preview }}</span>
+          </span>
+          <span class="text-xs text-ink-300 whitespace-nowrap">{{ c.last_message_at|ago }}</span>
+        </a></li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+</div>
+
+{% if list.pages > 1 %}
+  <nav class="mt-4 flex gap-2 justify-center" aria-label="Pagination">
+    {% for p in 1..list.pages %}
+      <a href="?{{ {q: filters.q, channel: filters.channel, status: filters.status, unread: filters.unread ? 1 : null, page: p}|filter(v => v)|url_encode }}" class="px-3 py-1.5 rounded-lg text-sm {{ p == list.page ? 'bg-teal text-white' : 'bg-white border border-line' }}">{{ p }}</a>
+    {% endfor %}
+  </nav>
+{% endif %}
+{% endblock %}

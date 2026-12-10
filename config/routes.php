@@ -1,0 +1,78 @@
+<?php
+declare(strict_types=1);
+
+use App\Controllers\Admin;
+use App\Controllers\Site;
+use App\Middleware\AuthMiddleware;
+use App\Middleware\GuestMiddleware;
+
+/** @var App\Core\Router $router */
+
+// ---------- Public site ----------
+$router->get('/', [Site\HomeController::class, 'index']);
+$router->get('/services', [Site\ServiceController::class, 'index']);
+$router->get('/services/{slug}', [Site\ServiceController::class, 'show']);
+$router->get('/website-design', [Site\ServiceController::class, 'websites']);
+$router->get('/business-systems', [Site\ServiceController::class, 'systems']);
+$router->get('/kra-services', [Site\ServiceController::class, 'compliance']);
+$router->get('/work', [Site\WorkController::class, 'index']);
+$router->get('/work/{slug}', [Site\WorkController::class, 'show']);
+$router->get('/about', [Site\PageController::class, 'about']);
+$router->get('/privacy', [Site\PageController::class, 'privacy']);
+$router->get('/terms', [Site\PageController::class, 'terms']);
+$router->get('/data-deletion', [Site\PageController::class, 'dataDeletion']);
+$router->get('/guides', [Site\GuideController::class, 'index']);
+$router->get('/guides/{slug}', [Site\GuideController::class, 'show']);
+$router->get('/contact', [Site\ContactController::class, 'show']);
+$router->post('/contact', [Site\ContactController::class, 'submit']);
+$router->get('/sitemap.xml', [Site\SeoController::class, 'sitemap']);
+$router->get('/robots.txt', [Site\SeoController::class, 'robots']);
+
+// WhatsApp Cloud API webhook (no CSRF; verified by signature)
+$router->get('/webhooks/whatsapp', [Site\WhatsAppWebhookController::class, 'verify']);
+$router->post('/webhooks/whatsapp', [Site\WhatsAppWebhookController::class, 'receive']);
+
+// ---------- Admin ----------
+$guest = [GuestMiddleware::class];
+$auth = [AuthMiddleware::class];
+
+$loginPath = AuthMiddleware::loginPath(); // set LOGIN_PATH in .env to hide it (e.g. /portal-access)
+$router->get($loginPath, [Admin\AuthController::class, 'showLogin'], $guest);
+$router->post($loginPath, [Admin\AuthController::class, 'login'], $guest);
+$router->post('/admin/logout', [Admin\AuthController::class, 'logout'], $auth);
+
+$router->get('/admin', [Admin\DashboardController::class, 'index'], $auth);
+
+$router->get('/admin/inbox', [Admin\InboxController::class, 'index'], $auth);
+$router->get('/admin/inbox/{id}', [Admin\InboxController::class, 'show'], $auth);
+$router->post('/admin/inbox/{id}/reply', [Admin\InboxController::class, 'reply'], $auth);
+$router->post('/admin/inbox/{id}/status', [Admin\InboxController::class, 'status'], $auth);
+$router->post('/admin/inbox/{id}/delete', [Admin\InboxController::class, 'destroy'], $auth);
+$router->post('/admin/inbox/fetch-mail', [Admin\InboxController::class, 'fetchMail'], $auth);
+$router->get('/admin/inbox/unread.json', [Admin\InboxController::class, 'unreadCount'], $auth);
+
+foreach (['services' => Admin\ServiceAdminController::class, 'work' => Admin\WorkAdminController::class, 'guides' => Admin\GuideAdminController::class, 'users' => Admin\UserController::class, 'mailboxes' => Admin\MailboxController::class] as $seg => $ctrl) {
+    $router->get("/admin/$seg", [$ctrl, 'index'], $auth);
+    $router->get("/admin/$seg/create", [$ctrl, 'create'], $auth);
+    $router->post("/admin/$seg", [$ctrl, 'store'], $auth);
+    $router->get("/admin/$seg/{id}/edit", [$ctrl, 'edit'], $auth);
+    $router->post("/admin/$seg/{id}", [$ctrl, 'update'], $auth);
+    $router->post("/admin/$seg/{id}/delete", [$ctrl, 'destroy'], $auth);
+}
+$router->post('/admin/mailboxes/{id}/test', [Admin\MailboxController::class, 'test'], $auth);
+
+$router->get('/admin/faqs', [Admin\FaqAdminController::class, 'index'], $auth);
+$router->post('/admin/faqs', [Admin\FaqAdminController::class, 'store'], $auth);
+$router->post('/admin/faqs/{id}', [Admin\FaqAdminController::class, 'update'], $auth);
+$router->post('/admin/faqs/{id}/delete', [Admin\FaqAdminController::class, 'destroy'], $auth);
+
+$router->get('/admin/redirects', [Admin\RedirectController::class, 'index'], $auth);
+$router->post('/admin/redirects', [Admin\RedirectController::class, 'store'], $auth);
+$router->post('/admin/redirects/{id}/delete', [Admin\RedirectController::class, 'destroy'], $auth);
+
+$router->get('/admin/settings', [Admin\SettingsController::class, 'edit'], $auth);
+$router->post('/admin/settings', [Admin\SettingsController::class, 'update'], $auth);
+$router->post('/admin/settings/whatsapp-test', [Admin\SettingsController::class, 'testWhatsApp'], $auth);
+
+$router->get('/admin/account', [Admin\AccountController::class, 'edit'], $auth);
+$router->post('/admin/account', [Admin\AccountController::class, 'update'], $auth);

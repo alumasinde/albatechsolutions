@@ -1,0 +1,22 @@
+# Uploaded images only. Nothing here may execute.
+Options -Indexes -ExecCGI
+<IfModule mod_php.c>
+  php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+  php_flag engine off
+</IfModule>
+<IfModule mod_php8.c>
+  php_flag engine off
+</IfModule>
+# Deny everything that is not an image (blocks .php, .phtml, .phar, .html, .svg …)
+<FilesMatch ".*">
+  Require all denied
+</FilesMatch>
+<FilesMatch "\.(webp|jpe?g|png|avif)$">
+  Require all granted
+</FilesMatch>
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set Content-Security-Policy "default-src 'none'"
+</IfModule>

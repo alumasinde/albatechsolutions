@@ -1,0 +1,49 @@
+{% extends 'site/layout.twig' %}
+{% import 'site/partials/cards.twig' as cards %}
+{% import 'site/partials/icons.twig' as icon %}
+
+{% block content %}
+<section class="relative overflow-hidden bg-ink text-white">
+  <div class="hero-glow" aria-hidden="true"></div>
+  <div class="relative wrap py-12 md:py-20">
+    {% include 'site/partials/breadcrumbs.twig' with {crumbs: {'Home': '/', 'Services': '/services', (meta.eyebrow): meta.path}} %}
+    <p class="mt-6 text-sm font-bold uppercase tracking-widest text-amber">{{ meta.eyebrow }}</p>
+    <h1 class="mt-2 text-3xl md:text-5xl font-bold max-w-3xl leading-tight">{{ meta.h1 }}</h1>
+    <p class="mt-4 text-white/75 text-[17px] max-w-2xl leading-relaxed">{{ meta.intro }}</p>
+    <div class="mt-8 flex flex-col sm:flex-row gap-3">
+      <a href="{{ wa_link('Hi AlbaTech, I need help with ' ~ meta.eyebrow|lower ~ ': ') }}" class="btn-amber px-6 py-4" data-track="wa_cat_{{ key }}" rel="noopener">{{ icon.wa() }} Ask on WhatsApp</a>
+      <a href="#options" class="btn-ghost-light px-6 py-4">See options{{ prices_on ? ' & prices' : '' }}</a>
+    </div>
+  </div>
+</section>
+
+<section id="options" class="wrap py-16 md:py-20">
+  {% if key == 'compliance' %}
+    <ul class="divide-y divide-line rounded-2xl border border-line bg-white overflow-hidden max-w-4xl">{% for s in items %}{{ cards.row(s) }}{% endfor %}</ul>
+    <p class="mt-6 text-xs text-ink-500 border-l-2 border-amber pl-3 max-w-3xl">{{ settings.site_name }} is an independent service provider, not KRA, BRS or a government office. Government fees, where they apply, are charged at cost.</p>
+  {% else %}
+    <div class="snap-row cols-4">{% for s in items %}{{ key == 'system' ? cards.system(s) : cards.product(s) }}{% endfor %}</div>
+  {% endif %}
+
+  {% if addons is not empty %}
+    <div class="mt-8 rounded-2xl bg-mist border border-line p-6 md:p-8">
+      <h2 class="font-bold text-lg">Optional add-ons</h2>
+      <ul class="mt-4 grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
+        {% for a in addons %}<li class="bg-white rounded-xl border border-line p-4"><p class="font-semibold">{{ a.name }}</p><p class="text-ink-500 mt-0.5">{{ price_visible(a) ? a.price_from|kes ~ ' ' ~ a.price_suffix : (a.price_label ?: settings.quote_label) }}</p><p class="text-xs text-ink-500 mt-1">{{ a.summary }}</p></li>{% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+</section>
+
+{% if bundle and key != 'system' %}
+<section class="wrap pb-6">
+  <div class="rounded-2xl border-2 border-teal bg-teal-50/60 p-6 md:p-8 md:flex md:items-center md:justify-between gap-6">
+    <div><p class="font-bold text-lg">Starting a new business?</p><p class="text-ink-500">The {{ bundle.name }} covers registration, KRA PIN, eTIMS and a website{{ price_visible(bundle) ? ' for ' ~ bundle.price_from|kes : ' in one fixed price' }}.</p></div>
+    <a href="/services/{{ bundle.slug }}" class="mt-4 md:mt-0 btn-teal shrink-0">See the {{ bundle.name }}</a>
+  </div>
+</section>
+{% endif %}
+
+{% include 'site/partials/faq.twig' %}
+{% include 'site/partials/cta.twig' %}
+{% endblock %}

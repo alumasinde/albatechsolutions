@@ -1,32 +1,33 @@
 {
-  "name": "albatech/albatechsolutions",
-  "description": "AlbaTech Solutions website",
+  "name": "albatech/website",
+  "description": "AlbaTech Solutions website + admin (PHP, Twig, MySQL)",
   "type": "project",
+  "license": "proprietary",
   "require": {
-    "php": "^8.2",
-    "ext-pdo": "*",
+    "php": ">=8.1",
     "ext-pdo_mysql": "*",
-    "vlucas/phpdotenv": "^5.7"
+    "ext-gd": "*",
+    "ext-curl": "*",
+    "ext-sodium": "*",
+    "ext-mbstring": "*",
+    "ext-openssl": "*",
+    "twig/twig": "^3.10"
   },
   "autoload": {
     "psr-4": {
-      "AlbaTech\\": "app/"
+      "App\\": "src/"
     }
   },
   "scripts": {
-    "test": "php bin/run-tests.php",
-    "build:css": "php bin/build-css.php",
     "serve": [
-        "Composer\\Config::disableProcessTimeout",
-        "php -S albatechsolution.test:8000 -t public"
+      "Composer\\Config::disableProcessTimeout",
+      "php -S 127.0.0.1:8000 -t public_html public_html/index.php"
     ],
-    "serve:lan": [
-        "Composer\\Config::disableProcessTimeout",
-        "php -S 0.0.0.0:8000 -t public"
-    ]
+    "migrate": "php bin/migrate.php up",
+    "seed": "php bin/seed.php"
   },
   "config": {
-    "sort-packages": true,
-    "optimize-autoloader": true
+    "optimize-autoloader": true,
+    "sort-packages": true
   }
 }

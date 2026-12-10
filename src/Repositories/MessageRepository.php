@@ -1,0 +1,65 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Repositories;
+
+final class MessageRepository extends Repository
+{
+    protected string $table = 'messages';
+    protected array $fillable = ['conversation_id', 'direction', 'body', 'body_html', 'external_id', 'status', 'error', 'meta', 'sent_by'];
+
+    public function find(int $id): ?array
+    {
+        return $this->one('SELECT * FROM messages WHERE id = ?', [$id]);
+    }
+
+    public function forConversation(int $conversationId): array
+    {
+        return $this->many(
+            'SELECT m.*, u.name AS sender_name FROM messages m LEFT JOIN users u ON u.id = m.sent_by WHERE m.conversation_id = ? ORDER BY m.created_at, m.id',
+            [$conversationId]
+        );
+    }
+
+    public function externalExists(string $externalId): bool
+    {
+        return (bool) $this->scalar('SELECT COUNT(*) FROM messages WHERE external_id = ?', [$externalId]);
+    }
+
+    public function conversationIdForExternal(array $externalIds): ?int
+    {
+        $externalIds = array_values(array_filter($externalIds));
+        if (!$externalIds) {
+            return null;
+        }
+        $id = $this->scalar(
+            'SELECT conversation_id FROM messages WHERE external_id IN (' . implode(',', array_fill(0, count($externalIds), '?')) . ') ORDER BY id DESC LIMIT 1',
+            $externalIds
+        );
+        return $id ? (int) $id : null;
+    }
+
+    public function lastExternalIds(int $conversationId, int $limit = 10): array
+    {
+        return array_column($this->many('SELECT external_id FROM messages WHERE conversation_id = ? AND external_id IS NOT NULL ORDER BY id DESC LIMIT ' . (int) $limit, [$conversationId]), 'external_id');
+    }
+
+    public function updateStatusByExternal(string $externalId, string $status, ?string $error = null): void
+    {
+        // never move backwards (read -> delivered)
+        $this->run(
+            "UPDATE messages SET status = ?, error = COALESCE(?, error) WHERE external_id = ?
+             AND FIELD(status,'received','sent','delivered','read','failed') < FIELD(?, 'received','sent','delivered','read','failed')",
+            [$status, $error, $externalId, $status]
+        );
+    }
+
+    public function recent(int $limit = 8): array
+    {
+        return $this->many(
+            "SELECT m.id, m.body, m.created_at, c.id AS conversation_id, c.channel, ct.name AS contact_name, ct.email AS contact_email, ct.phone AS contact_phone
+             FROM messages m JOIN conversations c ON c.id = m.conversation_id JOIN contacts ct ON ct.id = c.contact_id
+             WHERE m.direction = 'in' AND c.deleted_at IS NULL ORDER BY m.id DESC LIMIT " . (int) $limit
+        );
+    }
+}

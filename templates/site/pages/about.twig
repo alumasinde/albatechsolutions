@@ -1,0 +1,32 @@
+{% extends 'site/layout.twig' %}
+{% block content %}
+<section class="bg-ink text-white">
+  <div class="wrap py-12 md:py-16">
+    {% include 'site/partials/breadcrumbs.twig' with {crumbs: {'Home': '/', 'About': '/about'}} %}
+    <h1 class="mt-4 text-3xl md:text-5xl font-bold max-w-3xl">One accountable team for your website, systems and compliance</h1>
+  </div>
+</section>
+<section class="wrap py-14 md:py-20 grid lg:grid-cols-12 gap-12">
+  <div class="lg:col-span-8 prose-atk">
+    <p>{{ settings.site_name }} is a {{ settings.address_locality }}-based technology and business services company. We help Kenyan SMEs, landlords and new businesses get online, automate their day-to-day work and stay compliant — without juggling a web designer, a developer and a cyber.</p>
+    <h2>What we believe</h2>
+    <ul>
+      <li>Prices should be clear before work starts, in KES, in writing.</li>
+      <li>Software should fit how Kenyan businesses already work: phones, M-Pesa and WhatsApp.</li>
+      <li>You should own your domain, your content and your data.</li>
+      <li>Support means a real person who answers on WhatsApp.</li>
+    </ul>
+    <h2>What we do</h2>
+    <p>We design fast, search-friendly websites; build booking, rental management and POS systems with M-Pesa STK Push and WhatsApp alerts; and handle KRA returns, eTIMS, KRA PINs, business registration and eCitizen applications for a fixed fee.</p>
+    <h2>Experience that shows up in the work</h2>
+    <p>Our systems are shaped by hands-on hospitality and business IT experience — shift reports that balance, night audits that make sense, and admin screens your staff can actually use.</p>
+  </div>
+  <aside class="lg:col-span-4">
+    <div class="rounded-2xl bg-teal text-white p-6">
+      <p class="font-display font-bold text-xl">Work with us</p>
+      <a href="{{ wa_link('Hi AlbaTech, I would like to work with you on: ') }}" class="mt-4 btn-amber w-full" rel="noopener" data-track="wa_about">Start on WhatsApp</a>
+      <a href="/services" class="mt-2 btn-ghost-light w-full btn-sm">See services & prices</a>
+    </div>
+  </aside>
+</section>
+{% endblock %}

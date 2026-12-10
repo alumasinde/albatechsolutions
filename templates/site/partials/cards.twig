@@ -1,0 +1,79 @@
+{% import 'site/partials/icons.twig' as icon %}
+
+{# Price line: "From KES 35,000 / month" or a label like "Quoted per project" #}
+{% macro price(s, size = 'text-2xl') %}
+  {% if price_visible(s) %}
+    <p class="mt-5"><span class="text-xs text-ink-500">From</span> <span class="price {{ size }}">{{ s.price_from|kes }}</span>{% if s.price_suffix %} <span class="text-xs text-ink-500">{{ s.price_suffix }}</span>{% endif %}</p>
+  {% else %}
+    <p class="mt-5 price text-lg text-teal-700">{{ s.price_label ?: settings.quote_label }}</p>
+  {% endif %}
+{% endmacro %}
+
+{# Website-style product card #}
+{% macro product(s) %}
+  {% import _self as cards %}
+  {% import 'site/partials/icons.twig' as icon %}
+  <article class="card-hover p-6 flex flex-col relative {{ s.badge ? 'ring-2 ring-teal border-teal' : '' }}">
+    {% if s.badge %}<span class="absolute -top-3 left-6 bg-teal text-white text-xs font-bold px-3 py-1 rounded-full">{{ s.badge }}</span>{% endif %}
+    <div class="flex items-center gap-3">{{ icon.tile(service_icon(s), 'teal', 'w-10 h-10') }}{% if s.tagline %}<p class="text-xs font-bold uppercase tracking-wider text-ink-300">{{ s.tagline }}</p>{% endif %}</div>
+    <h3 class="mt-3 text-xl font-bold"><a href="/services/{{ s.slug }}" class="hover:text-teal-700">{{ s.name }}</a></h3>
+    <p class="mt-2 text-sm text-ink-500">{{ s.summary }}</p>
+    {{ cards.price(s) }}
+    {% if s.timeline %}<p class="text-xs text-ink-500">{{ s.timeline }}</p>{% endif %}
+    <div class="mt-auto pt-6 flex flex-col gap-2">
+      <a href="{{ wa_link(s.wa_message ?: 'Hi AlbaTech, I am interested in ' ~ s.name) }}" class="font-bold text-teal-700 hover:underline" data-track="wa_{{ s.slug }}" rel="noopener">{{ s.cta_label ?: 'Ask on WhatsApp' }} →</a>
+      <a href="/services/{{ s.slug }}" class="text-sm text-ink-500 hover:text-ink">See details</a>
+    </div>
+  </article>
+{% endmacro %}
+
+{# System card with feature ticks #}
+{% macro system(s) %}
+  {% import _self as cards %}
+  {% import 'site/partials/icons.twig' as icon %}
+  <article class="card-hover p-6 flex flex-col">
+    {{ icon.tile(service_icon(s)) }}
+    <h3 class="mt-4 text-xl font-bold"><a href="/services/{{ s.slug }}" class="hover:text-teal-700">{{ s.name }}</a></h3>
+    {% if s.tagline %}<p class="mt-1 text-xs font-semibold text-teal-700">{{ s.tagline }}</p>{% endif %}
+    <ul class="mt-4 space-y-2 text-sm text-ink-700">
+      {% for f in s.features|lines|slice(0, 3) %}<li class="flex gap-2"><span class="check">✓</span>{{ f }}</li>{% endfor %}
+    </ul>
+    {{ cards.price(s, 'text-xl') }}
+    <div class="mt-auto pt-5 flex flex-col gap-2">
+      <a href="{{ wa_link(s.wa_message ?: 'Hi AlbaTech, I would like a demo of the ' ~ s.name) }}" class="font-bold text-teal-700 hover:underline" data-track="wa_{{ s.slug }}" rel="noopener">{{ s.cta_label ?: 'Request a demo' }} →</a>
+      <a href="/services/{{ s.slug }}" class="text-sm text-ink-500 hover:text-ink">See details</a>
+    </div>
+  </article>
+{% endmacro %}
+
+{# Compliance "menu" row #}
+{% macro row(s) %}
+  {% import 'site/partials/icons.twig' as icon %}
+  <li class="flex items-center gap-4 p-4 md:p-5 hover:bg-mist">
+    <span class="hidden sm:grid">{{ icon.tile(service_icon(s), 'amber', 'w-10 h-10') }}</span>
+    <div class="flex-1 min-w-0">
+      <h3 class="font-semibold text-base font-sans"><a href="/services/{{ s.slug }}" class="hover:text-teal-700">{{ s.name }}</a></h3>
+      <p class="text-sm text-ink-500">{{ s.tagline ?: s.summary }}</p>
+    </div>
+    <span class="price whitespace-nowrap {{ price_visible(s) ? '' : 'text-sm text-teal-700' }}">{{ price_visible(s) ? s.price_from|kes : (s.price_label ?: 'Quote') }}</span>
+    <a href="{{ wa_link(s.wa_message ?: 'Hi AlbaTech, I need help with ' ~ s.name) }}" class="shrink-0 btn-teal btn-sm" data-track="wa_{{ s.slug }}" rel="noopener">Start</a>
+  </li>
+{% endmacro %}
+
+{% macro project(p, media) %}
+  <article class="card-hover overflow-hidden flex flex-col">
+    <a href="/work/{{ p.slug }}" class="block aspect-[16/10] bg-mist overflow-hidden">
+      {% if media[p.image_id] is defined %}
+        {{ picture(media[p.image_id], p.title ~ ' website screenshot', 'w-full h-full object-cover object-top', '(min-width:1024px) 33vw, 90vw') }}
+      {% else %}
+        <span class="w-full h-full grid place-items-center bg-gradient-to-br from-ink to-ink-700 text-white font-display font-bold text-xl p-6 text-center">{{ p.title }}</span>
+      {% endif %}
+    </a>
+    <div class="p-6 flex-1 flex flex-col">
+      <p class="text-xs font-bold uppercase tracking-wider text-amber-700">{{ [p.industry, p.location]|filter(v => v)|join(' · ') }}</p>
+      <h3 class="mt-2 text-lg font-bold"><a href="/work/{{ p.slug }}" class="hover:text-teal-700">{{ p.title }}</a></h3>
+      <p class="mt-2 text-sm text-ink-500 flex-1">{{ p.summary }}</p>
+      <a href="/work/{{ p.slug }}" class="mt-4 font-bold text-teal-700 hover:underline text-sm">Read the case study →</a>
+    </div>
+  </article>
+{% endmacro %}

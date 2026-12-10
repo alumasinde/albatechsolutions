@@ -1,0 +1,11 @@
+{% import 'site/partials/icons.twig' as icon %}
+<section id="contact" class="px-4 pb-16 md:pb-24 pt-4">
+  <div class="max-w-6xl mx-auto rounded-3xl bg-amber text-ink p-8 md:p-12 grid lg:grid-cols-2 gap-10 items-center">
+    <div>
+      <h2 class="h2">{{ cta_title|default('Tell us what you need. Get a fixed price today.') }}</h2>
+      <p class="mt-3 text-ink-700 text-[17px]">WhatsApp is fastest. Prefer a form? Leave your number and we'll call you back.</p>
+      <a href="{{ wa_link(cta_message|default('Hi AlbaTech, I would like a quote for: ')) }}" class="mt-6 btn-dark px-6 py-4" data-track="wa_cta" rel="noopener">{{ icon.wa() }} Chat on WhatsApp · {{ settings.phone_display }}</a>
+    </div>
+    {% include 'site/partials/contact_form.twig' %}
+  </div>
+</section>

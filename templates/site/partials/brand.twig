@@ -1,0 +1,9 @@
+{# Logo lockup: SVG mark + live-text wordmark (crisp at any size, zero image bytes) #}
+{% set dark = dark|default(false) %}
+<a href="/" class="flex items-center gap-2.5" aria-label="{{ settings.site_name }} home">
+  {{ logo_mark('w-9 h-8') }}
+  <span class="leading-none">
+    <span class="block font-display font-bold text-[19px] tracking-tight"><span class="{{ dark ? 'text-white' : 'text-ink' }}">Alba</span><span class="text-amber">Tech</span></span>
+    <span class="block font-display font-semibold text-[8.5px] tracking-[0.48em] mt-0.5 {{ dark ? 'text-white/80' : 'text-ink' }}">SOLUTIONS</span>
+  </span>
+</a>

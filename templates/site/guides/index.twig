@@ -1,0 +1,30 @@
+{% extends 'site/layout.twig' %}
+{% block content %}
+<section class="bg-ink text-white">
+  <div class="wrap py-12 md:py-16">
+    {% include 'site/partials/breadcrumbs.twig' with {crumbs: {'Home': '/', 'Guides': '/guides'}} %}
+    <h1 class="mt-4 text-3xl md:text-5xl font-bold max-w-3xl">Free guides for Kenyan businesses</h1>
+    <p class="mt-4 text-white/75 text-[17px] max-w-2xl">KRA returns, eTIMS, business registration, eCitizen and getting your business online — explained step by step.</p>
+  </div>
+</section>
+<section class="wrap py-14 md:py-20">
+  {% if guides is empty %}
+    <p class="text-ink-500">New guides are on the way. Need help now? <a href="{{ wa_link('Hi AlbaTech, I have a question about: ') }}" class="text-teal-700 underline" rel="noopener">Ask us on WhatsApp</a>.</p>
+  {% else %}
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      {% for g in guides %}
+        <article class="card-hover overflow-hidden flex flex-col">
+          {% if media[g.image_id] is defined %}<a href="/guides/{{ g.slug }}" class="block aspect-[16/9] bg-mist overflow-hidden">{{ picture(media[g.image_id], g.title, 'w-full h-full object-cover', '(min-width:1024px) 33vw, 90vw') }}</a>{% endif %}
+          <div class="p-6 flex-1 flex flex-col">
+            {% if g.topic %}<p class="text-xs font-bold uppercase tracking-wider text-amber-700">{{ g.topic }}</p>{% endif %}
+            <h2 class="mt-2 text-lg font-bold leading-snug"><a href="/guides/{{ g.slug }}" class="hover:text-teal-700">{{ g.title }}</a></h2>
+            <p class="mt-2 text-sm text-ink-500 flex-1">{{ g.excerpt }}</p>
+            <a href="/guides/{{ g.slug }}" class="mt-4 font-bold text-teal-700 hover:underline text-sm">Read the guide →</a>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% endif %}
+</section>
+{% include 'site/partials/cta.twig' with {cta_title: 'Rather have us do it for you?'} %}
+{% endblock %}

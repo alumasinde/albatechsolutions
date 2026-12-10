@@ -1,0 +1,74 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Controllers\Admin;
+
+use App\Controllers\Controller;
+use App\Core\Env;
+use App\Core\Phone;
+use App\Services\SettingsService;
+use App\Services\WhatsAppService;
+
+final class SettingsController extends Controller
+{
+    public function edit(): void
+    {
+        $this->authorize('settings.manage');
+        $s = SettingsService::instance();
+        $values = [];
+        foreach (array_keys(SettingsService::DEFAULTS) as $k) {
+            $values[$k] = in_array($k, SettingsService::SECRET_KEYS, true) ? '' : $s->get($k, '');
+        }
+        $this->view('admin/settings.twig', [
+            'v' => $values,
+            'secrets_set' => ['wa_access_token' => $s->hasSecret('wa_access_token'), 'wa_app_secret' => $s->hasSecret('wa_app_secret')],
+            'webhook_url' => rtrim((string) Env::get('APP_URL'), '/') . '/webhooks/whatsapp',
+            'wa_ready' => (new WhatsAppService())->isConfigured(),
+            'from_env' => array_keys(array_filter(array_map(static fn($k) => $s->fromEnv($k), array_combine(array_keys(SettingsService::ENV_FALLBACK), array_keys(SettingsService::ENV_FALLBACK))))),
+        ]);
+    }
+
+    public function update(): void
+    {
+        $this->authorize('settings.manage');
+        $data = $this->validate([
+            'site_name' => 'required|max:100',
+            'whatsapp_number' => 'required|max:20',
+            'email_public' => 'required|email',
+            'notify_email' => 'email',
+            'facebook_url' => 'url',
+            'instagram_url' => 'url',
+            'linkedin_url' => 'url',
+            'tiktok_url' => 'url',
+            'default_meta_title' => 'max:70',
+            'default_meta_description' => 'max:170',
+        ], '/admin/settings');
+        $data['show_prices'] = !empty($data['show_prices']) ? '1' : '0';
+        $data['whatsapp_number'] = Phone::normalize((string) $data['whatsapp_number']) ?? Phone::digits((string) $data['whatsapp_number']);
+        $data['ga4_id'] = preg_match('/^G-[A-Z0-9]+$/i', (string) ($data['ga4_id'] ?? '')) ? strtoupper($data['ga4_id']) : '';
+        // Accept either the bare token or the whole <meta> tag pasted from Search Console
+        if (!empty($data['google_site_verification']) && preg_match('/content="([^"]+)"/', $data['google_site_verification'], $m)) {
+            $data['google_site_verification'] = $m[1];
+        }
+        SettingsService::instance()->saveMany($data);
+        $this->flash('success', 'Settings saved.');
+        $this->redirect('/admin/settings');
+    }
+
+    public function testWhatsApp(): void
+    {
+        $this->authorize('settings.manage');
+        $to = \App\Core\Phone::normalize((string) $this->request->input('test_to', '')) ?? '';
+        if (!$to) {
+            $this->flash('error', 'Enter the phone number to send the test to.');
+            $this->redirect('/admin/settings#whatsapp');
+        }
+        try {
+            (new WhatsAppService())->sendText($to, 'Test message from your AlbaTech admin. WhatsApp replies are working ✅');
+            $this->flash('success', 'Test message sent to ' . Phone::pretty($to) . '. (Only works if that number messaged your business in the last 24h, or is a test number in Meta.)');
+        } catch (\Throwable $e) {
+            $this->flash('error', $e->getMessage());
+        }
+        $this->redirect('/admin/settings#whatsapp');
+    }
+}

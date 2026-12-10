@@ -1,92 +1,124 @@
 <?php
-
 declare(strict_types=1);
 
-use AlbaTech\Core\Database;
-use AlbaTech\Core\Env;
+/**
+ * Usage:
+ *   php bin/migrate.php up              Run pending migrations (safe to rerun)
+ *   php bin/migrate.php down            Roll back the last batch
+ *   php bin/migrate.php down --steps=2  Roll back the last 2 migrations
+ *   php bin/migrate.php down --all      Roll back everything
+ *   php bin/migrate.php fresh           Drop everything and migrate again (asks first)
+ *   php bin/migrate.php status          Show what has run
+ */
 
-$root = dirname(__DIR__);
-require $root . '/vendor/autoload.php';
-Env::load($root . '/.env');
+use App\Core\Database;
 
-$pdo = null;
-$lockName = 'albatechsolutions_migrations';
+if (PHP_SAPI !== 'cli') {
+    exit("CLI only\n");
+}
+require dirname(__DIR__) . '/src/bootstrap.php';
 
-try {
-    $pdo = Database::connection();
-    $lockStatement = $pdo->prepare('SELECT GET_LOCK(:lock_name, 10)');
-    $lockStatement->execute(['lock_name' => $lockName]);
-    if ((int) $lockStatement->fetchColumn() !== 1) {
-        throw new RuntimeException('Could not acquire the migration lock. Another migration process may be running.');
+$db = Database::connection();
+$db->exec("CREATE TABLE IF NOT EXISTS migrations (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    migration VARCHAR(191) NOT NULL UNIQUE,
+    batch INT UNSIGNED NOT NULL,
+    ran_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
+$files = glob(BASE_PATH . '/database/migrations/*.php') ?: [];
+sort($files);
+$all = [];
+foreach ($files as $f) {
+    $all[basename($f, '.php')] = $f;
+}
+$ran = $db->query('SELECT migration, batch FROM migrations ORDER BY id')->fetchAll(PDO::FETCH_KEY_PAIR);
+
+$cmd = $argv[1] ?? 'up';
+$opts = implode(' ', array_slice($argv, 2));
+
+$load = static function (string $file) {
+    $m = require $file;
+    if (!$m instanceof App\Core\Migration) {
+        throw new RuntimeException("$file must return an instance of App\\Core\\Migration");
     }
+    return $m;
+};
 
-    $pdo->exec(
-        "CREATE TABLE IF NOT EXISTS schema_migrations (
-            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-            migration VARCHAR(255) NOT NULL,
-            checksum CHAR(64) NOT NULL,
-            applied_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-            PRIMARY KEY (id),
-            UNIQUE KEY uq_schema_migrations_migration (migration)
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
-    );
-
-    $migrationDir = $root . '/database/migrations';
-    $files = glob($migrationDir . '/*.sql') ?: [];
-    sort($files, SORT_STRING);
-
-    $appliedQuery = $pdo->query('SELECT migration, checksum FROM schema_migrations');
-    $applied = [];
-    foreach ($appliedQuery->fetchAll(PDO::FETCH_ASSOC) as $row) {
-        $applied[$row['migration']] = $row['checksum'];
+$runUp = static function () use ($db, $all, &$ran, $load): void {
+    $pending = array_diff_key($all, $ran);
+    if (!$pending) {
+        echo "Nothing to migrate. Database is up to date.\n";
+        return;
     }
+    $batch = (int) $db->query('SELECT COALESCE(MAX(batch),0)+1 FROM migrations')->fetchColumn();
+    foreach ($pending as $name => $file) {
+        echo "Migrating: $name ... ";
+        $load($file)->up($db);
+        $db->prepare('INSERT IGNORE INTO migrations (migration, batch) VALUES (?, ?)')->execute([$name, $batch]);
+        $ran[$name] = $batch;
+        echo "done\n";
+    }
+};
 
-    $pendingCount = 0;
-    foreach ($files as $file) {
-        $name = basename($file);
-        if (!preg_match('/^\d{3}_[a-z0-9_]+\.sql$/', $name)) {
-            throw new RuntimeException("Invalid migration filename: {$name}. Use names like 000_auth.sql or 010_service_pages.sql.");
+$runDown = static function (array $names) use ($db, $all, $load): void {
+    if (!$names) {
+        echo "Nothing to roll back.\n";
+        return;
+    }
+    $db->exec('SET FOREIGN_KEY_CHECKS = 0');
+    foreach ($names as $name) {
+        echo "Rolling back: $name ... ";
+        if (isset($all[$name])) {
+            $load($all[$name])->down($db);
+        } else {
+            echo "(file missing, record removed) ";
         }
+        $db->prepare('DELETE FROM migrations WHERE migration = ?')->execute([$name]);
+        echo "done\n";
+    }
+    $db->exec('SET FOREIGN_KEY_CHECKS = 1');
+};
 
-        $sql = file_get_contents($file);
-        if ($sql === false || trim($sql) === '') {
-            throw new RuntimeException("Migration is empty or unreadable: {$name}");
+switch ($cmd) {
+    case 'up':
+        $runUp();
+        break;
+
+    case 'down':
+        if (str_contains($opts, '--all')) {
+            $names = $db->query('SELECT migration FROM migrations ORDER BY id DESC')->fetchAll(PDO::FETCH_COLUMN);
+        } elseif (preg_match('/--steps=(\d+)/', $opts, $m)) {
+            $stmt = $db->prepare('SELECT migration FROM migrations ORDER BY id DESC LIMIT ?');
+            $stmt->bindValue(1, (int) $m[1], PDO::PARAM_INT);
+            $stmt->execute();
+            $names = $stmt->fetchAll(PDO::FETCH_COLUMN);
+        } else {
+            $names = $db->query('SELECT migration FROM migrations WHERE batch = (SELECT MAX(batch) FROM migrations) ORDER BY id DESC')->fetchAll(PDO::FETCH_COLUMN);
         }
+        $runDown($names);
+        break;
 
-        $checksum = hash('sha256', $sql);
-        if (isset($applied[$name])) {
-            if (!hash_equals($applied[$name], $checksum)) {
-                throw new RuntimeException("Applied migration {$name} has changed. Restore it or create a new migration.");
+    case 'fresh':
+        if (!str_contains($opts, '--force')) {
+            echo "This deletes ALL data. Type 'yes' to continue: ";
+            if (trim((string) fgets(STDIN)) !== 'yes') {
+                exit("Cancelled.\n");
             }
-            echo "[SKIP] {$name}\n";
-            continue;
         }
+        // Roll back everything we know about, newest first, then migrate again
+        $runDown(array_reverse(array_keys($all)));
+        $ran = [];
+        $runUp();
+        break;
 
-        echo "[RUN ] {$name}\n";
-        // MySQL DDL statements auto-commit. If a migration fails, inspect the database before retrying.
-        $pdo->exec($sql);
-
-        $record = $pdo->prepare(
-            'INSERT INTO schema_migrations (migration, checksum) VALUES (:migration, :checksum)'
-        );
-        $record->execute(['migration' => $name, 'checksum' => $checksum]);
-        $pendingCount++;
-        echo "[ OK ] {$name}\n";
-    }
-
-    echo $pendingCount === 0
-        ? "Database is up to date.\n"
-        : "Migrations complete. Applied {$pendingCount} migration(s).\n";
-} catch (Throwable $exception) {
-    fwrite(STDERR, 'Migration failed: ' . $exception->getMessage() . PHP_EOL);
-    exit(1);
-} finally {
-    if ($pdo instanceof \PDO) {
-        try {
-            $release = $pdo->prepare('SELECT RELEASE_LOCK(:lock_name)');
-            $release->execute(['lock_name' => $lockName]);
-        } catch (\Throwable) {
-            // Preserve the original migration result.
+    case 'status':
+        foreach ($all as $name => $_) {
+            printf("%-8s %s\n", isset($ran[$name]) ? "[b{$ran[$name]}]" : '[ -- ]', $name);
         }
-    }
+        break;
+
+    default:
+        echo "Unknown command. Use: up | down [--steps=N|--all] | fresh [--force] | status\n";
+        exit(1);
 }

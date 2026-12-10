@@ -1,0 +1,12 @@
+{% extends 'site/layout.twig' %}
+{% block content %}
+<section class="wrap py-24 text-center max-w-xl">
+  {{ logo_mark('w-16 h-14 mx-auto') }}
+  <h1 class="mt-6 text-3xl md:text-4xl font-bold">{{ status == 403 ? "You don't have access to this page" : (status == 405 ? 'That action is not allowed here' : 'Something went wrong on our side') }}</h1>
+  <p class="mt-3 text-ink-500">{{ status == 403 ? 'Ask an administrator to give your account access.' : 'Please try again in a moment.' }}</p>
+  <div class="mt-8 flex flex-wrap justify-center gap-3">
+    <a href="{{ is_admin ? '/admin' : '/' }}" class="btn-teal">{{ is_admin ? 'Back to dashboard' : 'Home' }}</a>
+    <a href="{{ wa_link() }}" class="btn-amber" rel="noopener">WhatsApp us</a>
+  </div>
+</section>
+{% endblock %}

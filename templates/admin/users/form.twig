@@ -1,0 +1,24 @@
+{% extends 'admin/layout.twig' %}
+{% import 'admin/macros.twig' as ui %}
+{% block title %}{{ item.id is defined ? 'Edit user' : 'Add user' }}{% endblock %}
+{% block content %}
+{% set v = old is not empty ? old : item %}
+{% set e = {errors: errors} %}
+<a href="/admin/users" class="text-sm text-teal-700 hover:underline">← Users</a>
+<div class="mt-2">{{ ui.page_header(item.id is defined ? item.name : 'Add a user') }}</div>
+<form method="post" action="{{ item.id is defined ? '/admin/users/' ~ item.id : '/admin/users' }}" class="card p-5 max-w-xl space-y-4" autocomplete="off">
+  {{ csrf_field() }}
+  {{ ui.input('name', 'Full name', v.name ?? '', e|merge({required: true})) }}
+  {{ ui.input('email', 'Email', v.email ?? '', e|merge({required: true, type: 'email'})) }}
+  <div>
+    <label class="field-label" for="f-role">Role</label>
+    <select id="f-role" name="role_id" class="field">{% for r in roles %}<option value="{{ r.id }}" {{ (v.role_id ?? '') ~ '' == r.id ~ '' ? 'selected' }}>{{ r.label }}</option>{% endfor %}</select>
+  </div>
+  {{ ui.input('password', item.id is defined ? 'New password (leave blank to keep)' : 'Password', '', e|merge({type: 'password', required: item.id is not defined, autocomplete: 'new-password', help: 'At least 10 characters.'})) }}
+  {{ ui.checkbox('is_active', 'Active', v.is_active ?? true, 'Disabled users cannot sign in') }}
+  <button class="btn-teal">{{ item.id is defined ? 'Save' : 'Add user' }}</button>
+</form>
+{% if item.id is defined and item.id != auth_user().id %}
+  <form method="post" action="/admin/users/{{ item.id }}/delete" class="mt-6" data-confirm="Remove {{ item.name }}?">{{ csrf_field() }}<button class="text-sm text-red-600 hover:underline">Remove user</button></form>
+{% endif %}
+{% endblock %}

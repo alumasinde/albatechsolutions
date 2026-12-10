@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+  <title>Sign in · {{ settings.site_name }}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ asset('assets/brand/favicon.svg') }}">
+  <link rel="stylesheet" href="{{ asset('assets/css/app.css') }}">
+</head>
+<body class="min-h-screen bg-ink grid place-items-center p-4 relative overflow-hidden">
+  {{ logo_mark('absolute -left-24 -bottom-16 w-[460px] h-auto opacity-[0.06]', '#ffffff') }}
+  <div class="relative w-full max-w-sm">
+    <div class="flex justify-center mb-6">{% include 'site/partials/brand.twig' with {dark: true} %}</div>
+    <form method="post" action="{{ login_path }}" class="bg-white rounded-2xl p-7 shadow-2xl space-y-4">
+      {{ csrf_field() }}
+      <h1 class="text-xl font-bold">Sign in to your dashboard</h1>
+      {% for f in flash %}<p class="rounded-lg px-3 py-2 text-sm {{ f.type == 'error' ? 'bg-red-50 text-red-800' : 'bg-teal-50 text-teal-800' }}">{{ f.message }}</p>{% endfor %}
+      <div><label class="field-label" for="email">Email</label><input id="email" name="email" type="email" required autocomplete="username" value="{{ old.email ?? '' }}" class="field" autofocus></div>
+      <div><label class="field-label" for="password">Password</label><input id="password" name="password" type="password" required autocomplete="current-password" class="field"></div>
+      <button class="w-full btn-teal py-3">Sign in</button>
+    </form>
+    <p class="mt-4 text-center text-white/50 text-xs"><a href="/" class="hover:text-white">← Back to website</a></p>
+  </div>
+</body>
+</html>

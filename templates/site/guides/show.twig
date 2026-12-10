@@ -1,0 +1,31 @@
+{% extends 'site/layout.twig' %}
+{% import 'site/partials/icons.twig' as icon %}
+{% set g = guide %}
+{% block content %}
+<section class="bg-ink text-white">
+  <div class="wrap py-12 md:py-16 max-w-4xl">
+    {% include 'site/partials/breadcrumbs.twig' with {crumbs: {'Home': '/', 'Guides': '/guides', (g.title): '/guides/' ~ g.slug}} %}
+    {% if g.topic %}<p class="mt-6 text-sm font-bold uppercase tracking-widest text-amber">{{ g.topic }}</p>{% endif %}
+    <h1 class="mt-2 text-3xl md:text-[2.75rem] font-bold leading-tight">{{ g.title }}</h1>
+    <p class="mt-4 text-white/80 text-[17px]">{{ g.excerpt }}</p>
+    <p class="mt-4 text-sm text-white/50">Updated {{ g.updated_at|date('j F Y') }}</p>
+  </div>
+</section>
+<section class="wrap py-14 md:py-20 grid lg:grid-cols-12 gap-12">
+  <article class="lg:col-span-8 prose-atk max-w-none">
+    {% if g.image_id and media[g.image_id] is defined %}<figure class="mb-8 rounded-2xl overflow-hidden border border-line">{{ picture(media[g.image_id], g.title, 'w-full h-auto', '(min-width:1024px) 66vw, 100vw', true) }}</figure>{% endif %}
+    {{ g.body|raw }}
+  </article>
+  <aside class="lg:col-span-4 space-y-6">
+    <div class="rounded-2xl bg-teal text-white p-6 lg:sticky lg:top-24">
+      <p class="font-display font-bold text-xl">{{ g.service_name ? 'Want us to handle it?' : 'Need a hand?' }}</p>
+      <p class="mt-2 text-white/85 text-sm">{{ g.service_name ? 'Our ' ~ g.service_name ~ ' service does this for you.' : 'Send us a WhatsApp message and we will help.' }}</p>
+      <a href="{{ wa_link(g.service_wa ?: 'Hi AlbaTech, I read your guide "' ~ g.title ~ '" and need help.') }}" class="mt-4 btn-amber w-full" rel="noopener" data-track="wa_guide_{{ g.slug }}">{{ icon.wa() }} Chat on WhatsApp</a>
+      {% if g.service_slug %}<a href="/services/{{ g.service_slug }}" class="mt-2 btn-ghost-light w-full btn-sm">See the {{ g.service_name }} service</a>{% endif %}
+    </div>
+    {% if related is not empty %}
+      <div class="card p-6"><p class="font-bold">More guides</p><ul class="mt-3 space-y-2 text-sm">{% for r in related %}<li><a href="/guides/{{ r.slug }}" class="text-teal-700 hover:underline">{{ r.title }}</a></li>{% endfor %}</ul></div>
+    {% endif %}
+  </aside>
+</section>
+{% endblock %}

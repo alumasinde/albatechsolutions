@@ -1,0 +1,51 @@
+{% extends 'admin/layout.twig' %}
+{% import 'admin/macros.twig' as ui %}
+{% block title %}{{ item.id is defined ? item.title : 'New guide' }}{% endblock %}
+{% block content %}
+{% set v = old is not empty ? old : item %}
+{% set e = {errors: errors} %}
+<a href="/admin/guides" class="text-sm text-teal-700 hover:underline">← Guides</a>
+<div class="mt-2">{{ ui.page_header(item.id is defined ? item.title : 'New guide', null, item.id is defined ? '<a href="/guides/' ~ item.slug ~ '" target="_blank" class="btn-ghost btn-sm bg-white">View ↗</a>' : null) }}</div>
+<form method="post" action="{{ item.id is defined ? '/admin/guides/' ~ item.id : '/admin/guides' }}" enctype="multipart/form-data" class="grid lg:grid-cols-12 gap-6" data-seo-form>
+  {{ csrf_field() }}
+  <div class="lg:col-span-8 space-y-6">
+    <section class="card p-5 space-y-4">
+      {{ ui.input('title', 'Title (this is the H1)', v.title ?? '', e|merge({required: true, max: 160, attrs: 'data-seo-name'})) }}
+      {{ ui.textarea('excerpt', 'Short intro (cards + fallback description)', v.excerpt ?? '', e|merge({required: true, max: 300, rows: 2, attrs: 'id="f-summary"'})) }}
+      {{ ui.textarea('body', 'Body (HTML: h2, h3, p, ul, ol, li, strong, a, table)', v.body ?? '', e|merge({rows: 20, mono: true, help: 'Paste your old guide here. Use H2 headings for each step.'})) }}
+    </section>
+    <section class="card p-5 space-y-4">
+      <h2 class="font-bold">Image</h2>
+      {% if image %}<div class="w-64 rounded-lg overflow-hidden border border-line">{{ picture(image, '', 'w-full h-auto') }}</div>{{ ui.checkbox('remove_image', 'Remove current image', false) }}{% endif %}
+      <input type="file" name="image" accept="image/jpeg,image/png,image/webp" class="block text-sm">
+      {% if errors.image is defined %}<p class="field-error">{{ errors.image }}</p>{% endif %}
+      {{ ui.input('image_alt', 'Image description (alt text)', '', e) }}
+    </section>
+    <section id="seo" class="card p-5 space-y-4">
+      <h2 class="font-bold">SEO</h2>
+      {{ ui.input('focus_keyword', 'Focus keyword', v.focus_keyword ?? '', e|merge({max: 100, help: 'e.g. <em>how to file KRA nil return</em>'})) }}
+      {{ ui.input('meta_title', 'SEO title', v.meta_title ?? '', e|merge({max: 70, attrs: 'data-seo-title'})) }}
+      {{ ui.textarea('meta_description', 'Meta description', v.meta_description ?? '', e|merge({max: 170, rows: 2, attrs: 'data-seo-desc'})) }}
+      {{ ui.input('slug', 'URL slug', v.slug ?? '', e|merge({max: 170, attrs: 'data-seo-slug', help: 'To keep an old guide\'s rankings, use exactly its old slug (e.g. <em>how-to-file-a-kra-nil-return-in-kenya</em>).'})) }}
+      <div class="rounded-xl border border-line p-4 bg-mist">
+        <p class="text-[13px] text-ink-500 truncate">{{ app_url|replace({'https://': '', 'http://': ''}) }} › guides › <span data-preview-slug>{{ v.slug ?? '' }}</span></p>
+        <p class="text-[19px] text-[#1a0dab] leading-snug truncate" data-preview-title>{{ v.meta_title ?? v.title ?? '' }}</p>
+        <p class="text-[14px] text-[#4d5156] line-clamp-2" data-preview-desc>{{ v.meta_description ?? v.excerpt ?? '' }}</p>
+      </div>
+      {% if audit is not empty %}<ul class="grid sm:grid-cols-2 gap-1.5 text-sm">{% for a in audit %}<li class="flex gap-2"><span class="{{ a.ok ? 'text-teal' : 'text-red-500' }} font-bold">{{ a.ok ? '✓' : '✕' }}</span>{{ a.label }}</li>{% endfor %}</ul>{% endif %}
+    </section>
+  </div>
+  <div class="lg:col-span-4">
+    <section class="card p-5 space-y-4 lg:sticky lg:top-6">
+      {{ ui.checkbox('is_published', 'Published', v.is_published ?? false) }}
+      {{ ui.input('published_at', 'Publish date', (v.published_at ?? '')|slice(0, 10), e|merge({type: 'date'})) }}
+      {{ ui.input('topic', 'Topic label', v.topic ?? '', e|merge({max: 60, placeholder: 'KRA & tax'})) }}
+      {{ ui.select('service_id', 'Linked service (CTA)', v.service_id ?? '', service_options) }}
+      <button class="btn-teal w-full">{{ item.id is defined ? 'Save changes' : 'Publish guide' }}</button>
+    </section>
+  </div>
+</form>
+{% if item.id is defined %}
+  <form method="post" action="/admin/guides/{{ item.id }}/delete" class="mt-6" data-confirm="Delete this guide?">{{ csrf_field() }}<button class="text-sm text-red-600 hover:underline">Delete guide</button></form>
+{% endif %}
+{% endblock %}

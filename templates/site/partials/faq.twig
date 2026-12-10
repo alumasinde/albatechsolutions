@@ -1,0 +1,13 @@
+{% if faqs is not empty %}
+<section id="faq" class="max-w-3xl mx-auto px-4 py-16 md:py-20">
+  <h2 class="h2 text-center">{{ faq_title|default('Questions people ask first') }}</h2>
+  <div class="mt-10 space-y-3">
+    {% for f in faqs %}
+      <details class="card p-5" {{ loop.first ? 'open' : '' }}>
+        <summary class="flex justify-between items-center gap-4 font-semibold">{{ f.question }}<span class="faq-icon text-2xl text-teal leading-none" aria-hidden="true">+</span></summary>
+        <p class="mt-3 text-ink-500 leading-relaxed">{{ f.answer|nl2br }}</p>
+      </details>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}

@@ -1,0 +1,25 @@
+{% extends 'site/layout.twig' %}
+{% block content %}
+<section class="wrap py-14 md:py-20 max-w-3xl">
+  <h1 class="text-3xl md:text-4xl font-bold">Privacy policy</h1>
+  <div class="prose-atk mt-6">
+    <p>This policy explains how {{ settings.site_name }} ("we") collects and uses personal data, in line with the Kenya Data Protection Act, 2019.</p>
+    <h2>What we collect</h2>
+    <ul>
+      <li>Details you send us: name, phone number, email and the content of your enquiry (website form, WhatsApp or email).</li>
+      <li>Documents you share to complete a service, such as KRA or registration details.</li>
+      <li>With your consent, anonymous analytics about how the website is used (Google Analytics).</li>
+    </ul>
+    <h2>How we use it</h2>
+    <p>Only to reply to you, deliver the service you asked for, issue invoices and meet legal obligations. We never sell your data.</p>
+    <h2>Who we share it with</h2>
+    <p>Government portals (KRA, BRS, eCitizen) when you ask us to file on your behalf, and service providers that help us operate (hosting, email, WhatsApp by Meta), under confidentiality.</p>
+    <h2>How long we keep it</h2>
+    <p>Enquiries are kept for up to 24 months. Records needed for tax or legal reasons are kept as long as the law requires. Documents shared for a filing are deleted once the service is complete unless you ask us to keep them.</p>
+    <h2>Your rights</h2>
+    <p>You can ask to see, correct or delete your data, or withdraw consent, by emailing <a href="mailto:{{ settings.email_public }}">{{ settings.email_public }}</a> or messaging us on WhatsApp.</p>
+    <h2>Cookies</h2>
+    <p>Essential cookies keep the site working. Analytics cookies load only after you click "Accept all". Change your choice any time with "Cookie settings" in the footer.</p>
+  </div>
+</section>
+{% endblock %}

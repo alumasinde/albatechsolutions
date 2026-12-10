@@ -1,0 +1,52 @@
+{% extends 'admin/layout.twig' %}
+{% import 'admin/macros.twig' as ui %}
+{% block title %}{{ item.id is defined ? item.title : 'New project' }}{% endblock %}
+{% block content %}
+{% set v = old is not empty ? old : item %}
+{% set e = {errors: errors} %}
+<a href="/admin/work" class="text-sm text-teal-700 hover:underline">← Our work</a>
+<div class="mt-2">{{ ui.page_header(item.id is defined ? item.title : 'Add a project', 'Client name is optional — leave it blank to keep the client private.') }}</div>
+<form method="post" action="{{ item.id is defined ? '/admin/work/' ~ item.id : '/admin/work' }}" enctype="multipart/form-data" class="grid lg:grid-cols-12 gap-6">
+  {{ csrf_field() }}
+  <div class="lg:col-span-8 space-y-6">
+    <section class="card p-5 space-y-4">
+      {{ ui.input('title', 'Project title', v.title ?? '', e|merge({required: true, max: 150})) }}
+      <div class="grid sm:grid-cols-3 gap-4">
+        {{ ui.input('client_name', 'Client name (optional)', v.client_name ?? '', e|merge({max: 150})) }}
+        {{ ui.input('industry', 'Industry', v.industry ?? '', e|merge({max: 80, placeholder: 'Car hire'})) }}
+        {{ ui.input('location', 'Location', v.location ?? '', e|merge({max: 80, placeholder: 'Nairobi'})) }}
+      </div>
+      {{ ui.textarea('summary', 'Summary', v.summary ?? '', e|merge({required: true, max: 300, rows: 2})) }}
+      {{ ui.textarea('body', 'Case study (HTML allowed)', v.body ?? '', e|merge({rows: 12, mono: true, help: 'Problem → what we built → result. Use H2 headings.'})) }}
+      {{ ui.textarea('highlights', 'Highlights — one per line', v.highlights ?? '', e|merge({rows: 4})) }}
+    </section>
+    <section class="card p-5 space-y-4">
+      <h2 class="font-bold">Screenshot</h2>
+      {% if image %}<div class="w-64 rounded-lg overflow-hidden border border-line">{{ picture(image, '', 'w-full h-auto') }}</div>{{ ui.checkbox('remove_image', 'Remove current screenshot', false) }}{% endif %}
+      <input type="file" name="image" accept="image/jpeg,image/png,image/webp" class="block text-sm">
+      <p class="field-help">A full-width website screenshot works best (1440px wide). Converted to WebP automatically.</p>
+      {% if errors.image is defined %}<p class="field-error">{{ errors.image }}</p>{% endif %}
+      {{ ui.input('image_alt', 'Image description (alt text)', '', e) }}
+    </section>
+    <section class="card p-5 space-y-4">
+      <h2 class="font-bold">SEO</h2>
+      {{ ui.input('meta_title', 'SEO title', v.meta_title ?? '', e|merge({max: 70})) }}
+      {{ ui.textarea('meta_description', 'Meta description', v.meta_description ?? '', e|merge({max: 170, rows: 2})) }}
+      {{ ui.input('slug', 'URL slug', v.slug ?? '', e|merge({max: 160, help: 'Leave blank to generate from the title.'})) }}
+    </section>
+  </div>
+  <div class="lg:col-span-4 space-y-6">
+    <section class="card p-5 space-y-4 lg:sticky lg:top-6">
+      {{ ui.checkbox('is_published', 'Published', v.is_published ?? false) }}
+      {{ ui.checkbox('is_featured', 'Show on homepage', v.is_featured ?? false) }}
+      {{ ui.select('service_id', 'Related service', v.service_id ?? '', service_options, {help: 'The case study also shows on that service page.'}) }}
+      {{ ui.input('live_url', 'Live website URL', v.live_url ?? '', e|merge({type: 'url', placeholder: 'https://'})) }}
+      {{ ui.input('sort_order', 'Sort order', v.sort_order ?? 0, e|merge({type: 'number'})) }}
+      <button class="btn-teal w-full">{{ item.id is defined ? 'Save changes' : 'Add project' }}</button>
+    </section>
+  </div>
+</form>
+{% if item.id is defined %}
+  <form method="post" action="/admin/work/{{ item.id }}/delete" class="mt-6" data-confirm="Delete this project?">{{ csrf_field() }}<button class="text-sm text-red-600 hover:underline">Delete project</button></form>
+{% endif %}
+{% endblock %}

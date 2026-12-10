@@ -1,0 +1,36 @@
+{# Lead form: honeypot + time trap stop bots without a CAPTCHA #}
+<form action="/contact" method="post" class="bg-white text-ink rounded-2xl p-6 shadow-xl space-y-4" novalidate>
+  {{ csrf_field() }}
+  <input type="hidden" name="_ts" value="" data-ts>
+  <input type="hidden" name="_page" value="{{ current_path }}">
+  <div>
+    <label for="f-name" class="field-label">Your name</label>
+    <input id="f-name" name="name" required maxlength="120" autocomplete="name" value="{{ old.name ?? '' }}" class="field text-[16px] py-3">
+    {% if errors.name is defined %}<p class="field-error">{{ errors.name }}</p>{% endif %}
+  </div>
+  <div>
+    <label for="f-phone" class="field-label">Phone / WhatsApp</label>
+    <input id="f-phone" name="phone" type="tel" inputmode="tel" required autocomplete="tel" placeholder="07XX XXX XXX" value="{{ old.phone ?? '' }}" class="field text-[16px] py-3">
+    {% if errors.phone is defined %}<p class="field-error">{{ errors.phone }}</p>{% endif %}
+  </div>
+  <div>
+    <label for="f-email" class="field-label">Email <span class="font-normal text-ink-300">(optional)</span></label>
+    <input id="f-email" name="email" type="email" autocomplete="email" value="{{ old.email ?? '' }}" class="field text-[16px] py-3">
+    {% if errors.email is defined %}<p class="field-error">{{ errors.email }}</p>{% endif %}
+  </div>
+  <div>
+    <label for="f-topic" class="field-label">I need help with</label>
+    <select id="f-topic" name="topic" class="field text-[16px] py-3">
+      {% for t in topics|default(['A new website','Redesigning my website','An online shop','A booking / rental / POS system','KRA, eTIMS or eCitizen','Business registration','Launch Kit (new business)','Something else']) %}
+        <option {{ (old.topic ?? preset|default('')) == t ? 'selected' : '' }}>{{ t }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <label for="f-msg" class="field-label">Details <span class="font-normal text-ink-300">(optional)</span></label>
+    <textarea id="f-msg" name="message" rows="3" maxlength="3000" class="field text-[16px]">{{ old.message ?? '' }}</textarea>
+  </div>
+  <div class="hidden" aria-hidden="true"><label>Website <input type="text" name="company_website" tabindex="-1" autocomplete="off"></label></div>
+  <button type="submit" class="w-full btn-teal py-3.5" data-track="form_submit">Request a call back</button>
+  <p class="text-xs text-ink-500 text-center">We only use your details to reply to this request.</p>
+</form>

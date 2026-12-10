@@ -1,0 +1,58 @@
+{% extends 'site/layout.twig' %}
+{% import 'site/partials/cards.twig' as cards %}
+
+{% block content %}
+<section class="bg-ink text-white">
+  <div class="wrap py-12 md:py-16">
+    {% include 'site/partials/breadcrumbs.twig' with {crumbs: {'Home': '/', 'Services': '/services'}} %}
+    <h1 class="mt-4 text-3xl md:text-5xl font-bold max-w-3xl">All services{{ prices_on ? ' and prices' : '' }}</h1>
+    <p class="mt-4 text-white/75 text-[17px] max-w-2xl">Website design, business systems with M-Pesa, and KRA and registration help — {{ prices_on ? 'every price in KES, upfront' : 'with a fixed quote before any work starts' }}.</p>
+    <div class="mt-6 flex flex-wrap gap-2">
+      {% for g in groups %}<a href="#{{ g.key }}" class="btn-ghost-light btn-sm">{{ g.meta.eyebrow }}</a>{% endfor %}
+      {% if bundle %}<a href="#launch" class="btn-ghost-light btn-sm">Launch Kit</a>{% endif %}
+    </div>
+  </div>
+</section>
+
+{% for g in groups %}
+<section id="{{ g.key }}" class="{{ loop.index is even ? 'bg-mist border-y border-line' : '' }}">
+  <div class="wrap py-14 md:py-20">
+    <p class="eyebrow">{{ g.meta.eyebrow }}</p>
+    <h2 class="mt-2 h2 max-w-3xl">{{ g.meta.h1 }}</h2>
+    <p class="mt-3 lead max-w-2xl">{{ g.meta.intro }}</p>
+    {% if g.key == 'compliance' %}
+      <ul class="mt-8 divide-y divide-line rounded-2xl border border-line bg-white overflow-hidden max-w-4xl">{% for s in g.items %}{{ cards.row(s) }}{% endfor %}</ul>
+    {% else %}
+      <div class="mt-8 snap-row cols-4">{% for s in g.items %}{{ g.key == 'system' ? cards.system(s) : cards.product(s) }}{% endfor %}</div>
+    {% endif %}
+    {% if g.key == 'website' and addons is not empty %}
+      <ul class="mt-6 grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
+        {% for a in addons %}<li class="bg-white rounded-xl border border-line p-4"><p class="font-semibold">{{ a.name }}</p><p class="text-ink-500 mt-0.5">{{ price_visible(a) ? a.price_from|kes ~ ' ' ~ a.price_suffix : (a.price_label ?: settings.quote_label) }}</p></li>{% endfor %}
+      </ul>
+    {% endif %}
+    <p class="mt-6"><a href="{{ g.meta.path }}" class="font-bold text-teal-700 hover:underline">More about {{ g.meta.eyebrow|lower }} →</a></p>
+  </div>
+</section>
+{% endfor %}
+
+{% if bundle %}
+<section id="launch" class="wrap py-14">
+  <div class="rounded-3xl bg-ink text-white p-8 md:p-12 grid md:grid-cols-3 gap-8 items-center">
+    <div class="md:col-span-2">
+      <p class="text-sm font-bold uppercase tracking-widest text-amber">{{ bundle.tagline }}</p>
+      <h2 class="mt-2 h2">{{ bundle.name }}</h2>
+      <p class="mt-3 text-white/75">{{ bundle.summary }}</p>
+    </div>
+    <div>
+      {% if price_visible(bundle) %}
+        <p class="price text-4xl">{{ bundle.price_from|kes }}</p>
+        {% if bundle.price_compare %}<p class="text-white/70 text-sm">instead of <s>{{ bundle.price_compare|kes }}</s></p>{% endif %}
+      {% endif %}
+      <a href="/services/{{ bundle.slug }}" class="mt-4 btn-amber w-full">See what's included</a>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% include 'site/partials/cta.twig' %}
+{% endblock %}

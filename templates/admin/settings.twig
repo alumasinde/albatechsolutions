@@ -1,0 +1,76 @@
+{% extends 'admin/layout.twig' %}
+{% import 'admin/macros.twig' as ui %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+{% set e = {errors: errors} %}
+{% set val = old is not empty ? old : v %}
+{{ ui.page_header('Settings', 'Business details, SEO, notifications and WhatsApp.') }}
+<nav class="flex flex-wrap gap-2 mb-6 text-sm">{% for id, label in {business: 'Business', seo: 'SEO & analytics', notifications: 'Notifications', whatsapp: 'WhatsApp', social: 'Social links'} %}<a href="#{{ id }}" class="px-3 py-1.5 rounded-lg bg-white border border-line hover:border-teal">{{ label }}</a>{% endfor %}</nav>
+
+<form method="post" action="/admin/settings" class="space-y-6 max-w-4xl">
+  {{ csrf_field() }}
+  <section id="business" class="card p-5 grid sm:grid-cols-2 gap-4">
+    <h2 class="font-bold sm:col-span-2">Business details</h2>
+    {{ ui.input('site_name', 'Business name', val.site_name, e|merge({required: true})) }}
+    {{ ui.input('tagline', 'Tagline', val.tagline, e) }}
+    {{ ui.input('whatsapp_number', 'WhatsApp number (click-to-chat)', val.whatsapp_number, e|merge({required: true, help: 'Any format, e.g. 0792 159 806. Used for every WhatsApp button.'})) }}
+    {{ ui.input('phone_display', 'Phone as shown on site', val.phone_display, e) }}
+    {{ ui.input('email_public', 'Public email', val.email_public, e|merge({type: 'email', required: true})) }}
+    {{ ui.input('business_hours', 'Business hours', val.business_hours, e) }}
+    {{ ui.input('address_locality', 'Town / city', val.address_locality, e) }}
+    {{ ui.input('service_area', 'Service area', val.service_area, e) }}
+    <div class="sm:col-span-2 rounded-xl bg-mist border border-line p-4 grid sm:grid-cols-2 gap-4 items-center">
+      {{ ui.checkbox('show_prices', 'Show prices on the website', val.show_prices != '0', 'Untick to switch every service to "Get a quote". Prices stay saved and come back when you tick it again.') }}
+      {{ ui.input('quote_label', 'Text shown instead of a price', val.quote_label, e|merge({placeholder: 'Get a free quote'})) }}
+    </div>
+  </section>
+
+  <section id="seo" class="card p-5 grid gap-4">
+    <h2 class="font-bold">SEO & analytics</h2>
+    {{ ui.input('default_meta_title', 'Homepage SEO title', val.default_meta_title, e|merge({max: 70})) }}
+    {{ ui.textarea('default_meta_description', 'Homepage meta description', val.default_meta_description, e|merge({max: 170, rows: 2})) }}
+    <div class="grid sm:grid-cols-2 gap-4">
+      {{ ui.input('ga4_id', 'Google Analytics 4 ID', val.ga4_id, e|merge({placeholder: 'G-XXXXXXXXXX', help: 'Loads only after visitors accept cookies.'})) }}
+      {{ ui.input('google_site_verification', 'Search Console verification', val.google_site_verification, e|merge({help: 'Paste the HTML-tag code (or the whole meta tag) from Google Search Console.'})) }}
+    </div>
+    {{ ui.input('og_image', 'Social share image path', val.og_image, e|merge({help: 'Path under /public, 1200×630 recommended.'})) }}
+  </section>
+
+  <section id="notifications" class="card p-5 grid gap-4">
+    <h2 class="font-bold">Notifications</h2>
+    {{ ui.input('notify_email', 'Email alerts to (new website enquiries + new WhatsApp chats)', val.notify_email, e|merge({type: 'email', help: 'Your Gmail works. Sent through your default sender mailbox. Leave blank to turn off.'})) }}
+  </section>
+
+  <section id="whatsapp" class="card p-5 grid gap-4">
+    <div class="flex items-center justify-between"><h2 class="font-bold">WhatsApp Cloud API (receive & reply in the inbox)</h2><span class="badge {{ wa_ready ? 'bg-teal-50 text-teal-800' : 'bg-gray-100 text-gray-600' }}">{{ wa_ready ? 'Connected' : 'Not connected' }}</span></div>
+    {% if from_env is not empty %}<p class="text-sm rounded-lg bg-teal-50 text-teal-800 px-3 py-2">Using values from <code>.env</code> for: {{ from_env|map(k => k|replace({'wa_': ''})|replace({'_': ' '}))|join(', ') }}. Anything you save here overrides .env.</p>{% endif %}
+    <p class="text-sm text-ink-500">WhatsApp buttons on the site work without this. Connect the Cloud API to see customer WhatsApp messages here and reply from the dashboard.</p>
+    <div class="grid sm:grid-cols-2 gap-4">
+      {{ ui.input('wa_phone_number_id', 'Phone number ID', val.wa_phone_number_id, e|merge({help: 'Meta Developers → WhatsApp → API Setup.'})) }}
+      {{ ui.input('wa_api_version', 'Graph API version', val.wa_api_version, e) }}
+      {{ ui.input('wa_access_token', 'Permanent access token', '', e|merge({type: 'password', autocomplete: 'new-password', help: 'wa_access_token' in from_env ? '✓ Set in .env. Leave blank to keep using it.' : secrets_set.wa_access_token ? '✓ Saved (encrypted). Leave blank to keep.' : 'Create a System User token with whatsapp_business_messaging permission.'})) }}
+      {{ ui.input('wa_app_secret', 'App secret', '', e|merge({type: 'password', autocomplete: 'new-password', help: 'wa_app_secret' in from_env ? '✓ Set in .env. Leave blank to keep using it.' : secrets_set.wa_app_secret ? '✓ Saved (encrypted). Leave blank to keep.' : 'App settings → Basic. Used to verify webhooks.'})) }}
+      {{ ui.input('wa_verify_token', 'Webhook verify token', val.wa_verify_token, e|merge({help: 'Any long random text — paste the same value in Meta.'})) }}
+      <div><p class="field-label">Webhook callback URL</p><code class="block field bg-mist select-all text-[13px] break-all">{{ webhook_url }}</code><p class="field-help">Subscribe to the <strong>messages</strong> field.</p></div>
+    </div>
+  </section>
+
+  <section id="social" class="card p-5 grid sm:grid-cols-2 gap-4">
+    <h2 class="font-bold sm:col-span-2">Social links</h2>
+    {{ ui.input('facebook_url', 'Facebook', val.facebook_url, e|merge({type: 'url'})) }}
+    {{ ui.input('instagram_url', 'Instagram', val.instagram_url, e|merge({type: 'url'})) }}
+    {{ ui.input('linkedin_url', 'LinkedIn', val.linkedin_url, e|merge({type: 'url'})) }}
+    {{ ui.input('tiktok_url', 'TikTok', val.tiktok_url, e|merge({type: 'url'})) }}
+  </section>
+
+  <div class="sticky bottom-4"><button class="btn-teal shadow-lg">Save settings</button></div>
+</form>
+
+{% if wa_ready %}
+<form method="post" action="/admin/settings/whatsapp-test" class="mt-6 card p-5 max-w-4xl flex flex-col sm:flex-row gap-3 sm:items-end">
+  {{ csrf_field() }}
+  <div class="flex-1"><label class="field-label" for="test_to">Send a WhatsApp test message to</label><input id="test_to" name="test_to" class="field" placeholder="07XX XXX XXX"></div>
+  <button class="btn-ghost">Send test</button>
+</form>
+{% endif %}
+{% endblock %}

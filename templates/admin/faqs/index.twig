@@ -1,0 +1,56 @@
+{% extends 'admin/layout.twig' %}
+{% import 'admin/macros.twig' as ui %}
+{% macro service_select(services, selected) %}
+  <select name="service_id" class="field">
+    <option value="">General (homepage)</option>
+    {% for s in services %}<option value="{{ s.id }}" {{ selected ~ '' == s.id ~ '' ? 'selected' }}>{{ s.name }}</option>{% endfor %}
+  </select>
+{% endmacro %}
+{% block title %}FAQs{% endblock %}
+{% block content %}
+{% import _self as local %}
+{{ ui.page_header('FAQs', 'FAQs show on service pages and are marked up so Google can display them as rich results.') }}
+
+
+<details class="card p-5 mb-6" {{ errors is not empty ? 'open' }}>
+  <summary class="font-bold cursor-pointer">+ Add a FAQ</summary>
+  <form method="post" action="/admin/faqs" class="mt-4 grid gap-3">
+    {{ csrf_field() }}
+    <div class="grid sm:grid-cols-3 gap-3">
+      <div class="sm:col-span-2"><label class="field-label">Question</label><input name="question" required maxlength="255" class="field" value="{{ old.question ?? '' }}">{% if errors.question is defined %}<p class="field-error">{{ errors.question }}</p>{% endif %}</div>
+      <div><label class="field-label">Shows on</label>{{ local.service_select(services, old.service_id ?? '') }}</div>
+    </div>
+    <div><label class="field-label">Answer</label><textarea name="answer" required rows="3" maxlength="2000" class="field">{{ old.answer ?? '' }}</textarea>{% if errors.answer is defined %}<p class="field-error">{{ errors.answer }}</p>{% endif %}</div>
+    <div class="flex items-center gap-4"><input type="number" name="sort_order" value="100" class="field w-28" aria-label="Sort order"><label class="flex items-center gap-2 text-sm"><input type="checkbox" name="is_published" value="1" checked class="accent-teal"> Published</label><button class="btn-teal btn-sm ml-auto">Add FAQ</button></div>
+  </form>
+</details>
+
+{% set group = null %}
+<div class="space-y-3">
+  {% for f in rows %}
+    {% if f.service_name != group or loop.first %}
+      {% set group = f.service_name %}
+      <h2 class="pt-4 font-bold text-ink-500 text-sm uppercase tracking-wider">{{ f.service_name ?: 'General (homepage)' }}</h2>
+    {% endif %}
+    <details id="faq-{{ f.id }}" class="card p-4">
+      <summary class="flex justify-between gap-4"><span class="font-semibold">{{ f.question }}</span><span class="text-xs {{ f.is_published ? 'text-teal-700' : 'text-ink-300' }}">{{ f.is_published ? 'Live' : 'Hidden' }}</span></summary>
+      <form method="post" action="/admin/faqs/{{ f.id }}" class="mt-4 grid gap-3">
+        {{ csrf_field() }}
+        <div class="grid sm:grid-cols-3 gap-3">
+          <input name="question" required maxlength="255" class="field sm:col-span-2" value="{{ f.question }}" aria-label="Question">
+          {{ local.service_select(services, f.service_id) }}
+        </div>
+        <textarea name="answer" required rows="3" maxlength="2000" class="field" aria-label="Answer">{{ f.answer }}</textarea>
+        <div class="flex items-center gap-4">
+          <input type="number" name="sort_order" value="{{ f.sort_order }}" class="field w-28" aria-label="Sort order">
+          <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="is_published" value="1" class="accent-teal" {{ f.is_published ? 'checked' }}> Published</label>
+          <button class="btn-teal btn-sm ml-auto">Save</button>
+        </div>
+      </form>
+      <form method="post" action="/admin/faqs/{{ f.id }}/delete" class="mt-2" data-confirm="Delete this FAQ?">{{ csrf_field() }}<button class="text-xs text-red-600 hover:underline">Delete</button></form>
+    </details>
+  {% else %}
+    <p class="card p-8 text-center text-ink-500">No FAQs yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}

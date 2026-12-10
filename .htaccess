@@ -1,0 +1,7 @@
+# Only needed if the domain's document root is THIS folder (the whole project uploaded
+# into the web root). Normally the project sits in /home/USER and public_html is the web root.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^(\.env|composer\.(json|lock)|package(-lock)?\.json|src|config|database|bin|storage|templates|vendor|resources|node_modules)(/|$) - [F,L]
+  RewriteRule ^(?!public_html/)(.*)$ public_html/$1 [L]
+</IfModule>

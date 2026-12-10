@@ -1,0 +1,83 @@
+{% extends 'site/layout.twig' %}
+{% import 'site/partials/cards.twig' as cards %}
+{% import 'site/partials/icons.twig' as icon %}
+{% set s = service %}
+
+{% block content %}
+<section class="relative overflow-hidden bg-ink text-white">
+  <div class="hero-glow" aria-hidden="true"></div>
+  <div class="relative wrap py-12 md:py-16 grid lg:grid-cols-12 gap-10 items-center">
+    <div class="lg:col-span-7">
+      {% include 'site/partials/breadcrumbs.twig' %}
+      <div class="mt-6 flex items-center gap-3">
+        <span class="grid place-items-center w-11 h-11 rounded-xl bg-white/10 text-amber">{{ icon.svc(service_icon(s), 'w-6 h-6') }}</span>
+        {% if s.tagline %}<p class="text-sm font-bold uppercase tracking-widest text-amber">{{ s.tagline }}</p>{% endif %}
+      </div>
+      <h1 class="mt-2 text-3xl md:text-[2.75rem] font-bold leading-tight">{{ s.name }}{% if s.focus_keyword and s.focus_keyword|lower not in s.name|lower %} <span class="block text-xl md:text-2xl font-semibold text-white/70 mt-2">{{ s.focus_keyword|slice(0, 1)|upper ~ s.focus_keyword|slice(1) }}</span>{% endif %}</h1>
+      <p class="mt-4 text-white/80 text-[17px] leading-relaxed max-w-xl">{{ s.summary }}</p>
+      <div class="mt-8 flex flex-col sm:flex-row gap-3">
+        <a href="{{ wa_link(s.wa_message ?: 'Hi AlbaTech, I am interested in ' ~ s.name) }}" class="btn-amber px-6 py-4" data-track="wa_service_{{ s.slug }}" rel="noopener">{{ icon.wa() }} {{ s.cta_label ?: 'Ask on WhatsApp' }}</a>
+        <a href="/contact?topic={{ s.category == 'compliance' ? 'KRA, eTIMS or eCitizen'|url_encode : 'Something else'|url_encode }}" class="btn-ghost-light px-6 py-4">Request a call back</a>
+      </div>
+    </div>
+    <aside class="lg:col-span-5">
+      <div class="rounded-2xl bg-white text-ink p-6 shadow-2xl">
+        {% if price_visible(s) %}
+          <p class="text-sm text-ink-500">Starting from</p>
+          <p class="price text-4xl">{{ s.price_from|kes }} <span class="text-base text-ink-500 font-sans font-normal">{{ s.price_suffix }}</span></p>
+          {% if s.price_compare %}<p class="text-sm text-ink-500">instead of <s>{{ s.price_compare|kes }}</s></p>{% endif %}
+        {% else %}
+          <p class="price text-2xl">{{ s.price_label ?: settings.quote_label }}</p>
+          <p class="text-sm text-ink-500">Tell us what you need — you get a fixed price in writing, usually the same day.</p>
+        {% endif %}
+        {% if s.timeline %}<p class="mt-2 inline-flex badge bg-teal-50 text-teal-800">⏱ {{ s.timeline }}</p>{% endif %}
+        {% if s.features %}
+          <ul class="mt-5 space-y-2.5 text-[15px]">{% for f in s.features|lines %}<li class="flex gap-2"><span class="check">✓</span><span>{{ f }}</span></li>{% endfor %}</ul>
+        {% endif %}
+        {% if s.audience %}<p class="mt-5 pt-4 border-t border-line text-sm text-ink-500"><strong class="text-ink">Best for:</strong> {{ s.audience }}</p>{% endif %}
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section class="wrap py-14 md:py-20 grid lg:grid-cols-12 gap-12">
+  <article class="lg:col-span-8 prose-atk max-w-none">
+    {% if s.image_id and media[s.image_id] is defined %}
+      <figure class="mb-8 rounded-2xl overflow-hidden border border-line">{{ picture(media[s.image_id], s.name, 'w-full h-auto', '(min-width:1024px) 66vw, 100vw', true) }}</figure>
+    {% endif %}
+    {{ s.body|raw }}
+  </article>
+  <aside class="lg:col-span-4 space-y-6">
+    <div class="rounded-2xl bg-teal text-white p-6 lg:sticky lg:top-24">
+      <p class="font-display font-bold text-xl">Get a fixed quote today</p>
+      <p class="mt-2 text-white/85 text-sm">Send a WhatsApp message — we usually reply within the hour during {{ settings.business_hours }}.</p>
+      <a href="{{ wa_link(s.wa_message ?: 'Hi AlbaTech, I am interested in ' ~ s.name) }}" class="mt-4 btn-amber w-full" data-track="wa_service_side_{{ s.slug }}" rel="noopener">{{ icon.wa() }} Chat on WhatsApp</a>
+      <a href="tel:+{{ settings.whatsapp_number }}" class="mt-2 btn-ghost-light w-full btn-sm">Call {{ settings.phone_display }}</a>
+    </div>
+    {% if guides is not empty %}
+      <div class="card p-6">
+        <p class="font-bold">Helpful guides</p>
+        <ul class="mt-3 space-y-2 text-sm">{% for g in guides %}<li><a href="/guides/{{ g.slug }}" class="text-teal-700 hover:underline">{{ g.title }}</a></li>{% endfor %}</ul>
+      </div>
+    {% endif %}
+    {% if related is not empty %}
+      <div class="card p-6">
+        <p class="font-bold">Related services</p>
+        <ul class="mt-3 space-y-2 text-sm">{% for r in related %}<li><a href="/services/{{ r.slug }}" class="text-teal-700 hover:underline">{{ r.name }}</a>{% if price_visible(r) %} <span class="text-ink-500">· from {{ r.price_from|kes }}</span>{% endif %}</li>{% endfor %}</ul>
+      </div>
+    {% endif %}
+  </aside>
+</section>
+
+{% if projects is not empty %}
+<section class="bg-mist border-y border-line">
+  <div class="wrap py-14">
+    <h2 class="h2">Recent work</h2>
+    <div class="mt-8 snap-row cols-3">{% for p in projects %}{{ cards.project(p, media) }}{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+
+{% include 'site/partials/faq.twig' with {faq_title: s.name ~ ' — FAQs'} %}
+{% include 'site/partials/cta.twig' with {cta_message: s.wa_message ?: 'Hi AlbaTech, I am interested in ' ~ s.name} %}
+{% endblock %}

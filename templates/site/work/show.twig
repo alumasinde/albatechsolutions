@@ -1,0 +1,36 @@
+{% extends 'site/layout.twig' %}
+{% import 'site/partials/icons.twig' as icon %}
+{% set p = project %}
+
+{% block content %}
+<section class="bg-ink text-white">
+  <div class="wrap py-12 md:py-16">
+    {% include 'site/partials/breadcrumbs.twig' with {crumbs: {'Home': '/', 'Our work': '/work', (p.title): '/work/' ~ p.slug}} %}
+    <p class="mt-6 text-sm font-bold uppercase tracking-widest text-amber">{{ [p.industry, p.location]|filter(v => v)|join(' · ') }}</p>
+    <h1 class="mt-2 text-3xl md:text-5xl font-bold max-w-3xl">{{ p.title }}</h1>
+    <p class="mt-4 text-white/80 text-[17px] max-w-2xl">{{ p.summary }}</p>
+    <div class="mt-6 flex flex-wrap gap-3">
+      {% if p.live_url %}<a href="{{ p.live_url }}" class="btn-ghost-light btn-sm" rel="noopener" target="_blank">Visit the live site ↗</a>{% endif %}
+      {% if p.service_slug %}<a href="/services/{{ p.service_slug }}" class="btn-ghost-light btn-sm">Service: {{ p.service_name }}</a>{% endif %}
+    </div>
+  </div>
+</section>
+<section class="wrap py-14 md:py-20 grid lg:grid-cols-12 gap-12">
+  <article class="lg:col-span-8">
+    {% if p.image_id and media[p.image_id] is defined %}
+      <figure class="mb-8 rounded-2xl overflow-hidden border border-line shadow-lg">{{ picture(media[p.image_id], p.title ~ ' screenshot', 'w-full h-auto', '(min-width:1024px) 66vw, 100vw', true) }}</figure>
+    {% endif %}
+    <div class="prose-atk">{{ p.body|raw }}</div>
+  </article>
+  <aside class="lg:col-span-4 space-y-6">
+    {% if p.highlights %}
+      <div class="card p-6"><p class="font-bold">Highlights</p><ul class="mt-3 space-y-2 text-sm">{% for h in p.highlights|lines %}<li class="flex gap-2"><span class="check">✓</span>{{ h }}</li>{% endfor %}</ul></div>
+    {% endif %}
+    {% if p.client_name %}<div class="card p-6 text-sm"><p class="text-ink-500">Client</p><p class="font-bold">{{ p.client_name }}</p></div>{% endif %}
+    <div class="rounded-2xl bg-teal text-white p-6">
+      <p class="font-display font-bold text-lg">Want something similar?</p>
+      <a href="{{ wa_link('Hi AlbaTech, I saw the ' ~ p.title ~ ' project and want something similar.') }}" class="mt-4 btn-amber w-full" rel="noopener" data-track="wa_work_{{ p.slug }}">{{ icon.wa() }} Talk to us</a>
+    </div>
+  </aside>
+</section>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends 'admin/layout.twig' %}
+{% import 'admin/macros.twig' as ui %}
+{% block title %}{{ item.id is defined ? 'Edit mailbox' : 'Add mailbox' }}{% endblock %}
+{% block content %}
+{% set v = old is not empty ? old : item %}
+{% set e = {errors: errors} %}
+{% set enc = {ssl: 'SSL', tls: 'STARTTLS', none: 'None'} %}
+<a href="/admin/mailboxes" class="text-sm text-teal-700 hover:underline">← Mailboxes</a>
+<div class="mt-2">{{ ui.page_header(item.id is defined ? 'Edit ' ~ item.label : 'Add a mailbox') }}</div>
+
+{% if item.id is not defined %}
+<div class="flex flex-wrap gap-2 mb-4">
+  {% for key, p in presets %}<a href="/admin/mailboxes/create?preset={{ key }}" class="px-3 py-1.5 rounded-lg text-sm {{ v.imap_host == p.imap_host ? 'bg-teal text-white' : 'bg-white border border-line hover:border-teal' }}">{{ p.label }}</a>{% endfor %}
+</div>
+{% endif %}
+
+<form method="post" action="{{ item.id is defined ? '/admin/mailboxes/' ~ item.id : '/admin/mailboxes' }}" class="grid lg:grid-cols-12 gap-6" autocomplete="off">
+  {{ csrf_field() }}
+  <div class="lg:col-span-8 space-y-6">
+    <section class="card p-5 space-y-4">
+      <div class="grid sm:grid-cols-2 gap-4">
+        {{ ui.input('label', 'Name in the inbox', v.label ?? '', e|merge({required: true, placeholder: 'Main Gmail'})) }}
+        {{ ui.input('email', 'Email address', v.email ?? '', e|merge({required: true, type: 'email', attrs: 'data-copy-to="f-username"'})) }}
+        {{ ui.input('username', 'Username', v.username ?? '', e|merge({required: true, help: 'Usually the full email address.'})) }}
+        <div>
+          <label for="f-password" class="field-label">{{ item.id is defined ? 'New password (leave blank to keep)' : 'Password / App Password' }}{% if item.id is not defined %} <span class="text-red-500">*</span>{% endif %}</label>
+          <input id="f-password" name="password" type="password" class="field" autocomplete="new-password" {{ item.id is not defined ? 'required' }}>
+          {% if errors.password is defined %}<p class="field-error">{{ errors.password }}</p>{% else %}<p class="field-help">Gmail: use a 16-character App Password. Stored encrypted.</p>{% endif %}
+        </div>
+      </div>
+    </section>
+    <section class="card p-5">
+      <h2 class="font-bold mb-4">Server settings</h2>
+      <div class="grid sm:grid-cols-2 gap-6">
+        <div class="space-y-3">
+          <p class="text-sm font-semibold text-ink-500">Incoming (IMAP)</p>
+          {{ ui.input('imap_host', 'Host', v.imap_host ?? '', e|merge({required: true})) }}
+          <div class="grid grid-cols-2 gap-3">{{ ui.input('imap_port', 'Port', v.imap_port ?? 993, e|merge({type: 'number', required: true})) }}{{ ui.select('imap_encryption', 'Security', v.imap_encryption ?? 'ssl', enc) }}</div>
+          {{ ui.input('imap_folder', 'Folder', v.imap_folder ?? 'INBOX', e) }}
+        </div>
+        <div class="space-y-3">
+          <p class="text-sm font-semibold text-ink-500">Outgoing (SMTP)</p>
+          {{ ui.input('smtp_host', 'Host', v.smtp_host ?? '', e|merge({required: true})) }}
+          <div class="grid grid-cols-2 gap-3">{{ ui.input('smtp_port', 'Port', v.smtp_port ?? 465, e|merge({type: 'number', required: true})) }}{{ ui.select('smtp_encryption', 'Security', v.smtp_encryption ?? 'ssl', enc) }}</div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <div class="lg:col-span-4">
+    <section class="card p-5 space-y-4 lg:sticky lg:top-6">
+      {{ ui.checkbox('is_active', 'Active', v.is_active ?? true, 'Check this mailbox for new email') }}
+      {{ ui.checkbox('is_default_sender', 'Default sender', v.is_default_sender ?? false, 'Used to reply to website enquiries and send new-lead alerts') }}
+      <button class="btn-teal w-full" data-loading="Saving & testing…">{{ item.id is defined ? 'Save' : 'Save & test connection' }}</button>
+    </section>
+  </div>
+</form>
+{% if item.id is defined %}
+  <form method="post" action="/admin/mailboxes/{{ item.id }}/delete" class="mt-6" data-confirm="Remove this mailbox? Existing conversations stay in the inbox.">{{ csrf_field() }}<button class="text-sm text-red-600 hover:underline">Remove mailbox</button></form>
+{% endif %}
+{% endblock %}

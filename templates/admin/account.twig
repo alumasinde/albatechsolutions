@@ -1,0 +1,16 @@
+{% extends 'admin/layout.twig' %}
+{% import 'admin/macros.twig' as ui %}
+{% block title %}My account{% endblock %}
+{% block content %}
+{% set e = {errors: errors} %}
+{{ ui.page_header('My account') }}
+<form method="post" action="/admin/account" class="card p-5 max-w-xl space-y-4">
+  {{ csrf_field() }}
+  {{ ui.input('name', 'Name', old.name ?? user.name, e|merge({required: true})) }}
+  <p class="text-sm text-ink-500">Email: <strong>{{ user.email }}</strong></p>
+  {{ ui.input('password', 'New password (optional)', '', e|merge({type: 'password', autocomplete: 'new-password', help: 'At least 10 characters.'})) }}
+  {{ ui.input('password_confirmation', 'Confirm new password', '', e|merge({type: 'password', autocomplete: 'new-password'})) }}
+  {{ ui.input('current_password', 'Current password', '', e|merge({type: 'password', required: true, autocomplete: 'current-password', help: 'Required to save changes.'})) }}
+  <button class="btn-teal">Save</button>
+</form>
+{% endblock %}

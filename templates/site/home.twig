@@ -1,0 +1,224 @@
+{% extends 'site/layout.twig' %}
+{% import 'site/partials/cards.twig' as cards %}
+{% import 'site/partials/icons.twig' as icon %}
+
+{% block content %}
+{# ================= HERO ================= #}
+<section class="relative overflow-hidden bg-ink text-white">
+  <div class="hero-glow" aria-hidden="true"></div>
+  {{ logo_mark('absolute -left-24 -bottom-16 w-[420px] h-auto opacity-[0.06] hidden md:block', '#ffffff') }}
+  <div class="relative wrap pt-12 pb-16 md:pt-20 md:pb-24 grid lg:grid-cols-12 gap-12 items-center">
+    <div class="lg:col-span-7">
+      <p class="inline-flex items-center gap-2 text-[13px] font-semibold text-teal-100 bg-white/5 border border-white/10 rounded-full px-3 py-1.5">
+        <span class="w-2 h-2 rounded-full bg-amber"></span> {{ settings.address_locality }}-based · Serving businesses across Kenya
+      </p>
+      <h1 class="mt-5 text-[2rem] leading-[1.15] sm:text-[2.7rem] lg:text-[3.1rem] font-bold">
+        Website design, business systems and KRA services for Kenyan businesses.
+      </h1>
+      <p class="mt-3 font-display text-xl sm:text-2xl font-semibold text-white/85" aria-hidden="true">
+        More <span data-typing='["WhatsApp enquiries.","online bookings.","M-Pesa payments.","repeat customers.","time back."]' class="text-amber">WhatsApp enquiries.</span><span class="type-caret"></span>
+      </p>
+      <p class="mt-5 text-[17px] leading-relaxed text-white/75 max-w-xl">
+        We design fast websites, build booking, rental and POS systems with <strong class="text-white">M-Pesa</strong> and
+        <strong class="text-white">WhatsApp</strong> built in, and handle your <strong class="text-white">KRA, eTIMS and business registration</strong>
+        — {{ prices_on ? 'with prices you see before you start' : 'with a fixed quote agreed before we start' }}.
+      </p>
+      <div class="mt-8 flex flex-col sm:flex-row gap-3">
+        <a href="{{ wa_link('Hi AlbaTech, I would like to start a project. My business is: ') }}" class="btn-amber px-6 py-4 text-base" data-track="wa_hero" rel="noopener">{{ icon.wa() }} Start a Project on WhatsApp</a>
+        <a href="#start" class="btn-ghost-light px-6 py-4" data-track="explore_hero">See services & prices</a>
+      </div>
+      <ul class="mt-8 grid grid-cols-2 sm:flex sm:flex-wrap gap-x-6 gap-y-2.5 text-sm text-white/75">
+        <li class="flex items-center gap-2"><span class="text-amber">✓</span> {{ prices_on ? 'Prices in KES, upfront' : 'Fixed quote before we start' }}</li>
+        <li class="flex items-center gap-2"><span class="text-amber">✓</span> M-Pesa & WhatsApp ready</li>
+        <li class="flex items-center gap-2"><span class="text-amber">✓</span> Live preview while we build</li>
+        <li class="flex items-center gap-2"><span class="text-amber">✓</span> You own your site & data</li>
+      </ul>
+    </div>
+
+    {# Hero visual: pure HTML/CSS, ~0 KB #}
+    <div class="lg:col-span-5" aria-hidden="true">
+      <div class="relative mx-auto w-[260px] sm:w-[300px] mt-6 mb-4 lg:my-0">
+        <div class="rounded-[34px] bg-[#0E171B] p-2.5 shadow-2xl shadow-black/50 ring-1 ring-white/10">
+          <div class="rounded-[26px] bg-white text-ink overflow-hidden">
+            <div class="bg-teal text-white px-4 pt-5 pb-6">
+              <div class="flex items-center justify-between text-[11px] opacity-80"><span>mamaskitchen.co.ke</span><span>●●●</span></div>
+              <p class="mt-4 font-display font-bold text-lg leading-tight">Fresh lunch, delivered in Westlands</p>
+              <span class="mt-3 inline-block bg-amber text-ink text-[11px] font-bold px-3 py-1.5 rounded-lg">Order on WhatsApp</span>
+            </div>
+            <div class="p-4 space-y-2.5">
+              <div class="flex gap-2.5 items-center rounded-xl border border-line p-2.5"><div class="w-10 h-10 rounded-lg bg-amber-50 grid place-items-center">🍛</div><div class="flex-1"><p class="text-[13px] font-semibold">Pilau & kachumbari</p><p class="text-[11px] text-ink-500">KES 450</p></div><span class="text-teal text-lg font-bold">+</span></div>
+              <div class="flex gap-2.5 items-center rounded-xl border border-line p-2.5"><div class="w-10 h-10 rounded-lg bg-teal-50 grid place-items-center">🥗</div><div class="flex-1"><p class="text-[13px] font-semibold">Chicken & greens bowl</p><p class="text-[11px] text-ink-500">KES 550</p></div><span class="text-teal text-lg font-bold">+</span></div>
+              <div class="rounded-xl bg-ink text-white text-[12px] font-semibold text-center py-2.5">Pay KES 1,000 with M-Pesa</div>
+            </div>
+          </div>
+        </div>
+        <div class="absolute -left-12 -top-8 w-[200px] rounded-2xl bg-white text-ink p-3 shadow-xl text-[12px] -rotate-3">
+          <p class="font-bold text-teal-700">New WhatsApp enquiry</p>
+          <p class="mt-1 text-ink-500">“Hi, do you deliver to Parklands today?”</p>
+        </div>
+        <div class="absolute -right-6 -bottom-7 rounded-2xl bg-amber text-ink px-3.5 py-2.5 shadow-xl text-[12px] font-bold rotate-3">M-Pesa received<br><span class="text-[15px]">KES 1,000 ✓</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ================= ROUTER ================= #}
+<section id="start" class="bg-mist border-b border-line">
+  <div class="wrap py-12 md:py-16">
+    <h2 class="text-2xl md:text-3xl font-bold text-center">What do you need right now?</h2>
+    <p class="mt-2 text-ink-500 text-center">Pick one — see exactly what it costs and how long it takes.</p>
+    <div class="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+      {% set routes = [
+        {href: '#websites', title: 'A website that gets customers', sub: prices_on ? 'From KES 15,000' : 'Free quote, same day', tone: 'teal', icon: '<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18M8 21h8"/>', t: 'route_website'},
+        {href: '#systems', title: 'A system to run my business', sub: 'Bookings · rent · POS', tone: 'amber', icon: '<path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="16" r="3"/>', t: 'route_system'},
+        {href: '#kra', title: 'KRA, eTIMS or eCitizen help', sub: 'Fixed fees, done fast', tone: 'teal', icon: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>', t: 'route_kra'},
+        {href: '#launch', title: "I'm starting a new business", sub: 'Registration → live online', tone: 'amber', icon: '<path d="M5 19c2-6 6-12 14-14-2 8-8 12-14 14Z"/><path d="M9 15l-2-2M5 19l3-3"/>', t: 'route_launch'}
+      ] %}
+      {% for r in routes %}
+        <a href="{{ r.href }}" class="card-hover p-4 md:p-6" data-track="{{ r.t }}">
+          <span class="grid place-items-center w-11 h-11 rounded-xl {{ r.tone == 'teal' ? 'bg-teal-50 text-teal' : 'bg-amber-50 text-amber-700' }}">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">{{ r.icon|raw }}</svg>
+          </span>
+          <h3 class="mt-4 font-bold text-[15px] md:text-lg leading-snug">{{ r.title }}</h3>
+          <p class="mt-1 text-xs md:text-sm text-ink-500">{{ r.sub }}</p>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{# ================= WEBSITES ================= #}
+<section id="websites" class="wrap py-16 md:py-24">
+  <div class="max-w-2xl">
+    <p class="eyebrow">Website design</p>
+    <h2 class="mt-2 h2">Choose the website you need. Add only what helps.</h2>
+    <p class="mt-3 lead">Every site loads fast on mobile data, has WhatsApp click-to-chat on every page, and is set up so Google can find you.</p>
+  </div>
+  <div class="mt-10 snap-row cols-4">
+    {% for s in services.website %}{{ cards.product(s) }}{% endfor %}
+  </div>
+  {% if services.addon is not empty %}
+    <div class="mt-8 rounded-2xl bg-mist border border-line p-6 md:p-8">
+      <h3 class="font-bold text-lg">Optional add-ons</h3>
+      <p class="text-sm text-ink-500">Add to any website. Skip what you already have.</p>
+      <ul class="mt-5 grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
+        {% for a in services.addon %}
+          <li class="bg-white rounded-xl border border-line p-4"><p class="font-semibold">{{ a.name }}</p><p class="text-ink-500 mt-0.5">{{ price_visible(a) ? a.price_from|kes ~ ' ' ~ a.price_suffix : (a.price_label ?: settings.quote_label) }}</p></li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+  <p class="mt-6"><a href="/website-design" class="font-bold text-teal-700 hover:underline">More about website design in Kenya →</a></p>
+</section>
+
+{# ================= SYSTEMS ================= #}
+<section id="systems" class="bg-teal-50/60 border-y border-line">
+  <div class="wrap py-16 md:py-24">
+    <div class="max-w-2xl">
+      <p class="eyebrow">Business systems</p>
+      <h2 class="mt-2 h2">Stop running your business on notebooks and spreadsheets.</h2>
+      <p class="mt-3 lead">Each system is built around how you already work. M-Pesa STK Push, WhatsApp/SMS alerts and simple reports come standard.</p>
+    </div>
+    <div class="mt-10 snap-row cols-4">
+      {% for s in services.system %}{{ cards.system(s) }}{% endfor %}
+    </div>
+  </div>
+</section>
+
+{# ================= KRA DESK ================= #}
+<section id="kra" class="wrap py-16 md:py-24">
+  <div class="grid lg:grid-cols-12 gap-10">
+    <div class="lg:col-span-5">
+      <p class="eyebrow">KRA, eTIMS & registration</p>
+      <h2 class="mt-2 h2">Government paperwork, sorted from your phone.</h2>
+      <p class="mt-3 lead">Send your details on WhatsApp, pay a fixed fee, and get your confirmation back. No queues, no guesswork.</p>
+      <ol class="mt-6 space-y-3 text-sm">
+        {% for step in ['Choose the service and send your details', 'Pay the fixed fee by M-Pesa', 'Receive your receipt, certificate or acknowledgement'] %}
+          <li class="flex gap-3"><span class="grid place-items-center w-7 h-7 shrink-0 rounded-full bg-amber text-ink font-bold">{{ loop.index }}</span><span class="pt-1">{{ step }}</span></li>
+        {% endfor %}
+      </ol>
+      <p class="mt-6 text-xs text-ink-500 border-l-2 border-amber pl-3">{{ settings.site_name }} is an independent service provider, not a government agency. Government fees, where they apply, are charged separately at cost.</p>
+    </div>
+    <div class="lg:col-span-7">
+      <ul class="divide-y divide-line rounded-2xl border border-line bg-white overflow-hidden">
+        {% for s in services.compliance %}{{ cards.row(s) }}{% endfor %}
+      </ul>
+    </div>
+  </div>
+</section>
+
+{# ================= LAUNCH KIT (the one bundle) ================= #}
+{% if bundle %}
+<section id="launch" class="px-4 pb-16 md:pb-24">
+  <div class="max-w-6xl mx-auto rounded-3xl bg-ink text-white overflow-hidden grid lg:grid-cols-12 relative">
+    {{ logo_mark('absolute right-6 top-6 w-24 h-auto opacity-10 hidden lg:block', '#F7B93E') }}
+    <div class="lg:col-span-7 p-8 md:p-12">
+      <p class="text-sm font-bold uppercase tracking-widest text-amber">{{ bundle.tagline }}</p>
+      <h2 class="mt-2 h2">The {{ bundle.name }}: registered, compliant and online — in one go.</h2>
+      <p class="mt-3 text-white/75 text-[17px]">Instead of visiting a cyber, then a web designer, then figuring out KRA alone, we do it all in the right order.</p>
+      <ul class="mt-6 grid sm:grid-cols-2 gap-x-6 gap-y-3 text-[15px]">
+        {% for f in bundle.features|lines %}<li class="flex gap-2"><span class="text-amber">✓</span>{{ f }}</li>{% endfor %}
+      </ul>
+    </div>
+    <div class="lg:col-span-5 bg-teal p-8 md:p-12 flex flex-col justify-center">
+      {% if price_visible(bundle) %}
+        {% if bundle.price_compare %}<p class="text-white/80 text-sm">Bought separately: <s>{{ bundle.price_compare|kes }}</s></p>{% endif %}
+        <p class="mt-1 price text-5xl">{{ bundle.price_from|kes }}</p>
+      {% else %}
+        <p class="price text-3xl">One fixed price for everything</p>
+      {% endif %}
+      <p class="mt-1 text-white/85 text-sm">Government fees at cost · {{ bundle.timeline }}</p>
+      <a href="{{ wa_link(bundle.wa_message) }}" class="mt-6 btn-amber py-4" data-track="wa_launch_kit" rel="noopener">{{ bundle.cta_label }}</a>
+      <a href="/services/{{ bundle.slug }}" class="mt-3 text-center text-sm text-white/85 underline underline-offset-2">How to start a business in Kenya →</a>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{# ================= WHY ================= #}
+<section class="bg-mist border-y border-line">
+  <div class="wrap py-16 md:py-24">
+    <h2 class="h2 max-w-2xl">Why businesses switch to AlbaTech</h2>
+    <div class="mt-10 snap-row cols-3">
+      <div class="rounded-2xl p-6 bg-teal text-white order-first md:order-none md:row-start-1 md:col-start-3">
+        <p class="text-sm font-semibold text-amber">With AlbaTech</p>
+        <p class="mt-2">A fixed KES price before we start, a live preview within days, real M-Pesa and WhatsApp integration, compliance handled — and a person who answers on WhatsApp.</p>
+      </div>
+      <div class="card p-6 md:row-start-1 md:col-start-1"><p class="text-sm text-ink-500 font-semibold">With a freelancer or cyber</p><p class="mt-2 text-ink-700">Cheap to start, but the work stalls, the M-Pesa link is a paybill number pasted on a page, and they're hard to reach later.</p></div>
+      <div class="card p-6 md:row-start-1 md:col-start-2"><p class="text-sm text-ink-500 font-semibold">With a big agency</p><p class="mt-2 text-ink-700">Polished, but weeks of meetings, a quote that keeps growing, and nobody who understands KRA or eTIMS.</p></div>
+    </div>
+  </div>
+</section>
+
+{# ================= WORK ================= #}
+{% if projects is not empty %}
+<section id="work" class="wrap py-16 md:py-24">
+  <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+    <div><p class="eyebrow">Our work</p><h2 class="mt-2 h2">Built for real Kenyan businesses</h2></div>
+    <a href="/work" class="font-bold text-teal-700 hover:underline">All projects →</a>
+  </div>
+  <div class="mt-10 snap-row cols-3">
+    {% for p in projects %}{{ cards.project(p, media) }}{% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{# ================= PROCESS ================= #}
+<section class="bg-teal text-white">
+  <div class="wrap py-16 md:py-20">
+    <h2 class="h2">How it works</h2>
+    <ol class="mt-10 grid md:grid-cols-3 gap-6">
+      {% for step in [
+        ['Tell us on WhatsApp', 'A few messages or a voice note is enough. We reply with a written scope and a fixed KES price — usually the same day.'],
+        ['Watch it come together', 'You get a private preview link and approve each stage. Filings come with status updates and copies of every document.'],
+        ['Launch and keep growing', 'We go live, train your team and hand over every login. 30 days of free fixes, then optional care.']
+      ] %}
+        <li class="rounded-2xl bg-white/10 p-6"><span class="font-display text-4xl font-bold text-amber">{{ loop.index }}</span><h3 class="mt-2 text-lg font-bold">{{ step[0] }}</h3><p class="mt-1 text-white/80 text-sm">{{ step[1] }}</p></li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
+
+{% include 'site/partials/faq.twig' %}
+{% include 'site/partials/cta.twig' %}
+{% endblock %}
