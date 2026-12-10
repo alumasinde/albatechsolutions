@@ -23,6 +23,8 @@ final class WhatsAppService
         return $this->s->get('wa_phone_number_id') && $this->s->hasSecret('wa_access_token');
     }
 
+    public const WINDOW_CLOSED = 'Not sent: this customer has not messaged your WhatsApp business number in the last 24 hours, so WhatsApp will not deliver a typed reply. Use "Open in WhatsApp" to message them from your phone, or reply by email.';
+
     /** @return string wamid of the sent message */
     public function sendText(string $to, string $body): string
     {
@@ -45,7 +47,7 @@ final class WhatsAppService
         $code = (int) ($err['code'] ?? 0);
         $msg = $err['error_data']['details'] ?? $err['message'] ?? $res['error'] ?? ('HTTP ' . $res['status']);
         if ($code === 131047) {
-            $msg = 'More than 24 hours since this customer last messaged. WhatsApp only allows approved template messages now. Use "Open in WhatsApp" instead.';
+            throw new \RuntimeException(self::WINDOW_CLOSED);
         }
         throw new \RuntimeException('WhatsApp: ' . $msg);
     }
@@ -93,12 +95,28 @@ final class WhatsAppService
                     $out['statuses'][] = [
                         'wamid' => $st['id'] ?? null,
                         'status' => $st['status'] ?? null,
-                        'error' => $st['errors'][0]['title'] ?? null,
+                        'error' => self::statusError($st['errors'][0] ?? null),
                     ];
                 }
             }
         }
         return $out;
+    }
+
+    /** Meta reports delivery failures later, on the status webhook. Turn them into plain words. */
+    private static function statusError(?array $e): ?string
+    {
+        if (!$e) {
+            return null;
+        }
+        $code = (int) ($e['code'] ?? 0);
+        return match ($code) {
+            131047 => 'Not delivered: the customer has not messaged your WhatsApp number in the last 24 hours. Use "Open in WhatsApp" or email.',
+            131026 => 'Not delivered: this number is not on WhatsApp, or has not accepted WhatsApp\'s latest terms.',
+            131049 => 'Not delivered: WhatsApp held it back to protect the customer from too many business messages. Try again later or use email.',
+            131030 => 'Not delivered: your Meta app is in development mode and this number is not on its allowed recipient list.',
+            default => trim('Not delivered: ' . ($e['error_data']['details'] ?? $e['message'] ?? $e['title'] ?? 'WhatsApp error') . ($code ? " ($code)" : '')),
+        };
     }
 
     private function messageText(array $m): string

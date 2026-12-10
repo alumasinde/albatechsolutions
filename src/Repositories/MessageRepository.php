@@ -54,6 +54,18 @@ final class MessageRepository extends Repository
         );
     }
 
+    /** When this contact last messaged us on WhatsApp (starts Meta's 24-hour reply window). */
+    public function lastWhatsAppInboundAt(int $contactId): ?string
+    {
+        $row = $this->one(
+            "SELECT MAX(m.created_at) AS at FROM messages m
+             JOIN conversations c ON c.id = m.conversation_id
+             WHERE c.contact_id = ? AND c.channel = 'whatsapp' AND m.direction = 'in'",
+            [$contactId]
+        );
+        return $row['at'] ?? null;
+    }
+
     public function recent(int $limit = 8): array
     {
         return $this->many(

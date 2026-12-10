@@ -123,6 +123,13 @@ final class InboxService
         }
     }
 
+    /** WhatsApp only delivers free-form replies within 24 hours of the customer's last WhatsApp message to us. */
+    public function whatsAppWindowOpen(int $contactId): bool
+    {
+        $at = $this->messages->lastWhatsAppInboundAt($contactId);
+        return $at !== null && (time() - strtotime($at)) < 24 * 3600;
+    }
+
     /**
      * Sends a reply on the conversation's channel.
      * @param string $via 'auto' | 'email' | 'whatsapp' | 'note'
@@ -138,7 +145,8 @@ final class InboxService
             $via = match ($conv['channel']) {
                 'whatsapp' => 'whatsapp',
                 'email' => 'email',
-                default => $conv['contact_email'] && $this->mailboxes->defaultSender() ? 'email' : 'whatsapp',
+                default => $conv['contact_email'] && $this->mailboxes->defaultSender() ? 'email'
+                    : ($this->whatsAppWindowOpen((int) $conv['contact_id']) ? 'whatsapp' : 'note'),
             };
         }
 
@@ -151,6 +159,9 @@ final class InboxService
             } elseif ($via === 'whatsapp') {
                 if (!$conv['contact_phone']) {
                     throw new \RuntimeException('This contact has no phone number.');
+                }
+                if (!$this->whatsAppWindowOpen((int) $conv['contact_id'])) {
+                    throw new \RuntimeException(WhatsAppService::WINDOW_CLOSED);
                 }
                 $externalId = (new WhatsAppService())->sendText($conv['contact_phone'], $body);
             } else {

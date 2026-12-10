@@ -40,13 +40,12 @@ final class InboxController extends Controller
             Response::abort(404);
         }
         $convRepo->markRead((int) $id);
-        $hoursSinceInbound = $conv['last_inbound_at'] ? (time() - strtotime($conv['last_inbound_at'])) / 3600 : null;
         $this->view('admin/inbox/show.twig', [
             'conv' => $conv,
             'messages' => (new MessageRepository())->forConversation((int) $id),
             'others' => $convRepo->otherForContact((int) $conv['contact_id'], (int) $id),
             'wa_ready' => (new WhatsAppService())->isConfigured(),
-            'wa_window_open' => $hoursSinceInbound !== null && $hoursSinceInbound < 24 && $conv['channel'] === 'whatsapp',
+            'wa_window_open' => (new InboxService())->whatsAppWindowOpen((int) $conv['contact_id']),
             'has_mailbox' => (bool) (new MailboxRepository())->defaultSender(),
         ]);
     }

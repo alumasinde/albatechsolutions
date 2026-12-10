@@ -44,16 +44,17 @@
       <textarea name="body" rows="5" required maxlength="4000" class="field" placeholder="Write your reply to {{ who }}…" data-autosize></textarea>
       <div class="flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
         <div class="flex flex-wrap gap-3 text-sm">
-          {% set default_via = conv.channel == 'whatsapp' ? 'whatsapp' : (conv.channel == 'email' ? 'email' : (conv.contact_email and has_mailbox ? 'email' : 'whatsapp')) %}
-          {% if conv.contact_phone %}<label class="flex items-center gap-1.5"><input type="radio" name="via" value="whatsapp" class="accent-teal" {{ default_via == 'whatsapp' ? 'checked' }} {{ not wa_ready ? 'disabled' }}> WhatsApp{% if not wa_ready %} <span class="text-ink-300">(not connected)</span>{% endif %}</label>{% endif %}
+          {% set wa_usable = wa_ready and wa_window_open %}
+          {% set default_via = (conv.channel == 'whatsapp' and wa_usable) ? 'whatsapp' : ((conv.contact_email and has_mailbox) ? 'email' : (wa_usable ? 'whatsapp' : 'note')) %}
+          {% if conv.contact_phone %}<label class="flex items-center gap-1.5"><input type="radio" name="via" value="whatsapp" class="accent-teal" {{ default_via == 'whatsapp' ? 'checked' }} {{ not wa_usable ? 'disabled' }}> WhatsApp{% if not wa_ready %} <span class="text-ink-300">(not connected)</span>{% elseif not wa_window_open %} <span class="text-ink-300">(24h window closed)</span>{% endif %}</label>{% endif %}
           {% if conv.contact_email %}<label class="flex items-center gap-1.5"><input type="radio" name="via" value="email" class="accent-teal" {{ default_via == 'email' ? 'checked' }} {{ not has_mailbox ? 'disabled' }}> Email{% if not has_mailbox %} <span class="text-ink-300">(no mailbox)</span>{% endif %}</label>{% endif %}
-          <label class="flex items-center gap-1.5"><input type="radio" name="via" value="note" class="accent-teal" {{ (not wa_ready and not has_mailbox) ? 'checked' }}> Internal note</label>
+          <label class="flex items-center gap-1.5"><input type="radio" name="via" value="note" class="accent-teal" {{ default_via == 'note' ? 'checked' }}> Internal note</label>
           <label class="flex items-center gap-1.5"><input type="checkbox" name="close" value="1" class="accent-teal"> Close after sending</label>
         </div>
         <button class="btn-teal" data-loading="Sending…">Send</button>
       </div>
-      {% if conv.channel == 'whatsapp' and not wa_window_open %}
-        <p class="text-xs text-amber-700">It has been more than 24 hours since {{ who }} last messaged. WhatsApp will block a normal reply. Use “Open in WhatsApp” below to message from your phone.</p>
+      {% if conv.contact_phone and wa_ready and not wa_window_open %}
+        <p class="text-xs text-amber-700">{{ who }} hasn't messaged your WhatsApp business number in the last 24 hours, so WhatsApp won't deliver a typed reply from here. Use <strong>Open in WhatsApp</strong> to message them from your phone{% if conv.contact_email and has_mailbox %}, or reply by email{% endif %}. Once they reply on WhatsApp, you can answer from this inbox.</p>
       {% endif %}
     </form>
     {% endif %}
