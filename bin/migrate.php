@@ -122,3 +122,7 @@ switch ($cmd) {
         echo "Unknown command. Use: up | down [--steps=N|--all] | fresh [--force] | status\n";
         exit(1);
 }
+
+// A migrate run means new code just deployed — drop cached pages so stale
+// renders don't survive the release.
+\App\Core\PageCache::flush();
