@@ -1,0 +1,54 @@
+{% extends 'admin/layout.twig' %}
+{% import 'admin/macros.twig' as ui %}
+{% block title %}Contacts{% endblock %}
+{% block content %}
+{{ ui.page_header('Contacts', 'Everyone who ever messaged, emailed or filled in the site form. Pick one to open or start a chat.') }}
+
+<form method="get" class="card p-3 mb-4 flex gap-2 items-center">
+  <input type="search" name="q" value="{{ q }}" placeholder="Search name, phone or email…" class="field flex-1">
+  <button class="btn-teal btn-sm">Search</button>
+</form>
+
+<div class="card overflow-hidden">
+  {% if list.rows is empty %}
+    <div class="p-10 text-center text-ink-500">
+      <p class="font-semibold text-ink">No contacts{{ q ? ' match that search' : ' yet' }}.</p>
+      <p class="text-sm mt-1">Contacts appear automatically when someone uses the website form, emails you, or messages your WhatsApp number.</p>
+    </div>
+  {% else %}
+    <ul class="divide-y divide-line">
+      {% for c in list.rows %}
+        <li class="flex gap-3 px-4 md:px-5 py-3.5 items-center hover:bg-mist {{ c.unread ? 'bg-amber-50/40' : '' }}">
+          <span class="grid place-items-center w-10 h-10 shrink-0 rounded-full bg-teal-100 text-teal-800 font-bold">{{ (c.name ?: c.email ?: '?')|first|upper }}</span>
+          <span class="flex-1 min-w-0">
+            <span class="flex items-center gap-2 flex-wrap">
+              <span class="{{ c.unread ? 'font-bold' : 'font-semibold' }} truncate">{{ c.name ?: (c.email ?: c.phone|phone) }}</span>
+              {% if c.channels %}{% for ch in c.channels|split(',') %}{{ ui.channel(ch) }}{% endfor %}{% endif %}
+              {% if c.unread %}<span class="badge bg-amber text-ink">{{ c.unread }} new</span>{% endif %}
+            </span>
+            <span class="block text-sm text-ink-500 truncate">
+              {% if c.phone %}{{ c.phone|phone }}{% endif %}{% if c.phone and c.email %} · {% endif %}{{ c.email ?: '' }}
+              {% if c.conversations_count > 1 %} · {{ c.conversations_count }} chats{% endif %}
+            </span>
+          </span>
+          <span class="text-xs text-ink-300 whitespace-nowrap hidden sm:block">{{ c.last_activity ? c.last_activity|ago : 'never' }}</span>
+          <span class="flex gap-2 shrink-0">
+            {% if c.last_conv_id %}<a href="/admin/inbox/{{ c.last_conv_id }}" class="btn-ghost btn-sm">Open</a>{% endif %}
+            {% if c.phone and can('inbox.reply') %}
+              <form method="post" action="/admin/contacts/{{ c.id }}/whatsapp">{{ csrf_field() }}<button class="btn-teal btn-sm" title="{{ c.wa_conv_id ? 'Open their WhatsApp chat' : 'Start a WhatsApp chat' }}">WhatsApp →</button></form>
+            {% endif %}
+          </span>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+</div>
+
+{% if list.pages > 1 %}
+  <nav class="mt-4 flex gap-2 justify-center" aria-label="Pagination">
+    {% for p in 1..list.pages %}
+      <a href="?{{ {q: q, page: p}|filter(v => v)|url_encode }}" class="px-3 py-1.5 rounded-lg text-sm {{ p == list.page ? 'bg-teal text-white' : 'bg-white border border-line' }}">{{ p }}</a>
+    {% endfor %}
+  </nav>
+{% endif %}
+{% endblock %}

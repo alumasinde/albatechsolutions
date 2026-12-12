@@ -57,6 +57,9 @@ $router->get('/admin/media/{id}', [Admin\InboxController::class, 'media'], $auth
 $router->get('/admin/inbox/unread.json', [Admin\InboxController::class, 'unreadCount'], $auth);
 $router->get('/admin/inbox/{id}/tail.json', [Admin\InboxController::class, 'tail'], $auth);
 
+$router->get('/admin/contacts', [Admin\ContactController::class, 'index'], $auth);
+$router->post('/admin/contacts/{id}/whatsapp', [Admin\ContactController::class, 'whatsapp'], $auth);
+
 $router->get('/admin/saved-replies', [Admin\SavedReplyController::class, 'index'], $auth);
 $router->post('/admin/saved-replies', [Admin\SavedReplyController::class, 'store'], $auth);
 $router->post('/admin/saved-replies/{id}', [Admin\SavedReplyController::class, 'update'], $auth);

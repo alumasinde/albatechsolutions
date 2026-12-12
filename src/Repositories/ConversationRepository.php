@@ -57,6 +57,15 @@ final class ConversationRepository extends Repository
         );
     }
 
+    /** The contact's most recent conversation on a channel, any status. */
+    public function latestFor(int $contactId, string $channel): ?array
+    {
+        return $this->one(
+            'SELECT * FROM conversations WHERE contact_id = ? AND channel = ? AND deleted_at IS NULL ORDER BY last_message_at DESC, id DESC LIMIT 1',
+            [$contactId, $channel]
+        );
+    }
+
     public function findOpenFor(int $contactId, string $channel, ?int $mailboxId = null): ?array
     {
         return $this->one(

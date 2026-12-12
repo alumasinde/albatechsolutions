@@ -51,6 +51,37 @@ final class ContactRepository extends Repository
         $this->run('UPDATE contacts SET last_auto_reply_at = NOW() WHERE id = ?', [$id]);
     }
 
+    /** Paginated contact book: every contact with conversation stats + latest chat ids. */
+    public function list(array $filters, int $page = 1, int $perPage = 30): array
+    {
+        $where = ['ct.deleted_at IS NULL'];
+        $params = [];
+        if (!empty($filters['q'])) {
+            $where[] = '(ct.name LIKE ? OR ct.email LIKE ? OR ct.phone LIKE ?)';
+            array_push($params, ...array_fill(0, 3, '%' . $filters['q'] . '%'));
+        }
+        $w = implode(' AND ', $where);
+        $total = (int) $this->scalar("SELECT COUNT(*) FROM contacts ct WHERE $w", $params);
+        $offset = max(0, ($page - 1) * $perPage);
+        $rows = $this->many(
+            "SELECT ct.*,
+                    COUNT(DISTINCT c.id) AS conversations_count,
+                    MAX(c.last_message_at) AS last_activity,
+                    COALESCE(SUM(c.unread_count), 0) AS unread,
+                    GROUP_CONCAT(DISTINCT c.channel ORDER BY c.channel SEPARATOR ',') AS channels,
+                    MAX(CASE WHEN c.channel = 'whatsapp' THEN c.id END) AS wa_conv_id,
+                    MAX(c.id) AS last_conv_id
+             FROM contacts ct
+             LEFT JOIN conversations c ON c.contact_id = ct.id AND c.deleted_at IS NULL
+             WHERE $w
+             GROUP BY ct.id
+             ORDER BY MAX(c.last_message_at) IS NULL, MAX(c.last_message_at) DESC, ct.id DESC
+             LIMIT $perPage OFFSET $offset",
+            $params
+        );
+        return ['rows' => $rows, 'total' => $total, 'pages' => (int) ceil($total / $perPage), 'page' => $page];
+    }
+
     /** Contacts for the "merge into…" picker — most recently touched first. */
     public function mergeCandidates(int $exceptId): array
     {
