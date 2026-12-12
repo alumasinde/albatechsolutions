@@ -36,7 +36,11 @@ abstract class Controller
     public static function isSameHost(string $url): bool
     {
         $host = strtolower((string) parse_url($url, PHP_URL_HOST));
-        $current = strtolower(explode(':', (string) ($_SERVER['HTTP_HOST'] ?? ''))[0]);
+        // Compare against the configured host, not the request's Host header
+        // which an attacker can poison to make an external URL look "local".
+        $appUrl = (string) \App\Core\Env::get('APP_URL', '');
+        $current = strtolower((string) (parse_url($appUrl, PHP_URL_HOST)
+            ?: explode(':', (string) ($_SERVER['HTTP_HOST'] ?? ''))[0]));
         return $host !== '' && $host === $current;
     }
 
