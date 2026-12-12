@@ -75,6 +75,17 @@ set_exception_handler(static function (Throwable $e) {
 });
 
 $isWebhook = str_starts_with($request->path(), '/webhooks/');
+
+// Serve cached public pages before the session/DB/render stack spins up.
+$pageCacheable = \App\Core\PageCache::cacheable($request->method(), $request->path());
+$pageCacheKey = \App\Core\PageCache::keyFor($request->path(), (string) ($_SERVER['QUERY_STRING'] ?? ''));
+if ($pageCacheable && ($cached = \App\Core\PageCache::get($pageCacheKey)) !== null) {
+    header('Content-Type: text/html; charset=utf-8');
+    header('X-Page-Cache: hit');
+    echo $cached;
+    exit;
+}
+
 if (!$isWebhook) {
     Session::start();
 }
@@ -86,8 +97,24 @@ if ($request->method() === 'POST' && !$isWebhook) {
         $ref = $_SERVER['HTTP_REFERER'] ?? '/';
         Response::redirect(App\Controllers\Controller::isSameHost($ref) ? $ref : '/');
     }
+    // Any admin write can change public pages — drop the whole cache.
+    if (str_starts_with($request->path(), '/admin')) {
+        \App\Core\PageCache::flush();
+    }
+}
+
+if ($pageCacheable) {
+    ob_start();
 }
 
 $router = new Router();
 require BASE_PATH . '/config/routes.php';
 $router->dispatch($request);
+
+if ($pageCacheable) {
+    $body = (string) ob_get_clean();
+    if (http_response_code() === 200 && str_contains($body, '</html')) {
+        \App\Core\PageCache::put($pageCacheKey, $body);
+    }
+    echo $body;
+}

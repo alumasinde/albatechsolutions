@@ -90,4 +90,5 @@ foreach ($files as $file) {
     )->execute([$title, $slug, $excerpt, $body, $topic, $serviceId, $focus, $metaTitle, $metaDesc]);
     echo "OK  $slug — $title" . ($serviceId ? " (linked to service #$serviceId)" : '') . "\n";
 }
-echo "Done.\n";
+\App\Core\PageCache::flush();
+echo "Done. Page cache cleared.\n";

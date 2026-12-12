@@ -7,7 +7,7 @@
       {% set media = m.meta_d.media|default(null) %}
       {% if media and media.path %}
         {% if media.mime starts with 'image/' %}
-          <a href="/admin/media/{{ m.id }}" target="_blank" rel="noopener"><img src="/admin/media/{{ m.id }}" alt="{{ media.filename ?: 'WhatsApp image' }}" class="rounded-xl max-w-[260px] max-h-[320px] mb-2 border border-line"></a>
+          <a href="/admin/media/{{ m.id }}" target="_blank" rel="noopener"><img src="/admin/media/{{ m.id }}" alt="{{ media.filename ?: 'WhatsApp image' }}" loading="lazy" decoding="async" class="rounded-xl max-w-[260px] max-h-[320px] mb-2 border border-line"></a>
         {% elseif media.mime starts with 'audio/' %}
           <audio controls preload="none" src="/admin/media/{{ m.id }}" class="mb-2 w-64"></audio>
         {% elseif media.mime starts with 'video/' %}
