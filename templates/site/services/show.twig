@@ -25,7 +25,7 @@
         {% if price_visible(s) %}
           <p class="text-sm text-ink-500">Starting from</p>
           <p class="price text-4xl">{{ s.price_from|kes }} <span class="text-base text-ink-500 font-sans font-normal">{{ s.price_suffix }}</span></p>
-          {% if s.price_compare %}<p class="text-sm text-ink-500">instead of <s>{{ s.price_compare|kes }}</s></p>{% endif %}
+          {% if s.price_compare %}<p class="text-sm text-ink-500">instead of <del>{{ s.price_compare|kes }}</del></p>{% endif %}
         {% else %}
           <p class="price text-2xl">{{ s.price_label ?: settings.quote_label }}</p>
           <p class="text-sm text-ink-500">Tell us what you need — you get a fixed price in writing, usually the same day.</p>

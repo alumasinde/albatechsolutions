@@ -61,7 +61,7 @@ final class ServiceRepository extends Repository
 
     public function sitemapRows(): array
     {
-        return $this->many("SELECT slug, updated_at FROM services WHERE is_published = 1 AND category <> 'addon' AND deleted_at IS NULL ORDER BY sort_order");
+        return $this->many("SELECT slug, name AS title, updated_at FROM services WHERE is_published = 1 AND category <> 'addon' AND deleted_at IS NULL ORDER BY sort_order");
     }
 
     public function countPublished(): int

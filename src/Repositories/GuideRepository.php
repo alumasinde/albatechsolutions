@@ -35,6 +35,6 @@ final class GuideRepository extends Repository
 
     public function sitemapRows(): array
     {
-        return $this->many('SELECT slug, updated_at FROM guides WHERE is_published = 1 AND deleted_at IS NULL AND (published_at IS NULL OR published_at <= NOW())');
+        return $this->many('SELECT slug, title, updated_at FROM guides WHERE is_published = 1 AND deleted_at IS NULL AND (published_at IS NULL OR published_at <= NOW())');
     }
 }

@@ -44,10 +44,11 @@ header('X-Permitted-Cross-Domain-Policies: none');
 header('Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()');
 header('Cross-Origin-Opener-Policy: same-origin');
 header('Cross-Origin-Resource-Policy: same-origin');
-// No inline scripts anywhere, so scripts are limited to this site + Google Analytics (loaded only after consent).
-header("Content-Security-Policy: default-src 'self'; script-src 'self' https://www.googletagmanager.com; "
-    . "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://stats.g.doubleclick.net https://www.google.com; "
-    . "img-src 'self' data: https://*.google-analytics.com https://www.googletagmanager.com; "
+// No inline scripts anywhere, so scripts are limited to this site + analytics
+// providers (all loaded only after cookie consent).
+header("Content-Security-Policy: default-src 'self'; script-src 'self' https://www.googletagmanager.com https://connect.facebook.net; "
+    . "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://stats.g.doubleclick.net https://www.google.com https://www.facebook.com; "
+    . "img-src 'self' data: https://*.google-analytics.com https://www.googletagmanager.com https://www.facebook.com; "
     . "style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; base-uri 'self'; "
     . "form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests");
 $isHttps = (($_SERVER['HTTPS'] ?? '') !== '' && $_SERVER['HTTPS'] !== 'off') || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
@@ -56,6 +57,12 @@ if ($isHttps) {
 }
 
 $request = new Request();
+
+// Gzip PHP output when the host's mod_deflate misses it. Skipped for the media
+// streamer, which sets Content-Length then readfile()s a binary blob.
+if (!str_starts_with($request->path(), '/admin/media') && str_contains($_SERVER['HTTP_ACCEPT_ENCODING'] ?? '', 'gzip')) {
+    ob_start('ob_gzhandler');
+}
 
 set_exception_handler(static function (Throwable $e) {
     Log::write('error', $e->getMessage(), ['file' => $e->getFile() . ':' . $e->getLine()]);

@@ -46,7 +46,7 @@
     <div>
       {% if price_visible(bundle) %}
         <p class="price text-4xl">{{ bundle.price_from|kes }}</p>
-        {% if bundle.price_compare %}<p class="text-white/70 text-sm">instead of <s>{{ bundle.price_compare|kes }}</s></p>{% endif %}
+        {% if bundle.price_compare %}<p class="text-white/70 text-sm">instead of <del>{{ bundle.price_compare|kes }}</del></p>{% endif %}
       {% endif %}
       <a href="/services/{{ bundle.slug }}" class="mt-4 btn-amber w-full">See what's included</a>
     </div>

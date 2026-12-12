@@ -31,6 +31,7 @@
     {{ ui.textarea('default_meta_description', 'Homepage meta description', val.default_meta_description, e|merge({max: 170, rows: 2})) }}
     <div class="grid sm:grid-cols-2 gap-4">
       {{ ui.input('ga4_id', 'Google Analytics 4 ID', val.ga4_id, e|merge({placeholder: 'G-XXXXXXXXXX', help: 'Loads only after visitors accept cookies.'})) }}
+      {{ ui.input('fb_pixel_id', 'Facebook Pixel ID', val.fb_pixel_id, e|merge({placeholder: 'Optional — only if you run Facebook/Instagram ads', help: 'Loads only after visitors accept cookies.'})) }}
       {{ ui.input('google_site_verification', 'Search Console verification', val.google_site_verification, e|merge({help: 'Paste the HTML-tag code (or the whole meta tag) from Google Search Console.'})) }}
     </div>
     {{ ui.input('og_image', 'Social share image path', val.og_image, e|merge({help: 'Path under /public, 1200×630 recommended.'})) }}
@@ -94,6 +95,8 @@
     {{ ui.input('instagram_url', 'Instagram', val.instagram_url, e|merge({type: 'url'})) }}
     {{ ui.input('linkedin_url', 'LinkedIn', val.linkedin_url, e|merge({type: 'url'})) }}
     {{ ui.input('tiktok_url', 'TikTok', val.tiktok_url, e|merge({type: 'url'})) }}
+    {{ ui.input('x_url', 'X (Twitter)', val.x_url, e|merge({type: 'url'})) }}
+    {{ ui.input('youtube_url', 'YouTube', val.youtube_url, e|merge({type: 'url'})) }}
   </section>
 
   <div class="sticky bottom-4"><button class="btn-teal shadow-lg">Save settings</button></div>

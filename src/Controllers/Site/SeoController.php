@@ -54,4 +54,38 @@ final class SeoController extends Controller
             : "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /webhooks\n\nSitemap: $base/sitemap.xml\n";
         Response::text($body);
     }
+
+    /** llms.txt — a markdown index of the site for AI crawlers (llmstxt.org). */
+    public function llms(): void
+    {
+        $base = rtrim((string) Env::get('APP_URL'), '/');
+        $s = \App\Services\SettingsService::instance();
+        $lines = [
+            '# ' . $s->get('site_name'),
+            '',
+            '> ' . $s->get('default_meta_description'),
+            '',
+            'Nairobi-based team building websites, business systems (booking, rentals, POS, custom software) and handling KRA/eTIMS/eCitizen compliance for Kenyan SMEs. Contact on WhatsApp: +' . $s->get('whatsapp_number') . ' or ' . $s->get('email_public') . '.',
+            '',
+            '## Services',
+        ];
+        foreach ((new ServiceRepository())->sitemapRows() as $r) {
+            $lines[] = '- [' . $r['title'] . '](' . $base . '/services/' . $r['slug'] . ')';
+        }
+        $guides = (new GuideRepository())->sitemapRows();
+        if ($guides) {
+            $lines[] = '';
+            $lines[] = '## Guides';
+            foreach ($guides as $r) {
+                $lines[] = '- [' . $r['title'] . '](' . $base . '/guides/' . $r['slug'] . ')';
+            }
+        }
+        $lines[] = '';
+        $lines[] = '## Pages';
+        foreach (['/about' => 'About', '/work' => 'Portfolio', '/contact' => 'Contact', '/privacy' => 'Privacy policy', '/terms' => 'Terms'] as $path => $name) {
+            $lines[] = "- [$name]($base$path)";
+        }
+        header('Cache-Control: public, max-age=3600');
+        Response::text(implode("\n", $lines) . "\n", 'text/plain; charset=utf-8');
+    }
 }

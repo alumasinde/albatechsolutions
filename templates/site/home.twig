@@ -162,7 +162,7 @@
     </div>
     <div class="lg:col-span-5 bg-teal p-8 md:p-12 flex flex-col justify-center">
       {% if price_visible(bundle) %}
-        {% if bundle.price_compare %}<p class="text-white/80 text-sm">Bought separately: <s>{{ bundle.price_compare|kes }}</s></p>{% endif %}
+        {% if bundle.price_compare %}<p class="text-white/80 text-sm">Bought separately: <del>{{ bundle.price_compare|kes }}</del></p>{% endif %}
         <p class="mt-1 price text-5xl">{{ bundle.price_from|kes }}</p>
       {% else %}
         <p class="price text-3xl">One fixed price for everything</p>

@@ -27,6 +27,7 @@ $router->get('/contact', [Site\ContactController::class, 'show']);
 $router->post('/contact', [Site\ContactController::class, 'submit']);
 $router->get('/sitemap.xml', [Site\SeoController::class, 'sitemap']);
 $router->get('/robots.txt', [Site\SeoController::class, 'robots']);
+$router->get('/llms.txt', [Site\SeoController::class, 'llms']);
 
 // WhatsApp Cloud API webhook (no CSRF; verified by signature)
 $router->get('/webhooks/whatsapp', [Site\WhatsAppWebhookController::class, 'verify']);

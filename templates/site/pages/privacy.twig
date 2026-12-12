@@ -17,7 +17,7 @@
     <h2>How long we keep it</h2>
     <p>Enquiries are kept for up to 24 months. Records needed for tax or legal reasons are kept as long as the law requires. Documents shared for a filing are deleted once the service is complete unless you ask us to keep them.</p>
     <h2>Your rights</h2>
-    <p>You can ask to see, correct or delete your data, or withdraw consent, by emailing <a href="mailto:{{ settings.email_public }}">{{ settings.email_public }}</a> or messaging us on WhatsApp.</p>
+    <p>You can ask to see, correct or delete your data, or withdraw consent, by emailing <a href="mailto:{{ settings.email_public|obf|raw }}">{{ settings.email_public|obf|raw }}</a> or messaging us on WhatsApp.</p>
     <h2>Cookies</h2>
     <p>Essential cookies keep the site working. Analytics cookies load only after you click "Accept all". Change your choice any time with "Cookie settings" in the footer.</p>
   </div>

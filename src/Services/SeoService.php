@@ -37,7 +37,7 @@ final class SeoService
     public function organization(): array
     {
         $s = $this->settings;
-        $same = array_values(array_filter([$s->get('facebook_url'), $s->get('instagram_url'), $s->get('linkedin_url'), $s->get('tiktok_url')]));
+        $same = array_values(array_filter([$s->get('facebook_url'), $s->get('instagram_url'), $s->get('x_url'), $s->get('linkedin_url'), $s->get('tiktok_url'), $s->get('youtube_url')]));
         $org = [
             '@context' => 'https://schema.org',
             '@type' => 'ProfessionalService',
@@ -48,7 +48,6 @@ final class SeoService
             'image' => $this->base . '/' . ltrim((string) $s->get('og_image'), '/'),
             'description' => $s->get('default_meta_description'),
             'telephone' => '+' . $s->get('whatsapp_number'),
-            'email' => $s->get('email_public'),
             'address' => ['@type' => 'PostalAddress', 'addressLocality' => $s->get('address_locality'), 'addressCountry' => 'KE'],
             'areaServed' => ['@type' => 'Country', 'name' => $s->get('service_area')],
             'priceRange' => 'KES',

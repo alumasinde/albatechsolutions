@@ -27,7 +27,7 @@
   {% for block in seo.schema|default([]) %}{{ json_ld(block) }}{% endfor %}
   {% block head %}{% endblock %}
 </head>
-<body data-ga="{{ settings.ga4_id }}">
+<body data-ga="{{ settings.ga4_id }}" data-fbp="{{ settings.fb_pixel_id }}">
 <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 bg-white px-4 py-2 rounded-lg">Skip to content</a>
 
 {% include 'site/partials/header.twig' %}

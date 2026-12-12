@@ -64,6 +64,9 @@ final class View
         $twig->addFilter(new TwigFilter('lines', [Str::class, 'lines']));
         $twig->addFilter(new TwigFilter('phone', [Phone::class, 'pretty']));
         $twig->addFilter(new TwigFilter('ago', [self::class, 'ago']));
+        // Renders text as numeric HTML entities — scraper-unfriendly email addresses
+        // that display normally in the browser.
+        $twig->addFilter(new TwigFilter('obf', static fn(?string $s) => $s === null ? '' : implode('', array_map(static fn($c) => '&#' . ord($c) . ';', str_split($s)))), ['is_safe' => ['html']]);
 
         return self::$twig = $twig;
     }

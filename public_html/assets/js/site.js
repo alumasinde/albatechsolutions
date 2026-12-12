@@ -39,6 +39,7 @@
   const setC = v => { document.cookie = `${KEY}=${v}; max-age=${180 * 86400}; path=/; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`; };
   const banner = document.getElementById('cookieBanner');
   const GA = (document.body.dataset.ga || '').match(/^G-[A-Z0-9]+$/i) ? document.body.dataset.ga : '';
+  const FBP = (document.body.dataset.fbp || '').match(/^\d{5,20}$/) ? document.body.dataset.fbp : '';
   let gaLoaded = false;
   const loadGA = () => {
     if (gaLoaded || !GA) return; gaLoaded = true;
@@ -46,11 +47,20 @@
     window.dataLayer = window.dataLayer || []; window.gtag = function () { dataLayer.push(arguments); };
     gtag('js', new Date()); gtag('config', GA);
   };
+  let fbpLoaded = false;
+  const loadFBP = () => {
+    if (fbpLoaded || !FBP) return; fbpLoaded = true;
+    const s = document.createElement('script'); s.async = true; s.src = 'https://connect.facebook.net/en_US/fbevents.js'; document.head.appendChild(s);
+    const fbq = function () { fbq.queue ? fbq.queue.push(arguments) : (fbq.queue = [arguments]); };
+    window.fbq = window.fbq || fbq;
+    fbq('init', FBP); fbq('track', 'PageView');
+  };
+  const loadTrackers = () => { loadGA(); loadFBP(); };
   const consent = getC(KEY);
-  if (consent === 'all') loadGA();
-  else if (!consent && banner && GA) setTimeout(() => banner.classList.remove('hidden'), 1500);
+  if (consent === 'all') loadTrackers();
+  else if (!consent && banner && (GA || FBP)) setTimeout(() => banner.classList.remove('hidden'), 1500);
   document.querySelectorAll('[data-cookie]').forEach(b => b.addEventListener('click', () => {
-    setC(b.dataset.cookie); banner.classList.add('hidden'); if (b.dataset.cookie === 'all') loadGA();
+    setC(b.dataset.cookie); banner.classList.add('hidden'); if (b.dataset.cookie === 'all') loadTrackers();
   }));
   document.querySelectorAll('[data-cookie-settings]').forEach(b => b.addEventListener('click', () => banner && banner.classList.remove('hidden')));
 

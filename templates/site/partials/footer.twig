@@ -5,7 +5,7 @@
       {% include 'site/partials/brand.twig' with {dark: true} %}
       <p class="mt-4 max-w-xs">{{ settings.tagline }}. {{ settings.address_locality }}-based, serving all of {{ settings.service_area }}.</p>
       <div class="mt-5 flex gap-3">
-        {% for key, label in {facebook_url: 'Facebook', instagram_url: 'Instagram', linkedin_url: 'LinkedIn', tiktok_url: 'TikTok'} %}
+        {% for key, label in {facebook_url: 'Facebook', instagram_url: 'Instagram', x_url: 'X', linkedin_url: 'LinkedIn', tiktok_url: 'TikTok', youtube_url: 'YouTube'} %}
           {% if attribute(settings, key) %}<a href="{{ attribute(settings, key) }}" class="underline underline-offset-2 hover:text-white" rel="noopener">{{ label }}</a>{% endif %}
         {% endfor %}
       </div>
@@ -34,7 +34,7 @@
       <h2 class="font-bold text-white text-base">Contact</h2>
       <ul class="mt-3 space-y-2">
         <li><a href="{{ wa_link() }}" class="hover:text-white" rel="noopener">{{ settings.phone_display }}</a></li>
-        <li><a href="mailto:{{ settings.email_public }}" class="hover:text-white break-all">{{ settings.email_public }}</a></li>
+        <li><a href="mailto:{{ settings.email_public|obf|raw }}" class="hover:text-white break-all">{{ settings.email_public|obf|raw }}</a></li>
         <li>{{ settings.address_locality }}, Kenya</li>
         <li class="text-white/50">{{ settings.business_hours }}</li>
         <li><button type="button" data-cookie-settings class="underline underline-offset-2 hover:text-white">Cookie settings</button></li>

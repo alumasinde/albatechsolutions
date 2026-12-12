@@ -14,7 +14,7 @@
     <h2>Support</h2>
     <p>Websites include 30 days of free fixes after launch. Ongoing support is available through a care plan.</p>
     <h2>Contact</h2>
-    <p>Questions about these terms: <a href="mailto:{{ settings.email_public }}">{{ settings.email_public }}</a>.</p>
+    <p>Questions about these terms: <a href="mailto:{{ settings.email_public|obf|raw }}">{{ settings.email_public|obf|raw }}</a>.</p>
   </div>
 </section>
 {% endblock %}
