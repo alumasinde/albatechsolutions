@@ -100,6 +100,11 @@ if ($request->method() === 'POST' && !$isWebhook) {
     // Any admin write can change public pages, drop the whole cache.
     if (str_starts_with($request->path(), '/admin')) {
         \App\Core\PageCache::flush();
+        // Content mutations: tell IndexNow engines (Bing/Yandex/Naver and
+        // the AI search tools that feed off them) to recrawl now.
+        if (preg_match('#^/admin/(services|guides|work|pages|settings|redirects)#', $request->path())) {
+            \App\Services\IndexNow::submitAll();
+        }
     }
 }
 

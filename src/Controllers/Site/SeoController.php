@@ -12,9 +12,9 @@ use App\Repositories\ServiceRepository;
 
 final class SeoController extends Controller
 {
-    public function sitemap(): void
+    /** Every public path the sitemap lists — shared with IndexNow. */
+    public static function urlRows(): array
     {
-        $base = rtrim((string) Env::get('APP_URL'), '/');
         $urls = [
             ['/', null, '1.0'],
             ['/services', null, '0.9'],
@@ -40,8 +40,26 @@ final class SeoController extends Controller
         foreach ((new GuideRepository())->sitemapRows() as $r) {
             $urls[] = ['/guides/' . $r['slug'], $r['updated_at'], '0.7'];
         }
+        return $urls;
+    }
+
+    /** Path-only variant for IndexNow submissions. */
+    public static function urlPaths(): array
+    {
+        return array_map(static fn (array $r) => $r[0], self::urlRows());
+    }
+
+    /** Serves the IndexNow verification key file at /{key}.txt */
+    public function indexNowKey(): void
+    {
+        Response::text(\App\Services\IndexNow::key());
+    }
+
+    public function sitemap(): void
+    {
+        $base = rtrim((string) Env::get('APP_URL'), '/');
         $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
-        foreach ($urls as [$path, $mod, $prio]) {
+        foreach (self::urlRows() as [$path, $mod, $prio]) {
             $xml .= '  <url><loc>' . htmlspecialchars($base . $path, ENT_XML1) . '</loc>'
                 . ($mod ? '<lastmod>' . date('Y-m-d', strtotime($mod)) . '</lastmod>' : '')
                 . '<priority>' . $prio . '</priority></url>' . "\n";
@@ -56,7 +74,14 @@ final class SeoController extends Controller
         $base = rtrim((string) Env::get('APP_URL'), '/');
         $body = Env::bool('APP_NOINDEX')
             ? "User-agent: *\nDisallow: /\n"
-            : "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /webhooks\n\nSitemap: $base/sitemap.xml\n";
+            : "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /webhooks\n\n"
+                . "# AI search & citation bots (explicitly welcomed; covered by Allow: / above too)\n"
+                . "User-agent: OAI-SearchBot\nAllow: /\n\n"
+                . "User-agent: Claude-SearchBot\nAllow: /\n\n"
+                . "User-agent: PerplexityBot\nAllow: /\n\n"
+                . "User-agent: Perplexity-User\nAllow: /\n\n"
+                . "User-agent: meta-externalagent\nAllow: /\n\n"
+                . "Sitemap: $base/sitemap.xml\n";
         Response::text($body);
     }
 

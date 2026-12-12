@@ -32,6 +32,7 @@ $router->get('/tools/website-cost-calculator', [Site\ToolController::class, 'web
 $router->get('/tools/whatsapp-link-generator', [Site\ToolController::class, 'whatsappLink']);
 $router->get('/sitemap.xml', [Site\SeoController::class, 'sitemap']);
 $router->get('/robots.txt', [Site\SeoController::class, 'robots']);
+$router->get('/' . \App\Services\IndexNow::key() . '.txt', [Site\SeoController::class, 'indexNowKey']);
 $router->get('/llms.txt', [Site\SeoController::class, 'llms']);
 
 // WhatsApp Cloud API webhook (no CSRF; verified by signature)
