@@ -25,6 +25,9 @@ final class SeoController extends Controller
             ['/guides', null, '0.7'],
             ['/tools', null, '0.7'],
             ['/tools/paye-calculator', null, '0.8'],
+            ['/tools/mpesa-charges', null, '0.8'],
+            ['/tools/website-cost-calculator', null, '0.8'],
+            ['/tools/whatsapp-link-generator', null, '0.8'],
             ['/about', null, '0.5'],
             ['/contact', null, '0.6'],
         ];

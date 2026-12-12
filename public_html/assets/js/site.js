@@ -124,4 +124,111 @@
     });
     payeForm.addEventListener('submit', e => { e.preventDefault(); recalc(); });
   }
+
+  // Generic GET-tool live recalc: any form[data-live-form] swaps its
+  // ?partial=1 response into the element its attribute points to.
+  document.querySelectorAll('form[data-live-form]').forEach(form => {
+    const result = document.querySelector(form.dataset.liveForm);
+    if (!result) return;
+    let timer = null, seq = 0;
+    const paintChecks = () => {
+      form.querySelectorAll('[data-check-label]').forEach(l => {
+        const on = !!l.querySelector('input')?.checked;
+        l.classList.toggle('border-teal', on);
+        l.classList.toggle('bg-teal-50', on);
+      });
+    };
+    const recalc = () => {
+      const params = new URLSearchParams(new FormData(form));
+      params.set('partial', '1');
+      const my = ++seq;
+      fetch(form.action + '?' + params.toString(), { headers: { Accept: 'text/html' } })
+        .then(r => r.ok ? r.text() : Promise.reject(r.status))
+        .then(html => {
+          if (my !== seq) return;
+          result.innerHTML = html;
+          history.replaceState(null, '', form.action + '?' + new URLSearchParams(new FormData(form)).toString());
+        })
+        .catch(() => {});
+    };
+    const queue = () => { clearTimeout(timer); timer = setTimeout(recalc, 250); };
+    paintChecks();
+    form.addEventListener('input', queue);
+    form.addEventListener('change', () => { paintChecks(); queue(); });
+    form.addEventListener('submit', e => { e.preventDefault(); recalc(); });
+  });
+
+  // WhatsApp link + QR generator: link rebuilds and QR repaints live.
+  const waTool = document.querySelector('[data-wa-tool]');
+  if (waTool) {
+    const form = waTool.querySelector('form');
+    const phoneIn = form.querySelector('#wa-phone');
+    const msgIn = form.querySelector('#wa-message');
+    const out = waTool.querySelector('[data-wa-output]');
+    const empty = waTool.querySelector('[data-wa-empty]');
+    const linkText = waTool.querySelector('[data-wa-link-text]');
+    const openA = waTool.querySelector('[data-wa-open]');
+    const qrBox = waTool.querySelector('[data-wa-qr]');
+    const dlA = waTool.querySelector('[data-wa-qr-download]');
+    const copyBtn = waTool.querySelector('[data-wa-copy]');
+    const norm = raw => {
+      let d = (raw || '').replace(/\D+/g, '');
+      if (d.startsWith('254')) d = d.slice(3);
+      else if (d.startsWith('0')) d = d.slice(1);
+      return d.length === 9 && (d[0] === '7' || d[0] === '1') ? '254' + d : null;
+    };
+    const paintQr = url => {
+      qrBox.innerHTML = '';
+      if (typeof qrcode !== 'function') return;
+      const qr = qrcode(0, 'M');
+      qr.addData(url);
+      qr.make();
+      const n = qr.getModuleCount(), cell = 4, m = 2;
+      const c = document.createElement('canvas');
+      c.width = c.height = (n + m * 2) * cell;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.fillStyle = '#111827';
+      for (let r = 0; r < n; r++)
+        for (let col = 0; col < n; col++)
+          if (qr.isDark(r, col)) ctx.fillRect((col + m) * cell, (r + m) * cell, cell, cell);
+      c.style.width = c.style.height = '160px';
+      qrBox.appendChild(c);
+      dlA.onclick = e => {
+        e.preventDefault();
+        const a = document.createElement('a');
+        a.href = c.toDataURL('image/png');
+        a.download = 'whatsapp-qr.png';
+        a.click();
+      };
+    };
+    const update = push => {
+      const p = norm(phoneIn.value);
+      if (!p) {
+        out.hidden = true;
+        empty.hidden = false;
+        return;
+      }
+      const url = 'https://wa.me/' + p + (msgIn.value.trim() ? '?text=' + encodeURIComponent(msgIn.value.trim()) : '');
+      linkText.textContent = url;
+      openA.href = url;
+      out.hidden = false;
+      empty.hidden = true;
+      paintQr(url);
+      if (push !== false) {
+        const q = new URLSearchParams(new FormData(form)).toString();
+        history.replaceState(null, '', form.action + (q ? '?' + q : ''));
+      }
+    };
+    copyBtn.addEventListener('click', () => {
+      navigator.clipboard.writeText(linkText.textContent).then(() => {
+        copyBtn.textContent = 'Copied!';
+        setTimeout(() => { copyBtn.textContent = 'Copy link'; }, 1500);
+      });
+    });
+    form.addEventListener('input', () => update());
+    form.addEventListener('submit', e => { e.preventDefault(); update(); });
+    update(false);
+  }
 })();

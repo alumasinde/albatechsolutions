@@ -1,0 +1,38 @@
+{% macro m(v) %}KES {{ v|number_format(2) }}{% endmacro %}
+{% import _self as ui %}
+
+{% if result %}
+<div class="card overflow-hidden">
+  <div class="bg-ink text-white px-5 py-4">
+    <p class="text-xs font-bold uppercase tracking-widest text-amber">For {{ ui.m(result.amount) }}</p>
+    <p class="mt-1 font-display text-3xl font-bold">{% if result.send is not null %}{{ ui.m(result.send) }} to send{% else %}—{% endif %}</p>
+    <p class="text-sm text-white/70">per transaction, to any mobile money network</p>
+  </div>
+  <table class="w-full text-sm">
+    <tbody>
+      <tr class="border-b border-line">
+        <td class="px-4 py-3 text-ink-600">Send to M-Pesa / Airtel / T-Kash user</td>
+        <td class="px-4 py-3 text-right font-semibold">{{ result.send is not null ? ui.m(result.send) : '—' }}</td>
+      </tr>
+      <tr class="border-b border-line">
+        <td class="px-4 py-3 text-ink-600">Withdraw at M-Pesa agent</td>
+        <td class="px-4 py-3 text-right font-semibold">{{ result.withdraw is not null ? ui.m(result.withdraw) : 'not possible' }}</td>
+      </tr>
+      <tr class="border-b border-line">
+        <td class="px-4 py-3 text-ink-600">Withdraw at ATM</td>
+        <td class="px-4 py-3 text-right font-semibold">{{ result.atm is not null ? ui.m(result.atm) : 'not possible' }}</td>
+      </tr>
+      <tr>
+        <td class="px-4 py-3 text-ink-600">Total cost to receive cash (send + agent)</td>
+        <td class="px-4 py-3 text-right font-bold text-teal-700">{{ result.send is not null and result.withdraw is not null ? ui.m(result.send * result.transactions_needed + result.withdraw * result.transactions_needed) : '—' }}</td>
+      </tr>
+    </tbody>
+  </table>
+  {% if result.note %}<p class="px-4 py-3 text-xs bg-mist text-ink-600 border-t border-line">{{ result.note }}</p>{% endif %}
+</div>
+{% else %}
+<div class="card p-8 text-center text-ink-400">
+  <p class="text-lg font-semibold text-ink-600">Enter an amount</p>
+  <p class="mt-1 text-sm">Type the KES amount to see the exact send and withdrawal fees.</p>
+</div>
+{% endif %}
