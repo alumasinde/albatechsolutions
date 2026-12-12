@@ -44,6 +44,8 @@ final class SettingsService
         'google_site_verification' => '',
         'ga4_id' => '',
         'notify_email' => '',
+        'notify_whatsapp' => '',
+        'notify_wa_template' => '',
         'facebook_url' => '',
         'instagram_url' => '',
         'linkedin_url' => '',

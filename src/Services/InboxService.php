@@ -109,6 +109,7 @@ final class InboxService
             'meta' => $meta,
         ]);
         $this->notifyTeam("New enquiry from $name — $topic", "Name: $name\nPhone: " . Phone::pretty($msisdn) . "\nEmail: " . ($email ?: '-') . "\nTopic: $topic\n\n$body\n\nOpen in admin: " . rtrim((string) \App\Core\Env::get('APP_URL'), '/') . "/admin/inbox/$id");
+        $this->notifyAdminWhatsApp(['name' => $name, 'phone' => $msisdn], "Website enquiry — $topic\n$body", $id);
         return $id;
     }
 
@@ -126,6 +127,45 @@ final class InboxService
             ]);
         } catch (\Throwable $e) {
             Log::write('mail', 'Notification failed: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Pings the admin's personal WhatsApp when a message lands in the inbox.
+     * Free-form text while the admin number's own 24h window is open (free);
+     * otherwise the approved template picked in Settings (Meta bills per send).
+     */
+    private function notifyAdminWhatsApp(array $contact, string $body, int $conversationId): void
+    {
+        $s = SettingsService::instance();
+        $to = Phone::normalize((string) $s->get('notify_whatsapp', '')) ?? '';
+        if ($to === '' || $to === (string) ($contact['phone'] ?? '')) {
+            return; // unset, or the sender IS the admin number
+        }
+        $wa = new WhatsAppService();
+        if (!$wa->isConfigured()) {
+            return;
+        }
+        $who = trim(($contact['name'] ?? '') . ' ' . Phone::pretty($contact['phone'] ?? null)) ?: 'A customer';
+        $preview = mb_substr(trim($body), 0, 300);
+        try {
+            $owner = $this->contacts->findByPhone($to);
+            if ($owner && $this->whatsAppWindowOpen((int) $owner['id'])) {
+                $wa->sendText($to, "🔔 New message — " . $s->get('site_name', 'AlbaTech') . " inbox\n$who:\n$preview\n\nReply in the inbox: " . rtrim((string) \App\Core\Env::get('APP_URL'), '/') . "/admin/inbox/$conversationId");
+            } elseif (($tpl = (new WaTemplateRepository())->find((int) $s->get('notify_wa_template'))) !== null) {
+                $vals = [(string) ($contact['name'] ?? ''), (string) ($contact['phone'] ?? ''), $preview];
+                $values = [];
+                foreach ($tpl['params'] as $i => $p) {
+                    $values[$p] = $vals[$i] ?? $preview;
+                }
+                $wa->sendTemplate($to, $tpl, $values);
+            } else {
+                Log::write('whatsapp', "Admin WhatsApp notify skipped for #$conversationId — your window is closed and no notification template is picked (Settings → Notifications)");
+                return;
+            }
+            Log::write('whatsapp', "Admin notified on WhatsApp for conversation #$conversationId");
+        } catch (\Throwable $e) {
+            Log::write('whatsapp', "Admin WhatsApp notification failed for conversation #$conversationId: " . $e->getMessage());
         }
     }
 
@@ -371,6 +411,13 @@ final class InboxService
                     } catch (\Throwable $e) {
                         Log::write('whatsapp', "Media download failed ({$m['wamid']}): " . $e->getMessage());
                     }
+                }
+            }
+            if ($conversationId !== null && $m['type'] !== 'reaction') {
+                // Ping the admin's WhatsApp — at most once per conversation per
+                // 10 minutes so a burst of messages doesn't spam (or bill) them.
+                if ($this->messages->recentInboundCount((int) $conversationId, 600) <= 1) {
+                    $this->notifyAdminWhatsApp(['name' => $m['name'], 'phone' => $phone], $body, (int) $conversationId);
                 }
             }
             if ($conversationId !== null && $m['type'] !== 'reaction'

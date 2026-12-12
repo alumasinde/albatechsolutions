@@ -45,6 +45,11 @@
   <section id="notifications" class="card p-5 grid gap-4">
     <h2 class="font-bold">Notifications</h2>
     {{ ui.input('notify_email', 'Email alerts to (new website enquiries + new WhatsApp chats)', val.notify_email, e|merge({type: 'email', help: 'Your Gmail works. Sent through your default sender mailbox. Leave blank to turn off.'})) }}
+    <div class="rounded-xl bg-mist border border-line p-4 grid gap-4">
+      <p class="text-sm text-ink-500"><strong class="text-ink">WhatsApp alerts</strong> — get a ping on your own WhatsApp when a customer messages or submits the contact form (max once per chat every 10 min). If your number hasn't messaged the business line in 24h, an approved template is used instead — Meta bills a small fee per template send. Create a utility template like <em>"New message from {{1}} ({{2}}): {{3}}"</em> in WhatsApp Manager, sync it, then pick it below.</p>
+      {{ ui.input('notify_whatsapp', 'Your WhatsApp number (the one on the app)', val.notify_whatsapp, e|merge({help: 'Any format — e.g. 07XX XXX XXX. Leave blank to turn off.'})) }}
+      {{ ui.select('notify_wa_template', 'Template for when the 24h window is closed', val.notify_wa_template, notify_templates) }}
+    </div>
   </section>
   </div>
 

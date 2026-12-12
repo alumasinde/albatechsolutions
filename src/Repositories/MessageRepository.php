@@ -93,6 +93,15 @@ final class MessageRepository extends Repository
         return $id ?: null;
     }
 
+    /** Inbound messages in a conversation within the last N seconds (burst throttle). */
+    public function recentInboundCount(int $conversationId, int $seconds): int
+    {
+        return (int) $this->scalar(
+            "SELECT COUNT(*) FROM messages WHERE conversation_id = ? AND direction = 'in' AND created_at > DATE_SUB(NOW(), INTERVAL ? SECOND)",
+            [$conversationId, $seconds]
+        );
+    }
+
     /** When this contact last messaged us on WhatsApp (starts Meta's 24-hour reply window). */
     public function lastWhatsAppInboundAt(int $contactId): ?string
     {

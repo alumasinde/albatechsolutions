@@ -40,6 +40,11 @@ final class ContactRepository extends Repository
         return (int) $row['id'];
     }
 
+    public function findByPhone(string $phone): ?array
+    {
+        return $this->one('SELECT * FROM contacts WHERE phone = ? AND deleted_at IS NULL ORDER BY id LIMIT 1', [$phone]);
+    }
+
     public function lastAutoReplyAt(int $id): ?string
     {
         $v = $this->scalar('SELECT last_auto_reply_at FROM contacts WHERE id = ?', [$id]);

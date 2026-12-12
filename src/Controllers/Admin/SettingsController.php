@@ -26,6 +26,7 @@ final class SettingsController extends Controller
             'wa_ready' => (new WhatsAppService())->isConfigured(),
             'wa_last' => \App\Repositories\SettingRepository::lastWebhookAt(),
             'open_now' => \App\Services\InboxService::isBusinessOpen(),
+            'notify_templates' => array_reduce((new \App\Repositories\WaTemplateRepository())->usable(), static fn(array $c, array $t) => $c + [$t['id'] => $t['name'] . ' (' . $t['language'] . ')'], [0 => '— none —']),
             'from_env' => array_keys(array_filter(array_map(static fn($k) => $s->fromEnv($k), array_combine(array_keys(SettingsService::ENV_FALLBACK), array_keys(SettingsService::ENV_FALLBACK))))),
         ]);
     }
@@ -58,6 +59,8 @@ final class SettingsController extends Controller
         }
         $data['show_prices'] = !empty($data['show_prices']) ? '1' : '0';
         $data['whatsapp_number'] = Phone::normalize((string) $data['whatsapp_number']) ?? Phone::digits((string) $data['whatsapp_number']);
+        $data['notify_whatsapp'] = Phone::normalize((string) ($data['notify_whatsapp'] ?? '')) ?? Phone::digits((string) ($data['notify_whatsapp'] ?? ''));
+        $data['notify_wa_template'] = (string) max(0, (int) ($data['notify_wa_template'] ?? 0));
         $data['ga4_id'] = preg_match('/^G-[A-Z0-9]+$/i', (string) ($data['ga4_id'] ?? '')) ? strtoupper($data['ga4_id']) : '';
         // Accept either the bare token or the whole <meta> tag pasted from Search Console
         if (!empty($data['google_site_verification']) && preg_match('/content="([^"]+)"/', $data['google_site_verification'], $m)) {
