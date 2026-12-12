@@ -153,10 +153,20 @@ final class InboxService
             if ($owner && $this->whatsAppWindowOpen((int) $owner['id'])) {
                 $wa->sendText($to, "🔔 New message — " . $s->get('site_name', 'AlbaTech') . " inbox\n$who:\n$preview\n\nReply in the inbox: " . rtrim((string) \App\Core\Env::get('APP_URL'), '/') . "/admin/inbox/$conversationId");
             } elseif (($tpl = (new WaTemplateRepository())->find((int) $s->get('notify_wa_template'))) !== null) {
-                $vals = [(string) ($contact['name'] ?? ''), (string) ($contact['phone'] ?? ''), $preview];
+                // Named variables ({{name}}, {{phone}}, {{message}}) map by meaning;
+                // anything unrecognized (incl. positional {{1}} {{2}} {{3}}) falls
+                // back to name → phone → preview in declaration order.
+                $byName = [
+                    'name' => (string) ($contact['name'] ?? ''), 'customer' => (string) ($contact['name'] ?? ''),
+                    'sender' => (string) ($contact['name'] ?? ''), 'first_name' => strtok((string) ($contact['name'] ?? ''), ' ') ?: '',
+                    'phone' => (string) ($contact['phone'] ?? ''), 'number' => (string) ($contact['phone'] ?? ''),
+                    'wa_id' => (string) ($contact['phone'] ?? ''), 'msisdn' => (string) ($contact['phone'] ?? ''),
+                    'message' => $preview, 'preview' => $preview, 'body' => $preview, 'text' => $preview,
+                ];
+                $positional = [(string) ($contact['name'] ?? ''), (string) ($contact['phone'] ?? ''), $preview];
                 $values = [];
                 foreach ($tpl['params'] as $i => $p) {
-                    $values[$p] = $vals[$i] ?? $preview;
+                    $values[$p] = $byName[mb_strtolower($p)] ?? ($positional[$i] ?? $preview);
                 }
                 $wa->sendTemplate($to, $tpl, $values);
             } else {
