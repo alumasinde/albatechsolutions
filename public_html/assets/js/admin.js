@@ -18,6 +18,30 @@
   // Confirm destructive actions
   $$('form[data-confirm]').forEach(f => f.addEventListener('submit', e => { if (!confirm(f.dataset.confirm)) e.preventDefault(); }));
 
+  // Tabbed pages (Settings): panels switch client-side inside one form, so all
+  // inputs still submit together. The URL hash deep-links a tab; on a validation
+  // bounce we auto-open whichever panel holds the first field error.
+  const tabs = $$('[data-tab]');
+  if (tabs.length) {
+    const panels = $$('[data-panel]');
+    const extras = $$('[data-panel-extra]');
+    const activate = id => {
+      tabs.forEach(t => {
+        const on = t.dataset.tab === id;
+        t.classList.toggle('bg-teal', on); t.classList.toggle('text-white', on); t.classList.toggle('border-teal', on);
+        t.classList.toggle('bg-white', !on); t.classList.toggle('border-line', !on);
+        t.setAttribute('aria-selected', String(on));
+      });
+      panels.forEach(p => p.classList.toggle('hidden', p.dataset.panel !== id));
+      extras.forEach(p => p.classList.toggle('hidden', p.dataset.panelExtra !== id));
+      history.replaceState(null, '', '#' + id);
+    };
+    tabs.forEach(t => t.addEventListener('click', () => activate(t.dataset.tab)));
+    const errPanel = document.querySelector('.field-error')?.closest('[data-panel]');
+    const start = errPanel?.dataset.panel || location.hash.slice(1) || tabs[0].dataset.tab;
+    activate(panels.some(p => p.dataset.panel === start) ? start : tabs[0].dataset.tab);
+  }
+
   // Busy state on slow actions (mail checks, sending)
   $$('form').forEach(f => f.addEventListener('submit', () => {
     const b = f.querySelector('[data-loading]');

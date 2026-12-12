@@ -5,10 +5,11 @@
 {% set e = {errors: errors} %}
 {% set val = old is not empty ? old : v %}
 {{ ui.page_header('Settings', 'Business details, SEO, notifications and WhatsApp.') }}
-<nav class="flex flex-wrap gap-2 mb-6 text-sm">{% for id, label in {business: 'Business', seo: 'SEO & analytics', notifications: 'Notifications', whatsapp: 'WhatsApp', autoreply: 'Auto-reply', social: 'Social links'} %}<a href="#{{ id }}" class="px-3 py-1.5 rounded-lg bg-white border border-line hover:border-teal">{{ label }}</a>{% endfor %}</nav>
+<nav class="flex flex-wrap gap-2 mb-6 text-sm" role="tablist">{% for id, label in {business: 'Business', seo: 'SEO & analytics', notifications: 'Notifications', whatsapp: 'WhatsApp', autoreply: 'Auto-reply', social: 'Social links'} %}<button type="button" role="tab" data-tab="{{ id }}" class="px-3 py-1.5 rounded-lg border {{ loop.first ? 'bg-teal text-white border-teal' : 'bg-white border-line hover:border-teal' }}">{{ label }}</button>{% endfor %}</nav>
 
 <form method="post" action="/admin/settings" class="space-y-6 max-w-4xl">
   {{ csrf_field() }}
+  <div data-panel="business">
   <section id="business" class="card p-5 grid sm:grid-cols-2 gap-4">
     <h2 class="font-bold sm:col-span-2">Business details</h2>
     {{ ui.input('site_name', 'Business name', val.site_name, e|merge({required: true})) }}
@@ -24,7 +25,9 @@
       {{ ui.input('quote_label', 'Text shown instead of a price', val.quote_label, e|merge({placeholder: 'Get a free quote'})) }}
     </div>
   </section>
+  </div>
 
+  <div data-panel="seo">
   <section id="seo" class="card p-5 grid gap-4">
     <h2 class="font-bold">SEO & analytics</h2>
     {{ ui.input('default_meta_title', 'Homepage SEO title', val.default_meta_title, e|merge({max: 70})) }}
@@ -36,12 +39,16 @@
     </div>
     {{ ui.input('og_image', 'Social share image path', val.og_image, e|merge({help: 'Path under /public, 1200×630 recommended.'})) }}
   </section>
+  </div>
 
+  <div data-panel="notifications">
   <section id="notifications" class="card p-5 grid gap-4">
     <h2 class="font-bold">Notifications</h2>
     {{ ui.input('notify_email', 'Email alerts to (new website enquiries + new WhatsApp chats)', val.notify_email, e|merge({type: 'email', help: 'Your Gmail works. Sent through your default sender mailbox. Leave blank to turn off.'})) }}
   </section>
+  </div>
 
+  <div data-panel="whatsapp">
   <section id="whatsapp" class="card p-5 grid gap-4">
     <div class="flex items-center justify-between"><h2 class="font-bold">WhatsApp Cloud API (receive & reply in the inbox)</h2><span class="badge {{ wa_ready ? 'bg-teal-50 text-teal-800' : 'bg-gray-100 text-gray-600' }}">{{ wa_ready ? 'Connected' : 'Not connected' }}</span></div>
     {% if wa_ready %}
@@ -68,7 +75,9 @@
       <div><p class="field-label">Webhook callback URL</p><code class="block field bg-mist select-all text-[13px] break-all">{{ webhook_url }}</code><p class="field-help">Subscribe to the <strong>messages</strong> field.</p></div>
     </div>
   </section>
+  </div>
 
+  <div data-panel="autoreply">
   <section id="autoreply" class="card p-5 grid gap-4">
     <div class="flex items-center justify-between gap-3"><h2 class="font-bold">Opening hours & WhatsApp auto-reply</h2><span class="badge {{ open_now ? 'bg-teal-50 text-teal-800' : 'bg-gray-100 text-gray-600' }}">{{ open_now ? 'Open now' : 'Closed now' }}</span></div>
     <p class="text-sm text-ink-500">When a customer messages your WhatsApp number outside these hours, they get the message below straight away. It's free (they messaged first) and goes to each customer at most once every 12 hours.</p>
@@ -88,7 +97,9 @@
     {{ ui.checkbox('auto_reply_enabled', 'Send the auto-reply outside opening hours', val.auto_reply_enabled == '1', wa_ready ? null : 'Needs the WhatsApp Cloud API to be connected.') }}
     {{ ui.textarea('auto_reply_message', 'Auto-reply message', val.auto_reply_message, e|merge({max: 1000, rows: 4, help: 'You can use {first_name}, {name}, {business} and {hours} (your business hours text above).'})) }}
   </section>
+  </div>
 
+  <div data-panel="social">
   <section id="social" class="card p-5 grid sm:grid-cols-2 gap-4">
     <h2 class="font-bold sm:col-span-2">Social links</h2>
     {{ ui.input('facebook_url', 'Facebook', val.facebook_url, e|merge({type: 'url'})) }}
@@ -98,15 +109,18 @@
     {{ ui.input('x_url', 'X (Twitter)', val.x_url, e|merge({type: 'url'})) }}
     {{ ui.input('youtube_url', 'YouTube', val.youtube_url, e|merge({type: 'url'})) }}
   </section>
+  </div>
 
   <div class="sticky bottom-4"><button class="btn-teal shadow-lg">Save settings</button></div>
 </form>
 
 {% if wa_ready %}
+<div data-panel-extra="whatsapp" class="hidden">
 <form method="post" action="/admin/settings/whatsapp-test" class="mt-6 card p-5 max-w-4xl flex flex-col sm:flex-row gap-3 sm:items-end">
   {{ csrf_field() }}
   <div class="flex-1"><label class="field-label" for="test_to">Send a WhatsApp test message to</label><input id="test_to" name="test_to" class="field" placeholder="07XX XXX XXX"></div>
   <button class="btn-ghost">Send test</button>
 </form>
+</div>
 {% endif %}
 {% endblock %}
