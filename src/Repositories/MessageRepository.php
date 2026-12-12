@@ -71,6 +71,25 @@ final class MessageRepository extends Repository
         );
     }
 
+    /** Last inbound wamid in this conversation — used to send the blue-tick read receipt. */
+    public function lastInboundWamid(int $conversationId): ?string
+    {
+        $id = $this->scalar("SELECT external_id FROM messages WHERE conversation_id = ? AND direction = 'in' AND external_id LIKE 'wamid.%' ORDER BY id DESC LIMIT 1", [$conversationId]);
+        return $id ?: null;
+    }
+
+    /** When this contact last messaged us on WhatsApp (starts Meta's 24-hour reply window). */
+    public function lastWhatsAppInboundAt(int $contactId): ?string
+    {
+        $row = $this->one(
+            "SELECT MAX(m.created_at) AS at FROM messages m
+             JOIN conversations c ON c.id = m.conversation_id
+             WHERE c.contact_id = ? AND c.channel = 'whatsapp' AND m.direction = 'in'",
+            [$contactId]
+        );
+        return $row['at'] ?? null;
+    }
+
     public function recent(int $limit = 8): array
     {
         return $this->many(

@@ -9,7 +9,9 @@ use App\Core\Response;
 use App\Repositories\ConversationRepository;
 use App\Repositories\MailboxRepository;
 use App\Repositories\MessageRepository;
+use App\Repositories\SavedReplyRepository;
 use App\Repositories\SettingRepository;
+use App\Repositories\WaTemplateRepository;
 use App\Services\InboxService;
 use App\Services\WhatsAppService;
 
@@ -41,8 +43,16 @@ final class InboxController extends Controller
         if (!$conv) {
             Response::abort(404);
         }
-        $convRepo->markRead((int) $id);
+        $wa = new WhatsAppService();
         $msgRepo = new MessageRepository();
+        // Blue ticks for the customer when you open a WhatsApp chat with unread messages
+        if ((int) $conv['unread_count'] > 0 && $conv['channel'] === 'whatsapp' && $wa->isConfigured()) {
+            $wamid = $msgRepo->lastInboundWamid((int) $id);
+            if ($wamid) {
+                $wa->markRead($wamid);
+            }
+        }
+        $convRepo->markRead((int) $id);
         $messages = $msgRepo->forConversation((int) $id);
         // Lazy media retry: webhook-time downloads that failed (or predate the feature)
         // are fetched here while Meta still holds the file (~30 days).
@@ -65,15 +75,29 @@ final class InboxController extends Controller
             $mm['meta_d'] = json_decode((string) ($mm['meta'] ?? ''), true) ?: [];
         }
         unset($mm);
-        $hoursSinceInbound = $conv['last_inbound_at'] ? (time() - strtotime($conv['last_inbound_at'])) / 3600 : null;
+        $lastWa = $msgRepo->lastWhatsAppInboundAt((int) $conv['contact_id']);
+        $windowEnds = $lastWa ? strtotime($lastWa) + 24 * 3600 : null;
         $this->view('admin/inbox/show.twig', [
             'conv' => $conv,
             'messages' => $messages,
             'others' => $convRepo->otherForContact((int) $conv['contact_id'], (int) $id),
-            'wa_ready' => (new WhatsAppService())->isConfigured(),
-            'wa_window_open' => $hoursSinceInbound !== null && $hoursSinceInbound < 24 && $conv['channel'] === 'whatsapp',
+            'wa_ready' => $wa->isConfigured(),
+            'wa_window_open' => $windowEnds !== null && $windowEnds > time(),
+            'wa_window_left' => $windowEnds !== null && $windowEnds > time() ? $windowEnds - time() : null,
+            'wa_templates' => $wa->isConfigured() ? (new WaTemplateRepository())->usable() : [],
+            'saved_replies' => (new SavedReplyRepository())->all(),
             'has_mailbox' => (bool) (new MailboxRepository())->defaultSender(),
         ]);
+    }
+
+    /** Sends an approved WhatsApp template — the only message that works outside the 24-hour window. */
+    public function template(string $id): void
+    {
+        $this->authorize('inbox.reply');
+        $values = $this->request->input('params');
+        $result = (new InboxService())->sendTemplate((int) $id, (int) $this->request->input('template_id', 0), is_array($values) ? $values : [], (int) Auth::id());
+        $this->flash($result['ok'] ? 'success' : 'error', $result['message']);
+        $this->redirect('/admin/inbox/' . $result['conversation_id']);
     }
 
     public function reply(string $id): void

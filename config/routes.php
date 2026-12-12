@@ -46,12 +46,20 @@ $router->get('/admin', [Admin\DashboardController::class, 'index'], $auth);
 $router->get('/admin/inbox', [Admin\InboxController::class, 'index'], $auth);
 $router->get('/admin/inbox/{id}', [Admin\InboxController::class, 'show'], $auth);
 $router->post('/admin/inbox/{id}/reply', [Admin\InboxController::class, 'reply'], $auth);
+$router->post('/admin/inbox/{id}/template', [Admin\InboxController::class, 'template'], $auth);
 $router->post('/admin/inbox/{id}/status', [Admin\InboxController::class, 'status'], $auth);
 $router->post('/admin/inbox/{id}/delete', [Admin\InboxController::class, 'destroy'], $auth);
 $router->post('/admin/inbox/fetch-mail', [Admin\InboxController::class, 'fetchMail'], $auth);
 $router->post('/admin/inbox/whatsapp-check', [Admin\InboxController::class, 'checkWhatsApp'], $auth);
 $router->get('/admin/media/{id}', [Admin\InboxController::class, 'media'], $auth);
 $router->get('/admin/inbox/unread.json', [Admin\InboxController::class, 'unreadCount'], $auth);
+
+$router->get('/admin/saved-replies', [Admin\SavedReplyController::class, 'index'], $auth);
+$router->post('/admin/saved-replies', [Admin\SavedReplyController::class, 'store'], $auth);
+$router->post('/admin/saved-replies/{id}', [Admin\SavedReplyController::class, 'update'], $auth);
+$router->post('/admin/saved-replies/{id}/delete', [Admin\SavedReplyController::class, 'destroy'], $auth);
+$router->get('/admin/whatsapp-templates', [Admin\WhatsAppTemplateController::class, 'index'], $auth);
+$router->post('/admin/whatsapp-templates/sync', [Admin\WhatsAppTemplateController::class, 'sync'], $auth);
 
 foreach (['services' => Admin\ServiceAdminController::class, 'work' => Admin\WorkAdminController::class, 'guides' => Admin\GuideAdminController::class, 'users' => Admin\UserController::class, 'mailboxes' => Admin\MailboxController::class] as $seg => $ctrl) {
     $router->get("/admin/$seg", [$ctrl, 'index'], $auth);

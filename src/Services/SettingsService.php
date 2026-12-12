@@ -23,6 +23,7 @@ final class SettingsService
         'wa_phone_number_id' => 'WHATSAPP_PHONE_NUMBER_ID',
         'wa_verify_token' => 'WHATSAPP_VERIFY_TOKEN',
         'wa_api_version' => 'WHATSAPP_GRAPH_VERSION',
+        'wa_business_account_id' => 'WHATSAPP_BUSINESS_ACCOUNT_ID',
     ];
     private const PRIVATE_PREFIXES = ['wa_'];
 
@@ -52,6 +53,13 @@ final class SettingsService
         'wa_verify_token' => '',
         'wa_access_token' => '',
         'wa_app_secret' => '',
+        'wa_business_account_id' => '',
+        'wa_last_webhook_at' => '',
+        'auto_reply_enabled' => '0',
+        'auto_reply_message' => "Hi {first_name}, thanks for messaging {business}. We've received your message and will reply as soon as we open ({hours}).",
+        'hours_days' => '1,2,3,4,5,6',
+        'hours_open' => '08:00',
+        'hours_close' => '19:00',
     ];
 
     public static function instance(): self

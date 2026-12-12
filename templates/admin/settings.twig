@@ -5,7 +5,7 @@
 {% set e = {errors: errors} %}
 {% set val = old is not empty ? old : v %}
 {{ ui.page_header('Settings', 'Business details, SEO, notifications and WhatsApp.') }}
-<nav class="flex flex-wrap gap-2 mb-6 text-sm">{% for id, label in {business: 'Business', seo: 'SEO & analytics', notifications: 'Notifications', whatsapp: 'WhatsApp', social: 'Social links'} %}<a href="#{{ id }}" class="px-3 py-1.5 rounded-lg bg-white border border-line hover:border-teal">{{ label }}</a>{% endfor %}</nav>
+<nav class="flex flex-wrap gap-2 mb-6 text-sm">{% for id, label in {business: 'Business', seo: 'SEO & analytics', notifications: 'Notifications', whatsapp: 'WhatsApp', autoreply: 'Auto-reply', social: 'Social links'} %}<a href="#{{ id }}" class="px-3 py-1.5 rounded-lg bg-white border border-line hover:border-teal">{{ label }}</a>{% endfor %}</nav>
 
 <form method="post" action="/admin/settings" class="space-y-6 max-w-4xl">
   {{ csrf_field() }}
@@ -43,7 +43,18 @@
 
   <section id="whatsapp" class="card p-5 grid gap-4">
     <div class="flex items-center justify-between"><h2 class="font-bold">WhatsApp Cloud API (receive & reply in the inbox)</h2><span class="badge {{ wa_ready ? 'bg-teal-50 text-teal-800' : 'bg-gray-100 text-gray-600' }}">{{ wa_ready ? 'Connected' : 'Not connected' }}</span></div>
-    <p class="text-xs text-ink-500">Last webhook delivery from Meta: <strong>{{ wa_last ? wa_last|ago : 'never received' }}</strong>{% if not wa_last %} — Meta hasn't successfully called your webhook yet. Check the callback URL and verify token below.{% endif %}</p>
+    {% if wa_ready %}
+      {% set stale = wa_last is empty or (date().timestamp - date(wa_last).timestamp) > 7 * 86400 %}
+      <p class="text-sm rounded-lg px-3 py-2 {{ stale ? 'bg-amber-50 text-amber-800' : 'bg-teal-50 text-teal-800' }}">
+        {% if wa_last is empty %}
+          <strong>No WhatsApp events received yet.</strong> In Meta → WhatsApp → Configuration, set the callback URL below and subscribe to <strong>messages</strong>, then send your business number a message.
+        {% else %}
+          Last event from Meta: <strong>{{ wa_last|ago }}</strong>{% if stale %}. That's over a week ago: check the webhook in Meta and that your access token hasn't expired.{% endif %}
+        {% endif %}
+      </p>
+    {% else %}
+      <p class="text-xs text-ink-500">Last webhook delivery from Meta: <strong>{{ wa_last ? wa_last|ago : 'never received' }}</strong></p>
+    {% endif %}
     {% if from_env is not empty %}<p class="text-sm rounded-lg bg-teal-50 text-teal-800 px-3 py-2">Using values from <code>.env</code> for: {{ from_env|map(k => k|replace({'wa_': ''})|replace({'_': ' '}))|join(', ') }}. Anything you save here overrides .env.</p>{% endif %}
     <p class="text-sm text-ink-500">WhatsApp buttons on the site work without this. Connect the Cloud API to see customer WhatsApp messages here and reply from the dashboard.</p>
     <div class="grid sm:grid-cols-2 gap-4">
@@ -51,9 +62,30 @@
       {{ ui.input('wa_api_version', 'Graph API version', val.wa_api_version, e) }}
       {{ ui.input('wa_access_token', 'Permanent access token', '', e|merge({type: 'password', autocomplete: 'new-password', help: 'wa_access_token' in from_env ? '✓ Set in .env. Leave blank to keep using it.' : secrets_set.wa_access_token ? '✓ Saved (encrypted). Leave blank to keep.' : 'Create a System User token with whatsapp_business_messaging permission.'})) }}
       {{ ui.input('wa_app_secret', 'App secret', '', e|merge({type: 'password', autocomplete: 'new-password', help: 'wa_app_secret' in from_env ? '✓ Set in .env. Leave blank to keep using it.' : secrets_set.wa_app_secret ? '✓ Saved (encrypted). Leave blank to keep.' : 'App settings → Basic. Used to verify webhooks.'})) }}
+      {{ ui.input('wa_business_account_id', 'WhatsApp Business Account ID', val.wa_business_account_id, e|merge({help: 'wa_business_account_id' in from_env ? '✓ Set in .env.' : 'Needed for template messages. WhatsApp Manager → Account tools, or API Setup.'})) }}
       {{ ui.input('wa_verify_token', 'Webhook verify token', val.wa_verify_token, e|merge({help: 'Any long random text — paste the same value in Meta.'})) }}
       <div><p class="field-label">Webhook callback URL</p><code class="block field bg-mist select-all text-[13px] break-all">{{ webhook_url }}</code><p class="field-help">Subscribe to the <strong>messages</strong> field.</p></div>
     </div>
+  </section>
+
+  <section id="autoreply" class="card p-5 grid gap-4">
+    <div class="flex items-center justify-between gap-3"><h2 class="font-bold">Opening hours & WhatsApp auto-reply</h2><span class="badge {{ open_now ? 'bg-teal-50 text-teal-800' : 'bg-gray-100 text-gray-600' }}">{{ open_now ? 'Open now' : 'Closed now' }}</span></div>
+    <p class="text-sm text-ink-500">When a customer messages your WhatsApp number outside these hours, they get the message below straight away. It's free (they messaged first) and goes to each customer at most once every 12 hours.</p>
+    {% set days = val.hours_days is iterable ? val.hours_days : val.hours_days|split(',') %}
+    <fieldset>
+      <legend class="field-label">Open on</legend>
+      <div class="flex flex-wrap gap-2">
+        {% for n, d in {1: 'Mon', 2: 'Tue', 3: 'Wed', 4: 'Thu', 5: 'Fri', 6: 'Sat', 7: 'Sun'} %}
+          <label class="flex items-center gap-1.5 rounded-lg border border-line bg-white px-3 py-1.5 text-sm cursor-pointer"><input type="checkbox" name="hours_days[]" value="{{ n }}" class="accent-teal" {{ (n ~ '') in days ? 'checked' }}> {{ d }}</label>
+        {% endfor %}
+      </div>
+    </fieldset>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+      {{ ui.input('hours_open', 'Opens', val.hours_open, e|merge({type: 'time'})) }}
+      {{ ui.input('hours_close', 'Closes', val.hours_close, e|merge({type: 'time'})) }}
+    </div>
+    {{ ui.checkbox('auto_reply_enabled', 'Send the auto-reply outside opening hours', val.auto_reply_enabled == '1', wa_ready ? null : 'Needs the WhatsApp Cloud API to be connected.') }}
+    {{ ui.textarea('auto_reply_message', 'Auto-reply message', val.auto_reply_message, e|merge({max: 1000, rows: 4, help: 'You can use {first_name}, {name}, {business} and {hours} (your business hours text above).'})) }}
   </section>
 
   <section id="social" class="card p-5 grid sm:grid-cols-2 gap-4">

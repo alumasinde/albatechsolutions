@@ -39,4 +39,15 @@ final class ContactRepository extends Repository
         }
         return (int) $row['id'];
     }
+
+    public function lastAutoReplyAt(int $id): ?string
+    {
+        $v = $this->scalar('SELECT last_auto_reply_at FROM contacts WHERE id = ?', [$id]);
+        return $v ?: null;
+    }
+
+    public function markAutoReplied(int $id): void
+    {
+        $this->run('UPDATE contacts SET last_auto_reply_at = NOW() WHERE id = ?', [$id]);
+    }
 }

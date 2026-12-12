@@ -11,6 +11,7 @@ use App\Repositories\ContactRepository;
 use App\Repositories\ConversationRepository;
 use App\Repositories\MailboxRepository;
 use App\Repositories\MessageRepository;
+use App\Repositories\WaTemplateRepository;
 use App\Services\Mail\ImapClient;
 use App\Services\Mail\MimeParser;
 use App\Services\Mail\SmtpClient;
@@ -25,6 +26,7 @@ final class InboxService
 
     private const FIRST_SYNC_DAYS = 7;
     private const MAX_PER_RUN = 50;
+    private const AUTO_REPLY_GAP_HOURS = 12;
 
     public function __construct()
     {
@@ -142,7 +144,8 @@ final class InboxService
             $via = match ($conv['channel']) {
                 'whatsapp' => 'whatsapp',
                 'email' => 'email',
-                default => $conv['contact_email'] && $this->mailboxes->defaultSender() ? 'email' : 'whatsapp',
+                default => $conv['contact_email'] && $this->mailboxes->defaultSender() ? 'email'
+                    : ($this->whatsAppWindowOpen((int) $conv['contact_id']) ? 'whatsapp' : 'note'),
             };
         }
 
@@ -155,6 +158,9 @@ final class InboxService
             } elseif ($via === 'whatsapp') {
                 if (!$conv['contact_phone']) {
                     throw new \RuntimeException('This contact has no phone number.');
+                }
+                if (!$this->whatsAppWindowOpen((int) $conv['contact_id'])) {
+                    throw new \RuntimeException(WhatsAppService::WINDOW_CLOSED);
                 }
                 $externalId = (new WhatsAppService())->sendText($conv['contact_phone'], $body);
             } else {
@@ -237,6 +243,14 @@ final class InboxService
                     }
                 }
             }
+            if ($conversationId !== null && $m['type'] !== 'reaction'
+                && time() - ($m['timestamp'] ? strtotime($m['timestamp']) : time()) < 15 * 60) {
+                try {
+                    $this->maybeAutoReply((int) $conversationId);
+                } catch (\Throwable $e) {
+                    Log::write('whatsapp', "Auto-reply failed on conversation #$conversationId: " . $e->getMessage());
+                }
+            }
         }
         foreach ($events['statuses'] as $s) {
             if ($s['wamid'] && in_array($s['status'], ['sent', 'delivered', 'read', 'failed'], true)) {
@@ -278,15 +292,154 @@ final class InboxService
         if (!is_dir(dirname($abs))) {
             mkdir(dirname($abs), 0775, true);
         }
-        file_put_contents($abs, $dl['data']);
+        file_put_contents($abs, $dl['bytes']);
         $this->messages->updateMeta($messageId, ['media' => [
             'path' => $rel,
             'mime' => $mime,
-            'size' => strlen($dl['data']),
+            'size' => $dl['size'],
             'status' => 'stored',
         ]]);
-        Log::write('whatsapp', "Media stored for message #$messageId ($mime, " . strlen($dl['data']) . ' bytes)');
+        Log::write('whatsapp', "Media stored for message #$messageId ($mime, {$dl['size']} bytes)");
         return true;
+    }
+
+    /** True while a customer's WhatsApp conversation can still receive a typed reply (24-hour window). */
+    public function whatsAppWindowOpen(int $contactId): bool
+    {
+        $at = $this->messages->lastWhatsAppInboundAt($contactId);
+        return $at !== null && (time() - strtotime($at)) < 24 * 3600;
+    }
+
+    /** Opening hours from Settings → Auto-reply, in the server's timezone. */
+    public static function isBusinessOpen(?int $time = null): bool
+    {
+        $s = SettingsService::instance();
+        $time ??= time();
+        $days = array_filter(array_map('intval', explode(',', (string) $s->get('hours_days', '1,2,3,4,5,6'))));
+        if (!in_array((int) date('N', $time), $days, true)) {
+            return false;
+        }
+        $now = date('H:i', $time);
+        $open = (string) $s->get('hours_open', '08:00');
+        $close = (string) $s->get('hours_close', '19:00');
+        return $open <= $close ? ($now >= $open && $now < $close) : ($now >= $open || $now < $close);
+    }
+
+    /** Sends the out-of-hours auto-reply once per customer per AUTO_REPLY_GAP_HOURS. */
+    public function maybeAutoReply(int $conversationId): bool
+    {
+        $s = SettingsService::instance();
+        if ($s->get('auto_reply_enabled') !== '1' || self::isBusinessOpen()) {
+            return false;
+        }
+        $conv = $this->conversations->findWithContact($conversationId);
+        if (!$conv || $conv['channel'] !== 'whatsapp' || !$conv['contact_phone']) {
+            return false;
+        }
+        $last = $this->contacts->lastAutoReplyAt((int) $conv['contact_id']);
+        if ($last && time() - strtotime($last) < self::AUTO_REPLY_GAP_HOURS * 3600) {
+            return false;
+        }
+        $text = strtr((string) $s->get('auto_reply_message', ''), [
+            '{first_name}' => explode(' ', trim((string) $conv['contact_name']))[0] ?: 'there',
+            '{name}' => trim((string) $conv['contact_name']) ?: 'there',
+            '{business}' => (string) $s->get('site_name', ''),
+            '{hours}' => (string) $s->get('business_hours', ''),
+        ]);
+        if (trim($text) === '') {
+            return false;
+        }
+        $this->contacts->markAutoReplied((int) $conv['contact_id']); // before sending, so a retry storm can't double-send
+        $externalId = null;
+        $status = 'sent';
+        $error = null;
+        try {
+            $externalId = (new WhatsAppService())->sendText((string) $conv['contact_phone'], $text);
+        } catch (\Throwable $e) {
+            $status = 'failed';
+            $error = mb_substr($e->getMessage(), 0, 500);
+        }
+        $this->messages->insert([
+            'conversation_id' => $conversationId,
+            'direction' => 'out',
+            'body' => $text,
+            'external_id' => $externalId,
+            'status' => $status,
+            'error' => $error,
+            'meta' => json_encode(['via' => 'whatsapp', 'auto' => true]),
+        ]);
+        return $status === 'sent';
+    }
+
+    /**
+     * Sends an approved WhatsApp template — the only message that works outside
+     * the 24-hour window. @return array{ok:bool, message:string, conversation_id:int}
+     */
+    public function sendTemplate(int $conversationId, int $templateId, array $values, int $userId): array
+    {
+        $conv = $this->conversations->findWithContact($conversationId);
+        $template = (new WaTemplateRepository())->find($templateId);
+        if (!$conv || !$conv['contact_phone']) {
+            return ['ok' => false, 'message' => 'This contact has no phone number.', 'conversation_id' => $conversationId];
+        }
+        if (!$template || $template['status'] !== 'APPROVED' || $template['unsupported_reason']) {
+            return ['ok' => false, 'message' => 'That template can\'t be sent from the inbox. Sync templates and pick an approved one.', 'conversation_id' => $conversationId];
+        }
+        $values = array_map(static fn($v) => trim((string) $v), array_intersect_key($values, array_flip($template['params'])));
+        foreach ($template['params'] as $p) {
+            if (($values[$p] ?? '') === '') {
+                return ['ok' => false, 'message' => 'Fill in every template field ({{' . $p . '}}) before sending.', 'conversation_id' => $conversationId];
+            }
+        }
+        $body = WhatsAppService::renderTemplate($template, $values);
+
+        // The customer's reply arrives in their WhatsApp chat, so the template goes there too.
+        $sourceId = $conversationId;
+        if ($conv['channel'] !== 'whatsapp') {
+            $wa = $this->conversations->findOpenFor((int) $conv['contact_id'], 'whatsapp');
+            $conversationId = $wa ? (int) $wa['id'] : $this->conversations->insert([
+                'contact_id' => (int) $conv['contact_id'],
+                'channel' => 'whatsapp',
+                'subject' => 'WhatsApp chat',
+                'topic' => $conv['topic'],
+            ]);
+        }
+        $externalId = null;
+        $status = 'sent';
+        $error = null;
+        try {
+            $externalId = (new WhatsAppService())->sendTemplate((string) $conv['contact_phone'], $template, $values);
+        } catch (\Throwable $e) {
+            $status = 'failed';
+            $error = $e->getMessage();
+            Log::write('inbox', "Template failed on #$conversationId: $error");
+        }
+        $this->messages->insert([
+            'conversation_id' => $conversationId,
+            'direction' => 'out',
+            'body' => $body,
+            'external_id' => $externalId,
+            'status' => $status,
+            'error' => $error ? mb_substr($error, 0, 500) : null,
+            'meta' => json_encode(['via' => 'whatsapp', 'template' => $template['name']]),
+            'sent_by' => $userId,
+        ]);
+        if ($status === 'failed') {
+            return ['ok' => false, 'message' => (string) $error, 'conversation_id' => $conversationId];
+        }
+        $this->conversations->touchOutbound($conversationId);
+        if ($sourceId !== $conversationId) {
+            $this->messages->insert([
+                'conversation_id' => $sourceId,
+                'direction' => 'note',
+                'body' => "WhatsApp template \"{$template['name']}\" sent. The chat continues in conversation #$conversationId.",
+                'status' => 'read',
+                'meta' => json_encode(['via' => 'note', 'link' => $conversationId]),
+                'sent_by' => $userId,
+            ]);
+            $this->conversations->setStatus($sourceId, 'pending');
+        }
+        return ['ok' => true, 'message' => 'Template sent. When the customer replies on WhatsApp, you can chat normally from here.', 'conversation_id' => $conversationId];
     }
 
     /** @return array<string,string> mailbox label => result */
