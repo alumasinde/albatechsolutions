@@ -21,7 +21,7 @@ final class ContactController extends Controller
         ]);
     }
 
-    /** Save a new contact (or enrich an existing one — deduped by phone/email). */
+    /** Save a new contact (or enrich an existing one, deduped by phone/email). */
     public function store(): void
     {
         $this->authorize('inbox.reply');
@@ -43,7 +43,7 @@ final class ContactController extends Controller
         $this->authorize('inbox.reply');
         $phone = \App\Core\Phone::normalize((string) $this->request->input('phone', '')) ?? \App\Core\Phone::digits((string) $this->request->input('phone', ''));
         if (!$phone) {
-            $this->flash('error', 'Enter a phone number — e.g. 0792 159 806 or +254792159806.');
+            $this->flash('error', 'Enter a phone number, e.g. 0792 159 806 or +254792159806.');
             $this->redirect('/admin/contacts');
         }
         $name = mb_substr(trim((string) $this->request->input('name', '')), 0, 150);

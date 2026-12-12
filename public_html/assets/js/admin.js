@@ -1,4 +1,4 @@
-/* AlbaTech admin helpers — no dependencies */
+/* AlbaTech admin helpers, no dependencies */
 (() => {
   'use strict';
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -151,7 +151,7 @@
     if (prev === null || !(next > prev)) return;
     chime();
     if (document.hidden && 'Notification' in window && Notification.permission === 'granted') {
-      new Notification('New message — AlbaTech inbox', { body: body || 'A customer just wrote in.', icon: '/assets/brand/icon-192.png' });
+      new Notification('New message, AlbaTech inbox', { body: body || 'A customer just wrote in.', icon: '/assets/brand/icon-192.png' });
     }
   };
 
@@ -274,7 +274,7 @@
     ta.form && ta.form.addEventListener('submit', () => { if (ta.classList.contains('hidden')) sync(); });
 
     // Paste: formatted clipboard HTML is sanitized into the allowlist, plain
-    // text becomes paragraphs — no foreign tags or inline styles ever get in.
+    // text becomes paragraphs, no foreign tags or inline styles ever get in.
     ed.addEventListener('paste', e => {
       e.preventDefault();
       const cd = e.clipboardData || window.clipboardData;
@@ -310,7 +310,7 @@
       });
     }
 
-    // HTML source toggle: the textarea IS the submitted field — visual mode
+    // HTML source toggle: the textarea IS the submitted field, visual mode
     // hides it, source mode hides the editor; each syncs from the other.
     const srcBtn = document.querySelector('[data-editor-source]');
     if (srcBtn) srcBtn.addEventListener('click', () => {

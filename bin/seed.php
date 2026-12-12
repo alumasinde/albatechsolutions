@@ -127,7 +127,7 @@ $db->prepare('INSERT IGNORE INTO projects (title, slug, client_name, industry, l
     "Online booking with live availability\nM-Pesa STK Push and card payments\nAdmin panel for daily operations",
     'https://bigkahunacarhire.co.ke',
     $bookingId,
-    'Big Kahuna Car Hire — Booking Website Case Study',
+    'Big Kahuna Car Hire: Booking Website Case Study',
     'How AlbaTech built a car hire booking website for Big Kahuna in Nairobi with live availability, M-Pesa and card payments, and an operations admin.',
 ]);
 echo "Portfolio: ok\n";
@@ -153,7 +153,7 @@ if (!$hasMailbox && $env('MAIL_HOST') && $env('MAIL_USER') && $env('MAIL_PASS'))
         'is_active' => 1,
         'is_default_sender' => 1,
     ]);
-    echo "Mailbox: created from MAIL_* (.env) — test it in Admin → Mailboxes. You can now remove MAIL_PASS from .env.\n";
+    echo "Mailbox: created from MAIL_* (.env), test it in Admin → Mailboxes. You can now remove MAIL_PASS from .env.\n";
 }
 
 // ---- Redirects from the previous site (only adds missing ones) ----

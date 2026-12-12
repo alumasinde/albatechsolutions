@@ -5,8 +5,8 @@
   <div class="wrap py-12 md:py-16 max-w-4xl">
     {% include 'site/partials/breadcrumbs.twig' with {crumbs: {'Home': '/', 'Free tools': '/tools', 'M-Pesa charges': '/tools/mpesa-charges'}} %}
     <p class="mt-6 text-sm font-bold uppercase tracking-widest text-amber">Free tool</p>
-    <h1 class="mt-2 text-3xl md:text-[2.75rem] font-bold leading-tight">M-Pesa Charges Calculator — Send &amp; Withdrawal Fees</h1>
-    <p class="mt-4 text-white/80 text-[17px]">Type an amount, see the exact fee — to send to any mobile money network, withdraw at an agent, or pull cash from an ATM. Current Safaricom tariffs.</p>
+    <h1 class="mt-2 text-3xl md:text-[2.75rem] font-bold leading-tight">M-Pesa Charges Calculator: Send &amp; Withdrawal Fees</h1>
+    <p class="mt-4 text-white/80 text-[17px]">Type an amount, see the exact fee, to send to any mobile money network, withdraw at an agent, or pull cash from an ATM. Current Safaricom tariffs.</p>
   </div>
 </section>
 
@@ -28,7 +28,7 @@
 </section>
 
 <section class="wrap pb-16 max-w-4xl prose-atk">
-  <h2>M-Pesa charges — full tariff table</h2>
+  <h2>M-Pesa charges: full tariff table</h2>
   <p>Safaricom harmonised send fees across networks: sending to an M-Pesa user, Airtel Money or T-Kash subscriber now costs the same. Transfers to unregistered numbers were discontinued.</p>
   <table>
     <tr><th>Amount (KES)</th><th>Send</th><th>Agent withdrawal</th></tr>
@@ -45,25 +45,25 @@
   </table>
   <h2>Limits to know</h2>
   <ul>
-    <li>Maximum per transaction: <strong>KES 250,000</strong> — larger amounts need multiple transactions (fees apply per transaction).</li>
+    <li>Maximum per transaction: <strong>KES 250,000</strong>, larger amounts need multiple transactions (fees apply per transaction).</li>
     <li>Daily limit: <strong>KES 500,000</strong> · maximum account balance: KES 500,000.</li>
     <li>Minimum agent withdrawal: <strong>KES 50</strong> · minimum ATM withdrawal: KES 200.</li>
     <li>Sending KES 1–100 is <strong>free</strong> to any registered mobile money user.</li>
   </ul>
   <h2>Common questions</h2>
   <h3>Is it cheaper to send or withdraw?</h3>
-  <p>Almost always cheaper to send. For example KES 5,000 costs KES 57 to send but KES 69 to withdraw — so paying by M-Pesa directly beats withdrawing cash.</p>
+  <p>Almost always cheaper to send. For example KES 5,000 costs KES 57 to send but KES 69 to withdraw, so paying by M-Pesa directly beats withdrawing cash.</p>
   <h3>Do till and paybill payments cost the same?</h3>
-  <p>Customer-facing till (Buy Goods) payments are free for the customer — the merchant pays. Paybill charges depend on the business's tariff.</p>
+  <p>Customer-facing till (Buy Goods) payments are free for the customer, the merchant pays. Paybill charges depend on the business's tariff.</p>
 </section>
 
 <section class="wrap pb-16 max-w-4xl">
   <div class="rounded-2xl bg-teal text-white p-6 md:p-8 flex flex-col md:flex-row md:items-center gap-6">
     <div class="flex-1">
       <p class="font-display font-bold text-xl">Selling online?</p>
-      <p class="mt-2 text-white/85 text-sm">We build online shops with M-Pesa checkout built in — your customers pay directly, no agent runs needed.</p>
+      <p class="mt-2 text-white/85 text-sm">We build online shops with M-Pesa checkout built in, your customers pay directly, no agent runs needed.</p>
     </div>
-    <a href="{{ wa_link('Hi AlbaTech, I used your M-Pesa charges tool — I want a shop with M-Pesa checkout.') }}" class="btn-amber shrink-0" rel="noopener" data-track="wa_mpesa_tool">{{ icon.wa() }} Talk to us on WhatsApp</a>
+    <a href="{{ wa_link('Hi AlbaTech, I used your M-Pesa charges tool, I want a shop with M-Pesa checkout.') }}" class="btn-amber shrink-0" rel="noopener" data-track="wa_mpesa_tool">{{ icon.wa() }} Talk to us on WhatsApp</a>
   </div>
 </section>
 {% endblock %}

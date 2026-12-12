@@ -75,7 +75,7 @@ final class AuthService
             }
             $site = SettingsService::instance()->get('site_name', 'AlbaTech Solutions');
             $when = date('D j M Y, H:i') . ' EAT';
-            $text = "Hi {$user['name']},\n\nSomeone just signed in to the {$site} admin panel with your account.\n\nTime: {$when}\nIP address: {$ip}\n\nIf this was you, no action is needed. If it wasn't, sign in and change your password immediately, then review Admin → Audit log.\n\n— {$site}";
+            $text = "Hi {$user['name']},\n\nSomeone just signed in to the {$site} admin panel with your account.\n\nTime: {$when}\nIP address: {$ip}\n\nIf this was you, no action is needed. If it wasn't, sign in and change your password immediately, then review Admin → Audit log.\n\n, {$site}";
 
             $to = [$user['email']];
             $notify = (string) SettingsService::instance()->get('notify_email');
@@ -86,7 +86,7 @@ final class AuthService
             foreach ($to as $addr) {
                 $smtp->send([
                     'from_email' => $sender['email'], 'from_name' => $site,
-                    'to' => $addr, 'subject' => "Admin sign-in to {$site} — {$when}", 'text' => $text,
+                    'to' => $addr, 'subject' => "Admin sign-in to {$site}, {$when}", 'text' => $text,
                 ]);
             }
         } catch (\Throwable $e) {

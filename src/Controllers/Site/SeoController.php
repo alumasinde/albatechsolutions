@@ -60,7 +60,7 @@ final class SeoController extends Controller
         Response::text($body);
     }
 
-    /** llms.txt — a markdown index of the site for AI crawlers (llmstxt.org). */
+    /** llms.txt, a markdown index of the site for AI crawlers (llmstxt.org). */
     public function llms(): void
     {
         $base = rtrim((string) Env::get('APP_URL'), '/');

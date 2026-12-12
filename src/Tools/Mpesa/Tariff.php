@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace App\Tools\Mpesa;
 
 /**
- * M-Pesa customer tariff lookup. Pure band lookup over config/mpesa-rates.php —
+ * M-Pesa customer tariff lookup. Pure band lookup over config/mpesa-rates.php, 
  * no DB, no external calls.
  */
 final class Tariff
@@ -60,16 +60,16 @@ final class Tariff
 
         if ($result['over_limit']) {
             $result['note'] = sprintf(
-                'M-Pesa caps a single transaction at KES %s — you\'d need %d transactions (fees apply to each).',
+                'M-Pesa caps a single transaction at KES %s, you\'d need %d transactions (fees apply to each).',
                 number_format($max),
                 $result['transactions_needed']
             );
         } elseif ($amount < (float) $this->config['min_withdrawal']) {
             $result['note'] = 'You can\'t withdraw less than KES ' . number_format((float) $this->config['min_withdrawal']) . ' at an agent.';
         } elseif ($amount < 200) {
-            $result['note'] = 'ATM withdrawals start at KES 200 — below that, use an M-Pesa agent.';
+            $result['note'] = 'ATM withdrawals start at KES 200, below that, use an M-Pesa agent.';
         } elseif ($amount > 35000) {
-            $result['note'] = 'ATM withdrawals cap at KES 35,000 — use an agent for this amount.';
+            $result['note'] = 'ATM withdrawals cap at KES 35,000, use an agent for this amount.';
         }
 
         return $result;

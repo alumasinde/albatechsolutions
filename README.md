@@ -1,4 +1,4 @@
-# AlbaTech Solutions — website + admin
+# AlbaTech Solutions, website + admin
 
 PHP 8.1+ · Twig 3 · MySQL/MariaDB · Tailwind (pre-built) · vanilla JS. Framework-free: PDO singleton, regex front-controller router, `.env`, DB-driven RBAC, CSRF on every POST, soft deletes, Repository → Service → Controller.
 
@@ -9,7 +9,7 @@ PHP 8.1+ · Twig 3 · MySQL/MariaDB · Tailwind (pre-built) · vanilla JS. Frame
 | **Public site** | Home, `/services`, `/guides`, keyword landing pages (`/website-design`, `/business-systems`, `/kra-services`), one page per service (`/services/{slug}`), case studies (`/work`), contact form, about/privacy/terms |
 | **SEO** | Per-page title/description/canonical/OG, JSON-LD (ProfessionalService, Service + price, FAQPage, BreadcrumbList, WebSite), dynamic `sitemap.xml` + `robots.txt`, clean URLs, 1 focus keyword per page, admin SEO checklist + Google preview |
 | **Speed** | ~7 KB CSS (gzipped), ~2 KB JS, system body font + 2 self-hosted Poppins weights, uploads auto-converted to responsive WebP (480/960/1440) with lazy loading, 1-year asset caching, gzip |
-| **Unified inbox** | Website enquiries, **email (Gmail or any IMAP mailbox — add as many as you like)** and **WhatsApp (Cloud API)** in one inbox. Reply by email or WhatsApp from the dashboard, internal notes, open/pending/closed, unread badge |
+| **Unified inbox** | Website enquiries, **email (Gmail or any IMAP mailbox, add as many as you like)** and **WhatsApp (Cloud API)** in one inbox. Reply by email or WhatsApp from the dashboard, internal notes, open/pending/closed, unread badge |
 | **Admin** | Dashboard (leads by channel/topic, 14-day chart, first-reply time, setup checklist, SEO health), services, case studies with screenshot upload, FAQs, mailboxes, settings, users & roles |
 | **Security** | bcrypt passwords, login rate limiting, CSRF, session hardening + idle timeout, encrypted secrets (mailbox passwords, WhatsApp token) with `APP_KEY`, HTML sanitising, upload re-encoding, no script execution in `/uploads`, signed WhatsApp webhooks, honeypot + time-trap on the contact form |
 
@@ -18,7 +18,7 @@ PHP 8.1+ · Twig 3 · MySQL/MariaDB · Tailwind (pre-built) · vanilla JS. Frame
 - URL: **`/admin/login`** (e.g. `https://albatechsolutions.co.ke/admin/login`). It is not linked from the public site and is `noindex`.
 - **First admin:** `php bin/create-admin.php "Albert Masinde" you@albatechsolutions.co.ke` (prompts for a password, min 10 characters).
 - **More staff:** Admin → Users → *Add user* and pick a role (Administrator, Editor, Support agent).
-- **Forgot your password?** Run the same `create-admin.php` command with your email — it resets the password.
+- **Forgot your password?** Run the same `create-admin.php` command with your email, it resets the password.
 - 5 wrong attempts lock that email + IP for 15 minutes. Sessions end after 2 hours idle.
 
 ## Install (local or server)
@@ -33,7 +33,7 @@ php bin/create-admin.php "Albert Masinde" you@albatechsolutions.co.ke
 composer serve                      # http://127.0.0.1:8000  → /admin/login
 ```
 
-### Migrations — safe to rerun
+### Migrations, safe to rerun
 
 ```bash
 php bin/migrate.php up              # run pending (re-running does nothing)
@@ -131,12 +131,12 @@ The WhatsApp buttons on the site (click-to-chat) work immediately with your numb
 4. Meta → WhatsApp → Configuration → Webhook: callback URL `https://albatechsolutions.co.ke/webhooks/whatsapp`, same verify token, subscribe to **messages**.
 5. Use *Send test* in Settings.
 
-WhatsApp rule: you can reply freely for **24 hours** after the customer's last message. After that, Meta only allows approved templates — the inbox warns you and offers **Open in WhatsApp** (your phone) instead.
+WhatsApp rule: you can reply freely for **24 hours** after the customer's last message. After that, Meta only allows approved templates, the inbox warns you and offers **Open in WhatsApp** (your phone) instead.
 
 > **Your number is on the Cloud API, so the admin inbox *is* your WhatsApp for it.** The site's WhatsApp buttons still open a chat with 0792 159 806; those messages land in Admin → Inbox and you reply there.
 > - Set **Settings → Notifications** to your Gmail: every new WhatsApp chat emails you a link straight to the conversation.
 > - On your phone, open `/admin/inbox` and choose **Add to Home screen**: it opens like an app.
-> - Voice notes, photos and documents show as "[Voice note] — open WhatsApp to view" because media download isn't built yet.
+> - Voice notes, photos and documents show as "[Voice note], open WhatsApp to view" because media download isn't built yet.
 > - Want the WhatsApp Business app on that number again? Delete it from the Cloud API in WhatsApp Manager, register it in the app, then reconnect it to the API through Meta's **coexistence** onboarding (via a provider that supports it). A number that is already API-only can't be switched to coexistence directly.
 
 ## Moving your old .env across
@@ -165,7 +165,7 @@ WhatsApp rule: you can reply freely for **24 hours** after the customer's last m
 
 ## Prices or quotes
 
-Admin → Settings → Business → untick **Show prices on the website** to switch everything to "Get a free quote" (text editable). Prices stay saved and return when re-ticked. To hide the price on just one service, tick **Quote only** on that service. When prices are hidden, they're also removed from Google's structured data. Note: some seeded meta descriptions and FAQ answers mention prices — edit those if you go quote-only.
+Admin → Settings → Business → untick **Show prices on the website** to switch everything to "Get a free quote" (text editable). Prices stay saved and return when re-ticked. To hide the price on just one service, tick **Quote only** on that service. When prices are hidden, they're also removed from Google's structured data. Note: some seeded meta descriptions and FAQ answers mention prices, edit those if you go quote-only.
 
 ## SEO: getting to the top
 
@@ -193,7 +193,7 @@ The code handles the technical side. Rankings then come from content, links and 
 | `/services/ecitizen-services` | eCitizen services |
 | `/services/start-a-business-in-kenya` | start a business in Kenya |
 
-4. Grow each body past **300 words** (the admin SEO checklist shows which pages are short). Long-tail pages (e.g. "school website design Kenya", "salon booking system Nairobi") are the fastest wins — create them as new services.
+4. Grow each body past **300 words** (the admin SEO checklist shows which pages are short). Long-tail pages (e.g. "school website design Kenya", "salon booking system Nairobi") are the fastest wins, create them as new services.
 5. Add a case study for every client (screenshots auto-optimise) and link it to the matching service.
 6. Get listed on Clutch, DesignRush, BusinessList.co.ke and Google Business Profile; link your social profiles in Settings.
 

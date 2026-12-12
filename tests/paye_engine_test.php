@@ -33,7 +33,7 @@ $rates = RateSet::fromFile(dirname(__DIR__) . '/config/paye-rates.php');
 $rules = $rates->byId('ke-2026.02');
 $calc = new Calculator();
 
-// KSh 100,000 — the headline example.
+// KSh 100,000, the headline example.
 $at100k = $calc->payslip(100_000, $rules);
 check('100k NSSF Tier I', $at100k['nssf']['tier1'], 540);
 check('100k NSSF Tier II', $at100k['nssf']['tier2'], 5_460);

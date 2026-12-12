@@ -27,7 +27,7 @@ final class ContactController extends Controller
     {
         $seo = new SeoService();
         $this->view('site/contact.twig', [
-            'seo' => $seo->page('/contact', 'Contact AlbaTech Solutions — WhatsApp, Call or Email', 'Talk to AlbaTech Solutions on WhatsApp, request a call back or send an email. Websites, business systems and KRA services across Kenya.', [
+            'seo' => $seo->page('/contact', 'Contact AlbaTech Solutions: WhatsApp, Call or Email', 'Talk to AlbaTech Solutions on WhatsApp, request a call back or send an email. Websites, business systems and KRA services across Kenya.', [
                 $seo->breadcrumbs(['Home' => '/', 'Contact' => '/contact']),
             ]),
             'topics' => self::TOPICS,

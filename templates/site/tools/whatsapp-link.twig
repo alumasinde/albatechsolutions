@@ -5,8 +5,8 @@
   <div class="wrap py-12 md:py-16 max-w-4xl">
     {% include 'site/partials/breadcrumbs.twig' with {crumbs: {'Home': '/', 'Free tools': '/tools', 'WhatsApp link generator': '/tools/whatsapp-link-generator'}} %}
     <p class="mt-6 text-sm font-bold uppercase tracking-widest text-amber">Free tool</p>
-    <h1 class="mt-2 text-3xl md:text-[2.75rem] font-bold leading-tight">WhatsApp Link Generator — wa.me Links &amp; QR Codes</h1>
-    <p class="mt-4 text-white/80 text-[17px]">One tap and a customer is chatting with you — no saving your number first. Create a wa.me link with a prefilled message, plus a QR code for posters, receipts and packaging.</p>
+    <h1 class="mt-2 text-3xl md:text-[2.75rem] font-bold leading-tight">WhatsApp Link Generator: wa.me Links &amp; QR Codes</h1>
+    <p class="mt-4 text-white/80 text-[17px]">One tap and a customer is chatting with you, no saving your number first. Create a wa.me link with a prefilled message, plus a QR code for posters, receipts and packaging.</p>
   </div>
 </section>
 
@@ -16,14 +16,14 @@
       <div>
         <label for="wa-phone" class="field-label">WhatsApp number</label>
         <input id="wa-phone" name="phone" type="tel" inputmode="tel" value="{{ rawPhone }}" placeholder="0712 345 678 or +254712345678" class="field text-lg font-semibold" autofocus>
-        {% if invalid %}<p class="mt-1.5 text-xs text-red-600">That doesn't look like a Kenyan number — use 07XX/01XX or +254…</p>{% endif %}
+        {% if invalid %}<p class="mt-1.5 text-xs text-red-600">That doesn't look like a Kenyan number, use 07XX/01XX or +254…</p>{% endif %}
       </div>
       <div>
         <label for="wa-message" class="field-label">Prefilled message <span class="text-ink-400 font-normal">(optional)</span></label>
         <textarea id="wa-message" name="message" rows="3" class="field" placeholder="Hi! I'd like to ask about…">{{ message }}</textarea>
       </div>
       <button class="btn-teal w-full py-3">Generate link</button>
-      <p class="text-xs text-ink-400 text-center">Updates live as you type — nothing is sent or stored.</p>
+      <p class="text-xs text-ink-400 text-center">Updates live as you type, nothing is sent or stored.</p>
     </form>
   </div>
 
@@ -39,41 +39,41 @@
           <button type="button" class="btn-teal w-full" data-wa-copy>Copy link</button>
           <a href="{{ link ?? '#' }}" target="_blank" rel="noopener" class="btn-outline w-full text-center block" data-wa-open>Open chat →</a>
           <a href="#" class="btn-outline w-full text-center block" data-wa-qr-download>Download QR (PNG)</a>
-          <p class="text-xs text-ink-400">Paste the link on your bio, receipts, posters — or print the QR.</p>
+          <p class="text-xs text-ink-400">Paste the link on your bio, receipts, posters, or print the QR.</p>
         </div>
       </div>
     </div>
     <div class="card p-8 text-center text-ink-400" data-wa-empty {{ link ? 'hidden' : '' }}>
       <p class="text-lg font-semibold text-ink-600">Enter your WhatsApp number</p>
-      <p class="mt-1 text-sm">You'll get a wa.me link and a QR code — ready to paste or print.</p>
+      <p class="mt-1 text-sm">You'll get a wa.me link and a QR code, ready to paste or print.</p>
     </div>
   </div>
 </section>
 
 <section class="wrap pb-16 max-w-4xl prose-atk">
   <h2>Why wa.me links matter for Kenyan businesses</h2>
-  <p>WhatsApp is where Kenyan customers actually are — but every extra step loses them. A <code>wa.me</code> link opens a chat with your business in one tap, no number-saving needed, and the prefilled message means the customer never faces a blank compose box.</p>
+  <p>WhatsApp is where Kenyan customers actually are, but every extra step loses them. A <code>wa.me</code> link opens a chat with your business in one tap, no number-saving needed, and the prefilled message means the customer never faces a blank compose box.</p>
   <h2>Where to use your link</h2>
   <ul>
-    <li><strong>Instagram / TikTok bio</strong> — the classic "link in bio" destination.</li>
-    <li><strong>Google Business Profile</strong> — add it to your website field or posts.</li>
-    <li><strong>Receipts, packaging, posters</strong> — that's where the QR code comes in: scan → chat opens.</li>
-    <li><strong>Email signatures and invoices</strong> — turn every touchpoint into a conversation.</li>
+    <li><strong>Instagram / TikTok bio</strong>, the classic "link in bio" destination.</li>
+    <li><strong>Google Business Profile</strong>, add it to your website field or posts.</li>
+    <li><strong>Receipts, packaging, posters</strong>, that's where the QR code comes in: scan → chat opens.</li>
+    <li><strong>Email signatures and invoices</strong>, turn every touchpoint into a conversation.</li>
   </ul>
   <h2>Common questions</h2>
   <h3>Is wa.me official?</h3>
-  <p>Yes — wa.me is WhatsApp's own short domain. A link like <code>wa.me/254712345678?text=Hi</code> is the documented click-to-chat format.</p>
+  <p>Yes, wa.me is WhatsApp's own short domain. A link like <code>wa.me/254712345678?text=Hi</code> is the documented click-to-chat format.</p>
   <h3>Can people message me without saving my number?</h3>
-  <p>Yes — that's exactly what the link does. Tapping it opens a chat with your number directly in WhatsApp.</p>
+  <p>Yes, that's exactly what the link does. Tapping it opens a chat with your number directly in WhatsApp.</p>
 </section>
 
 <section class="wrap pb-16 max-w-4xl">
   <div class="rounded-2xl bg-teal text-white p-6 md:p-8 flex flex-col md:flex-row md:items-center gap-6">
     <div class="flex-1">
       <p class="font-display font-bold text-xl">Want WhatsApp wired into your business?</p>
-      <p class="mt-2 text-white/85 text-sm">We build WhatsApp ordering, auto-replies and inbox systems on the Business API — beyond a simple link.</p>
+      <p class="mt-2 text-white/85 text-sm">We build WhatsApp ordering, auto-replies and inbox systems on the Business API, beyond a simple link.</p>
     </div>
-    <a href="{{ wa_link('Hi AlbaTech, I used your WhatsApp link tool — I want WhatsApp built into my business.') }}" class="btn-amber shrink-0" rel="noopener" data-track="wa_link_tool">{{ icon.wa() }} Talk to us on WhatsApp</a>
+    <a href="{{ wa_link('Hi AlbaTech, I used your WhatsApp link tool, I want WhatsApp built into my business.') }}" class="btn-amber shrink-0" rel="noopener" data-track="wa_link_tool">{{ icon.wa() }} Talk to us on WhatsApp</a>
   </div>
 </section>
 {% endblock %}

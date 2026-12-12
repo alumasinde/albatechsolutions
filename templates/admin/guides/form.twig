@@ -48,7 +48,7 @@
              style="min-height:420px;max-height:70vh">{{ (v.body ?? '')|raw }}</div>
         <textarea id="f-body" name="body" rows="20" class="field font-mono text-[13px] hidden">{{ v.body ?? '' }}</textarea>
         {% if errors.body is defined %}<p class="field-error">{{ errors.body }}</p>{% endif %}
-        <p class="field-help">Format with the toolbar — no HTML tags needed. Use H2 for each step. Pasted text comes in as plain paragraphs; toggle &lt;/&gt; to edit the raw HTML.</p>
+        <p class="field-help">Format with the toolbar, no HTML tags needed. Use H2 for each step. Pasted text comes in as plain paragraphs; toggle &lt;/&gt; to edit the raw HTML.</p>
       </div>
     </section>
     <section class="card p-5 space-y-4">

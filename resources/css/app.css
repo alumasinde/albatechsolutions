@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Poppins (self-hosted, 2 weights) — headings only. Body uses the system font: zero bytes. */
+/* Poppins (self-hosted, 2 weights), headings only. Body uses the system font: zero bytes. */
 @font-face { font-family: 'Poppins'; font-style: normal; font-weight: 600; font-display: swap; src: url('../fonts/poppins-600.woff2') format('woff2'); }
 @font-face { font-family: 'Poppins'; font-style: normal; font-weight: 700; font-display: swap; src: url('../fonts/poppins-700.woff2') format('woff2'); }
 

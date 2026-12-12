@@ -298,7 +298,7 @@ final class WhatsAppService
     public function checkConnection(): array
     {
         if (!$this->isConfigured()) {
-            return ['ok' => false, 'message' => 'Not configured — save Phone number ID and access token under Settings → WhatsApp.'];
+            return ['ok' => false, 'message' => 'Not configured, save Phone number ID and access token under Settings → WhatsApp.'];
         }
         $url = $this->graph(rawurlencode((string) $this->s->get('wa_phone_number_id')) . '?fields=display_phone_number,verified_name,quality_rating,code_verification_status,name_status');
         $res = Http::request('GET', $url, $this->auth());
@@ -311,7 +311,7 @@ final class WhatsAppService
                 $j['verified_name'] ?? 'unverified',
                 $j['quality_rating'] ?? '?',
                 $j['name_status'] ?? '?',
-                $last ? ' Last webhook delivery: ' . $last . '.' : ' No webhook delivery received yet — check Meta → Configuration.'
+                $last ? ' Last webhook delivery: ' . $last . '.' : ' No webhook delivery received yet, check Meta → Configuration.'
             )];
         }
         $err = $j['error'] ?? [];

@@ -28,7 +28,7 @@
     <p class="text-sm text-ink-500">Your account asks for a 6-digit authenticator code at every sign-in.</p>
     <form method="post" action="/admin/account/2fa/disable" class="space-y-3 border-t pt-4">
       {{ csrf_field() }}
-      <p class="text-sm font-medium">Turn it off — confirm with your password and a current code:</p>
+      <p class="text-sm font-medium">Turn it off, confirm with your password and a current code:</p>
       {{ ui.input('current_password', 'Current password', '', e|merge({type: 'password', required: true, autocomplete: 'current-password'})) }}
       {{ ui.input('code', 'Authenticator code', '', e|merge({required: true, autocomplete: 'one-time-code'})) }}
       <button class="btn-danger btn-sm">Turn off 2FA</button>
@@ -47,7 +47,7 @@
     </form>
     <form method="post" action="/admin/account/2fa/cancel">{{ csrf_field() }}<button class="text-sm text-ink-500 hover:text-ink">Cancel setup</button></form>
   {% else %}
-    <p class="text-sm text-ink-500">Require a 6-digit code from an authenticator app at sign-in — a leaked password alone can't get in.</p>
+    <p class="text-sm text-ink-500">Require a 6-digit code from an authenticator app at sign-in, a leaked password alone can't get in.</p>
     <form method="post" action="/admin/account/2fa/setup">{{ csrf_field() }}<button class="btn-teal btn-sm">Set up two-factor</button></form>
   {% endif %}
 </section>

@@ -10,7 +10,7 @@ use App\Repositories\AuditLogRepository;
 /**
  * One-line audit trail for sensitive admin actions:
  *   Audit::log('settings.update', 'ga4_id');
- * Never throws — auditing must not break the action being recorded.
+ * Never throws, auditing must not break the action being recorded.
  */
 final class Audit
 {

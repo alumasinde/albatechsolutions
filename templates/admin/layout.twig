@@ -70,7 +70,7 @@
     <main class="p-4 md:p-8 max-w-7xl">
       {% if debug_live_warning %}
         <div class="mb-4 rounded-xl px-4 py-3 text-sm font-semibold bg-red-50 text-red-800 border border-red-300" role="alert">
-          ⚠ APP_DEBUG is enabled on a live site — set <code>APP_DEBUG=false</code> in .env so errors never leak internals.
+          ⚠ APP_DEBUG is enabled on a live site, set <code>APP_DEBUG=false</code> in .env so errors never leak internals.
         </div>
       {% endif %}
       {% for f in flash %}

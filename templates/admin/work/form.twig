@@ -5,7 +5,7 @@
 {% set v = old is not empty ? old : item %}
 {% set e = {errors: errors} %}
 <a href="/admin/work" class="text-sm text-teal-700 hover:underline">← Our work</a>
-<div class="mt-2">{{ ui.page_header(item.id is defined ? item.title : 'Add a project', 'Client name is optional — leave it blank to keep the client private.') }}</div>
+<div class="mt-2">{{ ui.page_header(item.id is defined ? item.title : 'Add a project', 'Client name is optional: leave it blank to keep the client private.') }}</div>
 <form method="post" action="{{ item.id is defined ? '/admin/work/' ~ item.id : '/admin/work' }}" enctype="multipart/form-data" class="grid lg:grid-cols-12 gap-6">
   {{ csrf_field() }}
   <div class="lg:col-span-8 space-y-6">
@@ -18,7 +18,7 @@
       </div>
       {{ ui.textarea('summary', 'Summary', v.summary ?? '', e|merge({required: true, max: 300, rows: 2})) }}
       {{ ui.textarea('body', 'Case study (HTML allowed)', v.body ?? '', e|merge({rows: 12, mono: true, help: 'Problem → what we built → result. Use H2 headings.'})) }}
-      {{ ui.textarea('highlights', 'Highlights — one per line', v.highlights ?? '', e|merge({rows: 4})) }}
+      {{ ui.textarea('highlights', 'Highlights, one per line', v.highlights ?? '', e|merge({rows: 4})) }}
     </section>
     <section class="card p-5 space-y-4">
       <h2 class="font-bold">Screenshot</h2>

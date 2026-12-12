@@ -108,8 +108,8 @@ final class InboxService
             'topic' => $topic,
             'meta' => $meta,
         ]);
-        $this->notifyTeam("New enquiry from $name — $topic", "Name: $name\nPhone: " . Phone::pretty($msisdn) . "\nEmail: " . ($email ?: '-') . "\nTopic: $topic\n\n$body\n\nOpen in admin: " . rtrim((string) \App\Core\Env::get('APP_URL'), '/') . "/admin/inbox/$id");
-        $this->notifyAdminWhatsApp(['name' => $name, 'phone' => $msisdn], "Website enquiry — $topic\n$body", $id);
+        $this->notifyTeam("New enquiry from $name, $topic", "Name: $name\nPhone: " . Phone::pretty($msisdn) . "\nEmail: " . ($email ?: '-') . "\nTopic: $topic\n\n$body\n\nOpen in admin: " . rtrim((string) \App\Core\Env::get('APP_URL'), '/') . "/admin/inbox/$id");
+        $this->notifyAdminWhatsApp(['name' => $name, 'phone' => $msisdn], "Website enquiry, $topic\n$body", $id);
         return $id;
     }
 
@@ -151,7 +151,7 @@ final class InboxService
         try {
             $owner = $this->contacts->findByPhone($to);
             if ($owner && $this->whatsAppWindowOpen((int) $owner['id'])) {
-                $wa->sendText($to, "🔔 New message — " . $s->get('site_name', 'AlbaTech') . " inbox\n$who:\n$preview\n\nReply in the inbox: " . rtrim((string) \App\Core\Env::get('APP_URL'), '/') . "/admin/inbox/$conversationId");
+                $wa->sendText($to, "🔔 New message, " . $s->get('site_name', 'AlbaTech') . " inbox\n$who:\n$preview\n\nReply in the inbox: " . rtrim((string) \App\Core\Env::get('APP_URL'), '/') . "/admin/inbox/$conversationId");
             } elseif (($tpl = (new WaTemplateRepository())->find((int) $s->get('notify_wa_template'))) !== null) {
                 // Named variables ({{name}}, {{phone}}, {{message}}) map by meaning;
                 // anything unrecognized (incl. positional {{1}} {{2}} {{3}}) falls
@@ -170,7 +170,7 @@ final class InboxService
                 }
                 $wa->sendTemplate($to, $tpl, $values);
             } else {
-                Log::write('whatsapp', "Admin WhatsApp notify skipped for #$conversationId — your window is closed and no notification template is picked (Settings → Notifications)");
+                Log::write('whatsapp', "Admin WhatsApp notify skipped for #$conversationId, your window is closed and no notification template is picked (Settings → Notifications)");
                 return;
             }
             Log::write('whatsapp', "Admin notified on WhatsApp for conversation #$conversationId");
@@ -225,7 +225,7 @@ final class InboxService
                 }
             } else {
                 if ($file) {
-                    throw new \RuntimeException('Email replies can\'t carry attachments here — send the file on WhatsApp or attach it from your mail app.');
+                    throw new \RuntimeException('Email replies can\'t carry attachments here, send the file on WhatsApp or attach it from your mail app.');
                 }
                 $externalId = $this->deliverEmail($conv, $body);
             }
@@ -273,7 +273,7 @@ final class InboxService
     private function storeOutboundMedia(array $file): array
     {
         if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
-            throw new \RuntimeException('The file did not upload — try again.');
+            throw new \RuntimeException('The file did not upload, try again.');
         }
         if (($file['size'] ?? 0) === 0 || ($file['size'] ?? 0) > self::OUT_MEDIA_MAX) {
             throw new \RuntimeException('Files up to 16 MB can be sent on WhatsApp.');
@@ -331,7 +331,7 @@ final class InboxService
     }
 
     /**
-     * Re-sends a failed outgoing message in place — typed WhatsApp/media reply,
+     * Re-sends a failed outgoing message in place, typed WhatsApp/media reply,
      * stored template (by template_id + values) or email.
      * @return array{ok:bool, message:string}
      */
@@ -357,7 +357,7 @@ final class InboxService
                 }
                 $template = (new WaTemplateRepository())->find((int) $meta['template_id']);
                 if (!$template || $template['status'] !== 'APPROVED') {
-                    throw new \RuntimeException('That template is no longer usable — sync templates and send it again from the form.');
+                    throw new \RuntimeException('That template is no longer usable, sync templates and send it again from the form.');
                 }
                 $externalId = (new WhatsAppService())->sendTemplate((string) $conv['contact_phone'], $template, (array) ($meta['template_values'] ?? []));
             } elseif ($via === 'whatsapp') {
@@ -424,7 +424,7 @@ final class InboxService
                 }
             }
             if ($conversationId !== null && $m['type'] !== 'reaction') {
-                // Ping the admin's WhatsApp — at most once per conversation per
+                // Ping the admin's WhatsApp, at most once per conversation per
                 // 10 minutes so a burst of messages doesn't spam (or bill) them.
                 if ($this->messages->recentInboundCount((int) $conversationId, 600) <= 1) {
                     $this->notifyAdminWhatsApp(['name' => $m['name'], 'phone' => $phone], $body, (int) $conversationId);
@@ -559,7 +559,7 @@ final class InboxService
     }
 
     /**
-     * Sends an approved WhatsApp template — the only message that works outside
+     * Sends an approved WhatsApp template, the only message that works outside
      * the 24-hour window. @return array{ok:bool, message:string, conversation_id:int}
      */
     public function sendTemplate(int $conversationId, int $templateId, array $values, int $userId): array

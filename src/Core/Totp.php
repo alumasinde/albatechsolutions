@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace App\Core;
 
 /**
- * Minimal RFC 6238 TOTP (SHA-1, 30s step, 6 digits) — compatible with
+ * Minimal RFC 6238 TOTP (SHA-1, 30s step, 6 digits), compatible with
  * Google Authenticator, Authy, 1Password etc. No external dependency.
  */
 final class Totp

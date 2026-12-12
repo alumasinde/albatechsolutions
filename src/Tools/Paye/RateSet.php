@@ -5,7 +5,7 @@ namespace App\Tools\Paye;
 
 /**
  * The rulesets the tool can price, keyed by effective date. Loaded from
- * config/paye-rates.php — a rate change is a config edit, not a deploy.
+ * config/paye-rates.php, a rate change is a config edit, not a deploy.
  */
 final class RateSet
 {

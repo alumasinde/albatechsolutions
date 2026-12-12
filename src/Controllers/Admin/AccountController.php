@@ -85,7 +85,7 @@ final class AccountController extends Controller
         $ok = password_verify((string) $this->request->input('current_password', ''), $full['password_hash'])
             && Totp::verify(Crypto::decrypt((string) $full['totp_secret_enc']), (string) $this->request->input('code', ''));
         if (!$ok) {
-            $this->flash('error', 'Password or code wrong — two-factor is still on.');
+            $this->flash('error', 'Password or code wrong, two-factor is still on.');
             $this->redirect('/admin/account#twofa');
         }
         (new UserRepository())->update((int) $user['id'], ['totp_secret_enc' => null, 'totp_enabled' => 0]);

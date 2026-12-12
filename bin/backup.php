@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /**
  * Dumps the whole database to a gzipped .sql file in storage/backups/ and
- * prunes old ones. Pure PHP — works on hosts where mysqldump/exec are off.
+ * prunes old ones. Pure PHP, works on hosts where mysqldump/exec are off.
  *
  * cPanel cron (nightly):  php /home/USER/albertmasinde/bin/backup.php >/dev/null 2>&1
  * Optional arg: number of backups to keep (default 14).

@@ -5,7 +5,7 @@ namespace App\Core;
 
 /**
  * Full-page HTML cache for anonymous GETs. Serves rendered pages without
- * touching the session, DB or Twig — the difference between ~1.9s TTFB on
+ * touching the session, DB or Twig, the difference between ~1.9s TTFB on
  * shared hosting and a static file read.
  *
  * Safety rules:
@@ -18,7 +18,7 @@ final class PageCache
 {
     private const TTL = 3600;
     private const DIR = '/storage/cache/pages/';
-    private const MAX_FILES = 500; // query strings mint new keys — bound disk use against ?param= fuzzing
+    private const MAX_FILES = 500; // query strings mint new keys, bound disk use against ?param= fuzzing
 
     public static function keyFor(string $path, string $query): string
     {
@@ -29,7 +29,7 @@ final class PageCache
     {
         return $method === 'GET'
             && $path !== '/contact'
-            && !preg_match('/\.[a-z0-9]+$/i', $path) // sitemap.xml, robots.txt, llms.txt, *.json — keep their own content types
+            && !preg_match('/\.[a-z0-9]+$/i', $path) // sitemap.xml, robots.txt, llms.txt, *.json, keep their own content types
             && !str_starts_with($path, '/admin')
             && !str_starts_with($path, '/webhooks');
     }

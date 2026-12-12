@@ -2,11 +2,11 @@
 declare(strict_types=1);
 
 /*
- * M-Pesa customer tariffs — harmonised rates in effect since 2023
+ * M-Pesa customer tariffs, harmonised rates in effect since 2023
  * (Safaricom consumer tariffs, verified January 2025: send fees are the
  * same to M-Pesa users and other registered mobile money networks).
  *
- * bands: [min, max, send_fee, agent_withdraw_fee] — withdraw null = not allowed
+ * bands: [min, max, send_fee, agent_withdraw_fee], withdraw null = not allowed
  * atm:   [min, max, atm_withdraw_fee]
  *
  * Update this file when Safaricom publishes new tariffs.

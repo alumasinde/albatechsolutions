@@ -56,14 +56,14 @@
           {% if conv.contact_email %}<label class="flex items-center gap-1.5"><input type="radio" name="via" value="email" class="accent-teal" {{ default_via == 'email' ? 'checked' }} {{ not has_mailbox ? 'disabled' }}> Email{% if not has_mailbox %} <span class="text-ink-300">(no mailbox)</span>{% endif %}</label>{% endif %}
           <label class="flex items-center gap-1.5"><input type="radio" name="via" value="note" class="accent-teal" {{ default_via == 'note' ? 'checked' }}> Internal note</label>
           <label class="flex items-center gap-1.5"><input type="checkbox" name="close" value="1" class="accent-teal"> Close after sending</label>
-          {% if wa_ready %}<label class="flex items-center gap-1.5 text-ink-500" title="Images, PDF, docs, audio or video up to 16 MB — sent on WhatsApp">📎 <input type="file" name="attachment" class="text-xs max-w-[170px]" accept="image/jpeg,image/png,image/webp,image/gif,audio/ogg,audio/mpeg,audio/mp4,audio/aac,audio/wav,audio/amr,video/mp4,video/3gpp,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv"></label>{% endif %}
+          {% if wa_ready %}<label class="flex items-center gap-1.5 text-ink-500" title="Images, PDF, docs, audio or video up to 16 MB, sent on WhatsApp">📎 <input type="file" name="attachment" class="text-xs max-w-[170px]" accept="image/jpeg,image/png,image/webp,image/gif,audio/ogg,audio/mpeg,audio/mp4,audio/aac,audio/wav,audio/amr,video/mp4,video/3gpp,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv"></label>{% endif %}
         </div>
         <button class="btn-teal" data-loading="Sending…">Send</button>
       </div>
       {% if conv.contact_phone and wa_ready and not wa_window_open %}
         <p class="text-xs text-amber-700">{{ who }} hasn't messaged your WhatsApp business number in the last 24 hours, so WhatsApp won't deliver a typed reply. Start the chat with a template below{% if conv.contact_email and has_mailbox %}, or reply by email{% endif %}. Once they reply on WhatsApp, you can type freely here.</p>
       {% elseif conv.channel == 'whatsapp' and not wa_window_open %}
-        <p class="text-xs text-amber-700">It has been more than 24 hours since {{ who }} last messaged. WhatsApp will block a normal reply — use “Open in WhatsApp” below to message from your phone.</p>
+        <p class="text-xs text-amber-700">It has been more than 24 hours since {{ who }} last messaged. WhatsApp will block a normal reply, use “Open in WhatsApp” below to message from your phone.</p>
       {% endif %}
     </form>
 

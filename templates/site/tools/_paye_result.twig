@@ -6,7 +6,7 @@
     <div class="rounded-2xl bg-teal text-white p-5 mb-5">
       <p class="text-sm uppercase tracking-widest font-bold text-white/70">Gross to ask for</p>
       <p class="text-3xl font-bold mt-1">{{ ui.m(solution.gross) }}</p>
-      <p class="text-sm text-white/80 mt-1">Clears {{ ui.m(target_net) }} take-home{% if solution.net > target_net %} — {{ ui.m(solution.net - target_net) }} over, payroll works in whole shillings{% endif %}.</p>
+      <p class="text-sm text-white/80 mt-1">Clears {{ ui.m(target_net) }} take-home{% if solution.net > target_net %}, {{ ui.m(solution.net - target_net) }} over, payroll works in whole shillings{% endif %}.</p>
     </div>
   {% endif %}
   <div class="rounded-2xl bg-ink text-white p-5 mb-5">
@@ -68,7 +68,7 @@
   </div>
   {% endif %}
 
-  <p class="mt-4 text-xs text-ink-400">Rules: {{ rules.label }} (effective {{ rules.effective_from|date('j F Y') }}). Indicative only — your payslip may differ for overtime, arrears, relief claims or custom pension schemes.</p>
+  <p class="mt-4 text-xs text-ink-400">Rules: {{ rules.label }} (effective {{ rules.effective_from|date('j F Y') }}). Indicative only, your payslip may differ for overtime, arrears, relief claims or custom pension schemes.</p>
 {% else %}
   <div class="rounded-2xl border-2 border-dashed border-line p-10 text-center text-ink-400">
     <p class="text-lg font-semibold text-ink-500">Enter a {{ mode == 'net' ? 'target take-home' : 'gross salary' }} above</p>

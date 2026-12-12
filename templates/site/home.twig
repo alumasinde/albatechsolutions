@@ -21,7 +21,7 @@
       <p class="mt-5 text-[17px] leading-relaxed text-white/75 max-w-xl">
         We design fast websites, build booking, rental and POS systems with <strong class="text-white">M-Pesa</strong> and
         <strong class="text-white">WhatsApp</strong> built in, and handle your <strong class="text-white">KRA, eTIMS and business registration</strong>
-        — {{ prices_on ? 'with prices you see before you start' : 'with a fixed quote agreed before we start' }}.
+, {{ prices_on ? 'with prices you see before you start' : 'with a fixed quote agreed before we start' }}.
       </p>
       <div class="mt-8 flex flex-col sm:flex-row gap-3">
         <a href="{{ wa_link('Hi AlbaTech, I would like to start a project. My business is: ') }}" class="btn-amber px-6 py-4 text-base" data-track="wa_hero" rel="noopener">{{ icon.wa() }} Start a Project on WhatsApp</a>
@@ -66,7 +66,7 @@
 <section id="start" class="bg-mist border-b border-line">
   <div class="wrap py-12 md:py-16">
     <h2 class="text-2xl md:text-3xl font-bold text-center">What do you need right now?</h2>
-    <p class="mt-2 text-ink-500 text-center">Pick one — see exactly what it costs and how long it takes.</p>
+    <p class="mt-2 text-ink-500 text-center">Pick one, see exactly what it costs and how long it takes.</p>
     <div class="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
       {% set routes = [
         {href: '#websites', title: 'A website that gets customers', sub: prices_on ? 'From KES 15,000' : 'Free quote, same day', tone: 'teal', icon: '<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18M8 21h8"/>', t: 'route_website'},
@@ -154,7 +154,7 @@
     {{ logo_mark('absolute right-6 top-6 w-24 h-auto opacity-10 hidden lg:block', '#F7B93E') }}
     <div class="lg:col-span-7 p-8 md:p-12">
       <p class="text-sm font-bold uppercase tracking-widest text-amber">{{ bundle.tagline }}</p>
-      <h2 class="mt-2 h2">The {{ bundle.name }}: registered, compliant and online — in one go.</h2>
+      <h2 class="mt-2 h2">The {{ bundle.name }}: registered, compliant and online, in one go.</h2>
       <p class="mt-3 text-white/75 text-[17px]">Instead of visiting a cyber, then a web designer, then figuring out KRA alone, we do it all in the right order.</p>
       <ul class="mt-6 grid sm:grid-cols-2 gap-x-6 gap-y-3 text-[15px]">
         {% for f in bundle.features|lines %}<li class="flex gap-2"><span class="text-amber">✓</span>{{ f }}</li>{% endfor %}
@@ -182,7 +182,7 @@
     <div class="mt-10 snap-row cols-3">
       <div class="rounded-2xl p-6 bg-teal text-white order-first md:order-none md:row-start-1 md:col-start-3">
         <p class="text-sm font-semibold text-amber">With AlbaTech</p>
-        <p class="mt-2">A fixed KES price before we start, a live preview within days, real M-Pesa and WhatsApp integration, compliance handled — and a person who answers on WhatsApp.</p>
+        <p class="mt-2">A fixed KES price before we start, a live preview within days, real M-Pesa and WhatsApp integration, compliance handled, and a person who answers on WhatsApp.</p>
       </div>
       <div class="card p-6 md:row-start-1 md:col-start-1"><p class="text-sm text-ink-500 font-semibold">With a freelancer or cyber</p><p class="mt-2 text-ink-700">Cheap to start, but the work stalls, the M-Pesa link is a paybill number pasted on a page, and they're hard to reach later.</p></div>
       <div class="card p-6 md:row-start-1 md:col-start-2"><p class="text-sm text-ink-500 font-semibold">With a big agency</p><p class="mt-2 text-ink-700">Polished, but weeks of meetings, a quote that keeps growing, and nobody who understands KRA or eTIMS.</p></div>
@@ -209,7 +209,7 @@
     <h2 class="h2">How it works</h2>
     <ol class="mt-10 grid md:grid-cols-3 gap-6">
       {% for step in [
-        ['Tell us on WhatsApp', 'A few messages or a voice note is enough. We reply with a written scope and a fixed KES price — usually the same day.'],
+        ['Tell us on WhatsApp', 'A few messages or a voice note is enough. We reply with a written scope and a fixed KES price, usually the same day.'],
         ['Watch it come together', 'You get a private preview link and approve each stage. Filings come with status updates and copies of every document.'],
         ['Launch and keep growing', 'We go live, train your team and hand over every login. 30 days of free fixes, then optional care.']
       ] %}

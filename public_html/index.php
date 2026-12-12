@@ -97,7 +97,7 @@ if ($request->method() === 'POST' && !$isWebhook) {
         $ref = $_SERVER['HTTP_REFERER'] ?? '/';
         Response::redirect(App\Controllers\Controller::isSameHost($ref) ? $ref : '/');
     }
-    // Any admin write can change public pages — drop the whole cache.
+    // Any admin write can change public pages, drop the whole cache.
     if (str_starts_with($request->path(), '/admin')) {
         \App\Core\PageCache::flush();
     }

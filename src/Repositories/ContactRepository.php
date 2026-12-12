@@ -87,7 +87,7 @@ final class ContactRepository extends Repository
         return ['rows' => $rows, 'total' => $total, 'pages' => (int) ceil($total / $perPage), 'page' => $page];
     }
 
-    /** Contacts for the "merge into…" picker — most recently touched first. */
+    /** Contacts for the "merge into…" picker, most recently touched first. */
     public function mergeCandidates(int $exceptId): array
     {
         return $this->many('SELECT id, name, email, phone FROM contacts WHERE deleted_at IS NULL AND id <> ? ORDER BY updated_at DESC LIMIT 400', [$exceptId]);

@@ -15,7 +15,7 @@ final class ToolController extends Controller
     {
         $seo = new SeoService();
         $this->view('site/tools/index.twig', [
-            'seo' => $seo->page('/tools', 'Free Business Tools — PAYE Calculator, M-Pesa & More', 'Free tools for Kenyan businesses: PAYE/net salary calculator, M-Pesa charges, VAT, and more — built by AlbaTech Solutions.', [
+            'seo' => $seo->page('/tools', 'Free Business Tools: PAYE Calculator, M-Pesa & More', 'Free tools for Kenyan businesses: PAYE/net salary calculator, M-Pesa charges, VAT, and more: built by AlbaTech Solutions.', [
                 $seo->breadcrumbs(['Home' => '/', 'Free tools' => '/tools']),
             ]),
         ]);
@@ -81,11 +81,11 @@ final class ToolController extends Controller
 
         $seo = new SeoService();
         $this->view('site/tools/paye.twig', $data + [
-            'seo' => $seo->page('/tools/paye-calculator', 'PAYE Calculator Kenya (2026) — Gross to Net Salary', 'Free PAYE calculator for Kenya: enter gross salary, get net pay with NSSF, SHIF, Housing Levy and PAYE bands — including the February 2026 NSSF tier changes.', [
+            'seo' => $seo->page('/tools/paye-calculator', 'PAYE Calculator Kenya (2026): Gross to Net Salary', 'Free PAYE calculator for Kenya: enter gross salary, get net pay with NSSF, SHIF, Housing Levy and PAYE bands: including the February 2026 NSSF tier changes.', [
                 $seo->breadcrumbs(['Home' => '/', 'Free tools' => '/tools', 'PAYE calculator' => '/tools/paye-calculator']),
                 [
                     '@context' => 'https://schema.org', '@type' => 'WebApplication',
-                    'name' => 'PAYE Calculator Kenya — AlbaTech Solutions',
+                    'name' => 'PAYE Calculator Kenya, AlbaTech Solutions',
                     'url' => rtrim((string) \App\Core\Env::get('APP_URL'), '/') . '/tools/paye-calculator',
                     'applicationCategory' => 'FinanceApplication', 'operatingSystem' => 'Web',
                     'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'KES'],
@@ -95,7 +95,7 @@ final class ToolController extends Controller
     }
 
     /**
-     * M-Pesa tariff lookup — send, agent withdrawal and ATM fees for an
+     * M-Pesa tariff lookup, send, agent withdrawal and ATM fees for an
      * amount. GET form, same shareable/cached pattern as the PAYE tool.
      */
     public function mpesa(): void
@@ -119,11 +119,11 @@ final class ToolController extends Controller
 
         $seo = new SeoService();
         $this->view('site/tools/mpesa.twig', $data + [
-            'seo' => $seo->page('/tools/mpesa-charges', 'M-Pesa Charges Calculator — Send & Withdrawal Fees', 'Current M-Pesa charges: enter an amount and see the exact fee to send money or withdraw at an agent or ATM — full 2025 tariff table included.', [
+            'seo' => $seo->page('/tools/mpesa-charges', 'M-Pesa Charges Calculator: Send & Withdrawal Fees', 'Current M-Pesa charges: enter an amount and see the exact fee to send money or withdraw at an agent or ATM: full 2025 tariff table included.', [
                 $seo->breadcrumbs(['Home' => '/', 'Free tools' => '/tools', 'M-Pesa charges' => '/tools/mpesa-charges']),
                 [
                     '@context' => 'https://schema.org', '@type' => 'WebApplication',
-                    'name' => 'M-Pesa Charges Calculator — AlbaTech Solutions',
+                    'name' => 'M-Pesa Charges Calculator, AlbaTech Solutions',
                     'url' => rtrim((string) \App\Core\Env::get('APP_URL'), '/') . '/tools/mpesa-charges',
                     'applicationCategory' => 'FinanceApplication', 'operatingSystem' => 'Web',
                     'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'KES'],
@@ -133,7 +133,7 @@ final class ToolController extends Controller
     }
 
     /**
-     * Website cost estimator — base site type + optional add-ons, priced from
+     * Website cost estimator, base site type + optional add-ons, priced from
      * the published services in config/website-cost.php. GET form; the result
      * fragment carries a prefilled WhatsApp CTA.
      */
@@ -170,7 +170,7 @@ final class ToolController extends Controller
         $waText = 'Hi AlbaTech, I used your website cost calculator: '
             . ($type !== '' ? $config['types'][$type]['label'] : 'website')
             . ($picked !== [] ? ' + ' . implode(', ', array_map(static fn ($k) => $config['addons'][$k]['label'], $picked)) : '')
-            . ($oneOff > 0 ? ' — estimated from KES ' . number_format($oneOff) : '')
+            . ($oneOff > 0 ? ', estimated from KES ' . number_format($oneOff) : '')
             . '. Can we talk?';
 
         $data = [
@@ -187,11 +187,11 @@ final class ToolController extends Controller
 
         $seo = new SeoService();
         $this->view('site/tools/website-cost.twig', $data + [
-            'seo' => $seo->page('/tools/website-cost-calculator', 'Website Cost Calculator Kenya — Instant Estimate', 'How much does a website cost in Kenya? Pick a site type and add-ons for an instant estimate in KES — landing pages, business sites and M-Pesa online shops.', [
+            'seo' => $seo->page('/tools/website-cost-calculator', 'Website Cost Calculator Kenya: Instant Estimate', 'How much does a website cost in Kenya? Pick a site type and add-ons for an instant estimate in KES: landing pages, business sites and M-Pesa online shops.', [
                 $seo->breadcrumbs(['Home' => '/', 'Free tools' => '/tools', 'Website cost calculator' => '/tools/website-cost-calculator']),
                 [
                     '@context' => 'https://schema.org', '@type' => 'WebApplication',
-                    'name' => 'Website Cost Calculator — AlbaTech Solutions',
+                    'name' => 'Website Cost Calculator, AlbaTech Solutions',
                     'url' => rtrim((string) \App\Core\Env::get('APP_URL'), '/') . '/tools/website-cost-calculator',
                     'applicationCategory' => 'FinanceApplication', 'operatingSystem' => 'Web',
                     'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'KES'],
@@ -221,11 +221,11 @@ final class ToolController extends Controller
         $this->view('site/tools/whatsapp-link.twig', [
             'rawPhone' => $raw, 'message' => $message, 'phone' => $phone, 'link' => $link,
             'invalid' => $raw !== '' && $phone === null,
-            'seo' => $seo->page('/tools/whatsapp-link-generator', 'WhatsApp Link Generator — wa.me Links & QR Codes', 'Create a click-to-chat WhatsApp link with a prefilled message, plus a downloadable QR code — free, for Kenyan businesses.', [
+            'seo' => $seo->page('/tools/whatsapp-link-generator', 'WhatsApp Link Generator: wa.me Links & QR Codes', 'Create a click-to-chat WhatsApp link with a prefilled message, plus a downloadable QR code: free, for Kenyan businesses.', [
                 $seo->breadcrumbs(['Home' => '/', 'Free tools' => '/tools', 'WhatsApp link generator' => '/tools/whatsapp-link-generator']),
                 [
                     '@context' => 'https://schema.org', '@type' => 'WebApplication',
-                    'name' => 'WhatsApp Link Generator — AlbaTech Solutions',
+                    'name' => 'WhatsApp Link Generator, AlbaTech Solutions',
                     'url' => rtrim((string) \App\Core\Env::get('APP_URL'), '/') . '/tools/whatsapp-link-generator',
                     'applicationCategory' => 'UtilitiesApplication', 'operatingSystem' => 'Web',
                     'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'KES'],

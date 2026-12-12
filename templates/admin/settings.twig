@@ -34,7 +34,7 @@
     {{ ui.textarea('default_meta_description', 'Homepage meta description', val.default_meta_description, e|merge({max: 170, rows: 2})) }}
     <div class="grid sm:grid-cols-2 gap-4">
       {{ ui.input('ga4_id', 'Google Analytics 4 ID', val.ga4_id, e|merge({placeholder: 'G-XXXXXXXXXX', help: 'Loads only after visitors accept cookies.'})) }}
-      {{ ui.input('fb_pixel_id', 'Facebook Pixel ID', val.fb_pixel_id, e|merge({placeholder: 'Optional — only if you run Facebook/Instagram ads', help: 'Loads only after visitors accept cookies.'})) }}
+      {{ ui.input('fb_pixel_id', 'Facebook Pixel ID', val.fb_pixel_id, e|merge({placeholder: 'Optional, only if you run Facebook/Instagram ads', help: 'Loads only after visitors accept cookies.'})) }}
       {{ ui.input('google_site_verification', 'Search Console verification', val.google_site_verification, e|merge({help: 'Paste the HTML-tag code (or the whole meta tag) from Google Search Console.'})) }}
     </div>
     {{ ui.input('og_image', 'Social share image path', val.og_image, e|merge({help: 'Path under /public, 1200×630 recommended.'})) }}
@@ -46,8 +46,8 @@
     <h2 class="font-bold">Notifications</h2>
     {{ ui.input('notify_email', 'Email alerts to (new website enquiries + new WhatsApp chats)', val.notify_email, e|merge({type: 'email', help: 'Your Gmail works. Sent through your default sender mailbox. Leave blank to turn off.'})) }}
     <div class="rounded-xl bg-mist border border-line p-4 grid gap-4">
-      <p class="text-sm text-ink-500"><strong class="text-ink">WhatsApp alerts</strong> — get a ping on your own WhatsApp when a customer messages or submits the contact form (max once per chat every 10 min). If your number hasn't messaged the business line in 24h, an approved template is used instead — Meta bills a small fee per template send. Create a utility template like <em>"New message from {{name}} ({{phone}}): {{message}}"</em> in WhatsApp Manager, sync it, then pick it below. Name variables are filled from the sender's name, number and message preview — positional {{1}} {{2}} {{3}} work too.</p>
-      {{ ui.input('notify_whatsapp', 'Your WhatsApp number (the one on the app)', val.notify_whatsapp, e|merge({help: 'Any format — e.g. 07XX XXX XXX. Leave blank to turn off.'})) }}
+      <p class="text-sm text-ink-500"><strong class="text-ink">WhatsApp alerts</strong>, get a ping on your own WhatsApp when a customer messages or submits the contact form (max once per chat every 10 min). If your number hasn't messaged the business line in 24h, an approved template is used instead, Meta bills a small fee per template send. Create a utility template like <em>"New message from {{name}} ({{phone}}): {{message}}"</em> in WhatsApp Manager, sync it, then pick it below. Name variables are filled from the sender's name, number and message preview, positional {{1}} {{2}} {{3}} work too.</p>
+      {{ ui.input('notify_whatsapp', 'Your WhatsApp number (the one on the app)', val.notify_whatsapp, e|merge({help: 'Any format, e.g. 07XX XXX XXX. Leave blank to turn off.'})) }}
       {{ ui.select('notify_wa_template', 'Template for when the 24h window is closed', val.notify_wa_template, notify_templates) }}
     </div>
   </section>
@@ -76,7 +76,7 @@
       {{ ui.input('wa_access_token', 'Permanent access token', '', e|merge({type: 'password', autocomplete: 'new-password', help: 'wa_access_token' in from_env ? '✓ Set in .env. Leave blank to keep using it.' : secrets_set.wa_access_token ? '✓ Saved (encrypted). Leave blank to keep.' : 'Create a System User token with whatsapp_business_messaging permission.'})) }}
       {{ ui.input('wa_app_secret', 'App secret', '', e|merge({type: 'password', autocomplete: 'new-password', help: 'wa_app_secret' in from_env ? '✓ Set in .env. Leave blank to keep using it.' : secrets_set.wa_app_secret ? '✓ Saved (encrypted). Leave blank to keep.' : 'App settings → Basic. Used to verify webhooks.'})) }}
       {{ ui.input('wa_business_account_id', 'WhatsApp Business Account ID', val.wa_business_account_id, e|merge({help: 'wa_business_account_id' in from_env ? '✓ Set in .env.' : 'Needed for template messages. WhatsApp Manager → Account tools, or API Setup.'})) }}
-      {{ ui.input('wa_verify_token', 'Webhook verify token', val.wa_verify_token, e|merge({help: 'Any long random text — paste the same value in Meta.'})) }}
+      {{ ui.input('wa_verify_token', 'Webhook verify token', val.wa_verify_token, e|merge({help: 'Any long random text, paste the same value in Meta.'})) }}
       <div><p class="field-label">Webhook callback URL</p><code class="block field bg-mist select-all text-[13px] break-all">{{ webhook_url }}</code><p class="field-help">Subscribe to the <strong>messages</strong> field.</p></div>
     </div>
   </section>

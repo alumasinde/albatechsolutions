@@ -21,7 +21,7 @@ final class MessageRepository extends Repository
         );
     }
 
-    /** Messages newer than $afterId — feeds the live tail poll on the conversation page. */
+    /** Messages newer than $afterId, feeds the live tail poll on the conversation page. */
     public function since(int $conversationId, int $afterId): array
     {
         return $this->many(
@@ -70,7 +70,7 @@ final class MessageRepository extends Repository
         return array_column($this->many('SELECT external_id FROM messages WHERE conversation_id = ? AND external_id IS NOT NULL ORDER BY id DESC LIMIT ' . (int) $limit, [$conversationId]), 'external_id');
     }
 
-    /** Records a resend attempt on a failed message — new wamid/status/error on the same row. */
+    /** Records a resend attempt on a failed message, new wamid/status/error on the same row. */
     public function retried(int $id, ?string $externalId, string $status, ?string $error): void
     {
         $this->run('UPDATE messages SET external_id = COALESCE(?, external_id), status = ?, error = ? WHERE id = ?', [$externalId, $status, $error, $id]);
@@ -86,7 +86,7 @@ final class MessageRepository extends Repository
         );
     }
 
-    /** Last inbound wamid in this conversation — used to send the blue-tick read receipt. */
+    /** Last inbound wamid in this conversation, used to send the blue-tick read receipt. */
     public function lastInboundWamid(int $conversationId): ?string
     {
         $id = $this->scalar("SELECT external_id FROM messages WHERE conversation_id = ? AND direction = 'in' AND external_id LIKE 'wamid.%' ORDER BY id DESC LIMIT 1", [$conversationId]);

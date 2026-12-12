@@ -92,7 +92,7 @@ final class InboxController extends Controller
         ]);
     }
 
-    /** Sends an approved WhatsApp template — the only message that works outside the 24-hour window. */
+    /** Sends an approved WhatsApp template, the only message that works outside the 24-hour window. */
     public function template(string $id): void
     {
         $this->authorize('inbox.reply');
@@ -130,7 +130,7 @@ final class InboxController extends Controller
         try {
             (new \App\Repositories\ContactRepository())->mergeInto($into, (int) $conv['contact_id']);
             Audit::log('contact.merge', "contact {$conv['contact_id']} -> $into");
-            $this->flash('success', 'Contacts merged — all conversations moved.');
+            $this->flash('success', 'Contacts merged, all conversations moved.');
         } catch (\Throwable $e) {
             $this->flash('error', 'Merge failed: ' . $e->getMessage());
         }
@@ -274,7 +274,7 @@ final class InboxController extends Controller
             Response::abort(404);
         }
         $mime = $meta['media']['mime'] ?? 'application/octet-stream';
-        // Whitelist renderable media — anything else (incl. SVG/HTML) downloads as
+        // Whitelist renderable media, anything else (incl. SVG/HTML) downloads as
         // an attachment so it can never execute script in the admin origin.
         $inline = (bool) preg_match('#\A(?:image/(?:jpe?g|png|webp|gif)|audio/(?:ogg|mpeg|mp4|aac|wav|amr|webm)|video/(?:mp4|3gpp|webm))\z#', $mime);
         $name = preg_replace('/[^\w.\-]+/', '_', (string) ($meta['media']['filename'] ?? basename($path))) ?: 'file';

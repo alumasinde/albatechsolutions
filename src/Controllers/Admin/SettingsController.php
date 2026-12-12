@@ -27,7 +27,7 @@ final class SettingsController extends Controller
             'wa_ready' => (new WhatsAppService())->isConfigured(),
             'wa_last' => \App\Repositories\SettingRepository::lastWebhookAt(),
             'open_now' => \App\Services\InboxService::isBusinessOpen(),
-            'notify_templates' => array_reduce((new \App\Repositories\WaTemplateRepository())->usable(), static fn(array $c, array $t) => $c + [$t['id'] => $t['name'] . ' (' . $t['language'] . ')'], [0 => '— none —']),
+            'notify_templates' => array_reduce((new \App\Repositories\WaTemplateRepository())->usable(), static fn(array $c, array $t) => $c + [$t['id'] => $t['name'] . ' (' . $t['language'] . ')'], [0 => 'None']),
             'from_env' => array_keys(array_filter(array_map(static fn($k) => $s->fromEnv($k), array_combine(array_keys(SettingsService::ENV_FALLBACK), array_keys(SettingsService::ENV_FALLBACK))))),
         ]);
     }

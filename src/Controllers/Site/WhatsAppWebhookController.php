@@ -30,13 +30,13 @@ final class WhatsAppWebhookController extends Controller
         if (!$wa->verifySignature($raw, $this->request->header('X-Hub-Signature-256'))) {
             Log::write('whatsapp', $wa->hasAppSecret()
                 ? 'Rejected webhook: signature mismatch (check App Secret in Settings matches Meta App settings → Basic)'
-                : 'Rejected webhook: App Secret is empty — save it under Settings → WhatsApp or deliveries can never be accepted');
+                : 'Rejected webhook: App Secret is empty, save it under Settings → WhatsApp or deliveries can never be accepted');
             Response::text('Invalid signature', 'text/plain', 401);
         }
         try {
             (new \App\Repositories\SettingRepository())->set('wa_last_webhook_at', date('Y-m-d H:i:s'));
         } catch (\Throwable) {
-            // Non-critical — never let a bookkeeping write block message processing
+            // Non-critical, never let a bookkeeping write block message processing
         }
         $payload = json_decode($raw, true);
         if (is_array($payload)) {

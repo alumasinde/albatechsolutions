@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /**
  * Imports the labelled guide drafts in database/seeds/guides/*.md into the
- * guides table (upserts by slug — safe to rerun). Publishes them immediately.
+ * guides table (upserts by slug, safe to rerun). Publishes them immediately.
  *
  * On the server, after `git pull`:  php bin/import-guides.php
  * Or point it at another folder:    php bin/import-guides.php /path/to/dir
@@ -66,7 +66,7 @@ foreach ($files as $file) {
     $body = $f['body'] ?? '';
 
     if (!$title || !$slug || !$excerpt || !$body) {
-        echo "SKIP " . basename($file) . " — missing title/slug/excerpt/body\n";
+        echo "SKIP " . basename($file) . ", missing title/slug/excerpt/body\n";
         continue;
     }
 
@@ -77,7 +77,7 @@ foreach ($files as $file) {
         $q->execute([$m[1]]);
         $serviceId = $q->fetchColumn() ?: null;
         if (!$serviceId) {
-            echo "  note: service slug {$m[1]} not found — guide saved unlinked\n";
+            echo "  note: service slug {$m[1]} not found, guide saved unlinked\n";
         }
     }
 
@@ -88,7 +88,7 @@ foreach ($files as $file) {
              service_id=VALUES(service_id), focus_keyword=VALUES(focus_keyword), meta_title=VALUES(meta_title),
              meta_description=VALUES(meta_description), is_published=1, deleted_at=NULL'
     )->execute([$title, $slug, $excerpt, $body, $topic, $serviceId, $focus, $metaTitle, $metaDesc]);
-    echo "OK  $slug — $title" . ($serviceId ? " (linked to service #$serviceId)" : '') . "\n";
+    echo "OK  $slug, $title" . ($serviceId ? " (linked to service #$serviceId)" : '') . "\n";
 }
 \App\Core\PageCache::flush();
 echo "Done. Page cache cleared.\n";
