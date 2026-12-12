@@ -1,0 +1,111 @@
+{% extends 'site/layout.twig' %}
+{% import 'site/partials/icons.twig' as icon %}
+{% set months = {1:'January',2:'February',3:'March',4:'April',5:'May',6:'June',7:'July',8:'August',9:'September',10:'October',11:'November',12:'December'} %}
+{% block content %}
+<section class="bg-ink text-white">
+  <div class="wrap py-12 md:py-16 max-w-4xl">
+    {% include 'site/partials/breadcrumbs.twig' with {crumbs: {'Home': '/', 'Free tools': '/tools', 'PAYE calculator': '/tools/paye-calculator'}} %}
+    <p class="mt-6 text-sm font-bold uppercase tracking-widest text-amber">Free tool</p>
+    <h1 class="mt-2 text-3xl md:text-[2.75rem] font-bold leading-tight">PAYE Calculator Kenya — Gross to Net Salary</h1>
+    <p class="mt-4 text-white/80 text-[17px]">What lands in your M-Pesa after NSSF, SHIF, Housing Levy and PAYE — including the February 2026 NSSF tier changes. Reverse it too: type the take-home you want, get the gross to negotiate.</p>
+  </div>
+</section>
+
+<section class="wrap py-10 md:py-14 grid lg:grid-cols-12 gap-10">
+  <div class="lg:col-span-5">
+    <form method="get" action="/tools/paye-calculator" data-paye-form data-periods="{{ periods|json_encode }}" class="card p-5 space-y-4 lg:sticky lg:top-24">
+      <div class="flex rounded-xl border border-line p-1 bg-mist" role="tablist">
+        <label data-mode-label="gross" class="flex-1 text-center text-sm font-semibold rounded-lg px-3 py-2 cursor-pointer"><input type="radio" name="mode" value="gross" class="sr-only" {{ mode == 'gross' ? 'checked' }}>Gross → Net</label>
+        <label data-mode-label="net" class="flex-1 text-center text-sm font-semibold rounded-lg px-3 py-2 cursor-pointer"><input type="radio" name="mode" value="net" class="sr-only" {{ mode == 'net' ? 'checked' }}>Net → Gross</label>
+      </div>
+
+      <div data-paye-gross {{ mode == 'net' ? 'class="hidden"' }}>
+        <label for="gross" class="field-label">Gross monthly salary (KES)</label>
+        <input id="gross" name="gross" type="number" min="0" step="any" inputmode="decimal" value="{{ gross ?: '' }}" placeholder="e.g. 100000" class="field text-lg font-semibold" autofocus>
+      </div>
+      <div data-paye-net {{ mode == 'gross' ? 'class="hidden"' }}>
+        <label for="target_net" class="field-label">Take-home you want (KES)</label>
+        <input id="target_net" name="target_net" type="number" min="0" step="any" inputmode="decimal" value="{{ target_net ?: '' }}" placeholder="e.g. 70000" class="field text-lg font-semibold">
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label for="paye-year" class="field-label">Year</label>
+          <select id="paye-year" name="year" class="field">
+            {% for p in periods %}<option value="{{ p.year }}" {{ p.year == year ? 'selected' }}>{{ p.year }}</option>{% endfor %}
+          </select>
+        </div>
+        <div>
+          <label for="paye-month" class="field-label">Month</label>
+          <select id="paye-month" name="month" class="field">
+            {% for p in periods %}{% if p.year == year %}{% for m in p.months %}<option value="{{ m }}" {{ m == month ? 'selected' }}>{{ months[m] }}</option>{% endfor %}{% endif %}{% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <details class="rounded-xl border border-line p-4">
+        <summary class="text-sm font-semibold cursor-pointer">Deductions &amp; reliefs <span class="text-ink-400 font-normal">(optional)</span></summary>
+        <div class="mt-3 grid sm:grid-cols-2 gap-3">
+          {% set fields = {
+            pension: 'Pension / provident contribution',
+            mortgage_interest: 'Mortgage interest',
+            insurance_premium: 'Insurance premium (life/education/health)',
+            benefits_in_kind: 'Non-cash benefits (car, housing…)',
+            helb: 'HELB loan deduction',
+            sacco: 'SACCO / other loan deduction'
+          } %}
+          {% for name, label in fields %}
+            <div><label class="field-label text-xs" for="f-{{ name }}">{{ label }}</label><input id="f-{{ name }}" name="{{ name }}" type="number" min="0" step="any" inputmode="decimal" value="{{ options[name] ?: '' }}" placeholder="0" class="field !py-2 text-sm"></div>
+          {% endfor %}
+        </div>
+      </details>
+
+      <button class="btn-teal w-full py-3">Calculate</button>
+      <p class="text-xs text-ink-400 text-center">Runs in your browser — nothing you type is sent or stored.</p>
+    </form>
+  </div>
+
+  <div class="lg:col-span-7" data-paye-result>
+    {% include 'site/tools/_paye_result.twig' %}
+  </div>
+</section>
+
+<section class="wrap pb-16 max-w-4xl prose-atk">
+  <h2>How PAYE is calculated in Kenya (2026)</h2>
+  <p>Kenyan payroll follows a fixed order. Statutory deductions — <strong>NSSF</strong> (6% of pensionable pay, in two tiers), <strong>SHIF</strong> (2.75% of gross, minimum KES 300) and the <strong>Affordable Housing Levy</strong> (1.5% of gross) — come off first. What's left is your taxable pay, which then goes through the PAYE bands below, minus a personal relief of KES 2,400 per month.</p>
+  <h2>PAYE bands — monthly taxable pay</h2>
+  <table>
+    <tr><th>Monthly taxable pay (KES)</th><th>Rate</th></tr>
+    <tr><td>First 24,000</td><td>10%</td></tr>
+    <tr><td>24,001 – 32,333</td><td>25%</td></tr>
+    <tr><td>32,334 – 500,000</td><td>30%</td></tr>
+    <tr><td>500,001 – 800,000</td><td>32.5%</td></tr>
+    <tr><td>Above 800,000</td><td>35%</td></tr>
+  </table>
+  <h2>What changed in February 2026</h2>
+  <p>The NSSF Act 2013 phase-in continues: from 1 February 2026 the Tier I ceiling rises to KES 9,000 and the Upper Earnings Limit to KES 108,000 — so the maximum employee NSSF moves from KES 4,320 to <strong>KES 6,480</strong>. Employers match the same amounts, plus KES 50/month NITA.</p>
+  <h2>Worked example: KES 100,000 gross</h2>
+  <ul>
+    <li>NSSF: 540 + 5,460 = <strong>6,000</strong> · SHIF: <strong>2,750</strong> · Housing Levy: <strong>1,500</strong></li>
+    <li>Taxable pay: 89,750 → tax 21,708.35 − 2,400 relief = PAYE <strong>19,308.35</strong></li>
+    <li><strong>Net pay: KES 70,441.65</strong> — and it costs the employer KES 107,550 in total.</li>
+  </ul>
+  <h2>Common questions</h2>
+  <h3>Is NSSF deducted before PAYE?</h3>
+  <p>Yes — NSSF, SHIF and the Housing Levy are all allowable deductions: they reduce your taxable pay before the PAYE bands apply.</p>
+  <h3>What's the minimum SHIF contribution?</h3>
+  <p>KES 300 per month, even if 2.75% of your pay comes to less.</p>
+  <h3>Does a pension contribution reduce my tax?</h3>
+  <p>Yes — registered pension/provident contributions up to KES 30,000 a month come off your taxable pay, and there's a further 15% relief on qualifying insurance premiums (max KES 5,000/month relief).</p>
+</section>
+
+<section class="wrap pb-16 max-w-4xl">
+  <div class="rounded-2xl bg-teal text-white p-6 md:p-8 flex flex-col md:flex-row md:items-center gap-6">
+    <div class="flex-1">
+      <p class="font-display font-bold text-xl">Running payroll for a team?</p>
+      <p class="mt-2 text-white/85 text-sm">We build payroll-ready business systems and handle KRA filing — PAYE, NSSF, SHIF, Housing Levy and eTIMS — for Kenyan SMEs.</p>
+    </div>
+    <a href="{{ wa_link('Hi AlbaTech, I used your PAYE calculator — I need help with payroll/KRA filings.') }}" class="btn-amber shrink-0" rel="noopener" data-track="wa_paye_tool">{{ icon.wa() }} Talk to us on WhatsApp</a>
+  </div>
+</section>
+{% endblock %}

@@ -25,6 +25,8 @@ $router->get('/guides', [Site\GuideController::class, 'index']);
 $router->get('/guides/{slug}', [Site\GuideController::class, 'show']);
 $router->get('/contact', [Site\ContactController::class, 'show']);
 $router->post('/contact', [Site\ContactController::class, 'submit']);
+$router->get('/tools', [Site\ToolController::class, 'index']);
+$router->get('/tools/paye-calculator', [Site\ToolController::class, 'paye']);
 $router->get('/sitemap.xml', [Site\SeoController::class, 'sitemap']);
 $router->get('/robots.txt', [Site\SeoController::class, 'robots']);
 $router->get('/llms.txt', [Site\SeoController::class, 'llms']);

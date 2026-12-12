@@ -1,0 +1,77 @@
+{% macro m(v) %}KES {{ v|number_format(2) }}{% endmacro %}
+{% macro n(v) %}{{ v|number_format(2) }}{% endmacro %}
+{% import _self as ui %}
+{% if result %}
+  {% if solution %}
+    <div class="rounded-2xl bg-teal text-white p-5 mb-5">
+      <p class="text-sm uppercase tracking-widest font-bold text-white/70">Gross to ask for</p>
+      <p class="text-3xl font-bold mt-1">{{ ui.m(solution.gross) }}</p>
+      <p class="text-sm text-white/80 mt-1">Clears {{ ui.m(target_net) }} take-home{% if solution.net > target_net %} — {{ ui.m(solution.net - target_net) }} over, payroll works in whole shillings{% endif %}.</p>
+    </div>
+  {% endif %}
+  <div class="rounded-2xl bg-ink text-white p-5 mb-5">
+    <p class="text-sm uppercase tracking-widest font-bold text-white/60">Take-home pay</p>
+    <p class="text-4xl font-bold mt-1 text-amber">{{ ui.m(result.net) }}</p>
+    <p class="text-sm text-white/70 mt-1">of {{ ui.m(result.gross) }} gross · {{ ui.m(result.total_deductions) }} total deductions ({{ (result.total_deductions / result.gross * 100)|round(1) }}%)</p>
+  </div>
+
+  <div class="card overflow-hidden">
+    <table class="w-full text-sm">
+      <tbody>
+        <tr class="border-b border-line"><td class="px-4 py-2.5 text-ink-600">Gross pay</td><td class="px-4 py-2.5 text-right font-semibold">{{ ui.m(result.gross) }}</td></tr>
+        <tr class="border-b border-line"><td class="px-4 py-2.5 text-ink-600">NSSF (Tier I {{ ui.n(result.nssf.tier1) }} + Tier II {{ ui.n(result.nssf.tier2) }})</td><td class="px-4 py-2.5 text-right text-red-700">− {{ ui.m(result.nssf.total) }}</td></tr>
+        <tr class="border-b border-line"><td class="px-4 py-2.5 text-ink-600">SHIF</td><td class="px-4 py-2.5 text-right text-red-700">− {{ ui.m(result.shif) }}</td></tr>
+        <tr class="border-b border-line"><td class="px-4 py-2.5 text-ink-600">Housing Levy</td><td class="px-4 py-2.5 text-right text-red-700">− {{ ui.m(result.housing_levy) }}</td></tr>
+        {% if result.pension > 0 %}<tr class="border-b border-line"><td class="px-4 py-2.5 text-ink-600">Pension contribution</td><td class="px-4 py-2.5 text-right text-red-700">− {{ ui.m(result.pension) }}</td></tr>{% endif %}
+        {% if result.mortgage_interest > 0 %}<tr class="border-b border-line"><td class="px-4 py-2.5 text-ink-600">Mortgage interest</td><td class="px-4 py-2.5 text-right text-red-700">− {{ ui.m(result.mortgage_interest) }}</td></tr>{% endif %}
+        <tr class="bg-mist"><td class="px-4 py-2.5 font-semibold">Taxable pay</td><td class="px-4 py-2.5 text-right font-semibold">{{ ui.m(result.taxable_pay) }}</td></tr>
+      </tbody>
+    </table>
+
+    <table class="w-full text-sm border-t border-line">
+      <thead><tr class="text-left text-ink-500 text-xs uppercase tracking-wide"><th class="px-4 py-2">PAYE band</th><th class="px-4 py-2 text-right">Rate</th><th class="px-4 py-2 text-right">Tax</th></tr></thead>
+      <tbody>
+        {% set prev = 0 %}
+        {% for b in result.bands %}
+          <tr class="border-b border-line last:border-0">
+            <td class="px-4 py-2 text-ink-600">{{ prev|number_format(0) }} – {{ b.up_to is null ? '∞' : b.up_to|number_format(0) }}</td>
+            <td class="px-4 py-2 text-right">{{ (b.rate * 100)|round(1) }}%</td>
+            <td class="px-4 py-2 text-right font-medium">{{ ui.m(b.tax) }}</td>
+          </tr>
+          {% set prev = b.up_to ?? 0 %}
+        {% endfor %}
+        <tr class="border-t border-line"><td class="px-4 py-2 text-ink-600">Tax before relief</td><td></td><td class="px-4 py-2 text-right font-medium">{{ ui.m(result.tax_before_relief) }}</td></tr>
+        <tr><td class="px-4 py-2 text-ink-600">Personal relief</td><td></td><td class="px-4 py-2.5 text-right text-teal-700">− {{ ui.m(result.personal_relief) }}</td></tr>
+        {% if result.insurance_relief > 0 %}<tr><td class="px-4 py-2 text-ink-600">Insurance relief (15%)</td><td></td><td class="px-4 py-2.5 text-right text-teal-700">− {{ ui.m(result.insurance_relief) }}</td></tr>{% endif %}
+        <tr class="bg-mist"><td class="px-4 py-2.5 font-semibold">PAYE</td><td></td><td class="px-4 py-2.5 text-right font-bold text-red-700">− {{ ui.m(result.paye) }}</td></tr>
+      </tbody>
+    </table>
+
+    {% if result.insurance_premium > 0 or result.helb > 0 or result.sacco > 0 %}
+    <table class="w-full text-sm border-t border-line"><tbody>
+      {% if result.insurance_premium > 0 %}<tr class="border-b border-line"><td class="px-4 py-2.5 text-ink-600">Insurance premium</td><td class="px-4 py-2.5 text-right text-red-700">− {{ ui.m(result.insurance_premium) }}</td></tr>{% endif %}
+      {% if result.helb > 0 %}<tr class="border-b border-line"><td class="px-4 py-2.5 text-ink-600">HELB</td><td class="px-4 py-2.5 text-right text-red-700">− {{ ui.m(result.helb) }}</td></tr>{% endif %}
+      {% if result.sacco > 0 %}<tr class="border-b border-line"><td class="px-4 py-2.5 text-ink-600">SACCO / loan</td><td class="px-4 py-2.5 text-right text-red-700">− {{ ui.m(result.sacco) }}</td></tr>{% endif %}
+    </tbody></table>
+    {% endif %}
+  </div>
+
+  {% if employer %}
+  <div class="mt-5 card p-5">
+    <p class="font-bold text-sm uppercase tracking-wide text-ink-500">Cost to the employer</p>
+    <div class="mt-2 grid grid-cols-2 gap-2 text-sm">
+      <span class="text-ink-600">Employer NSSF</span><span class="text-right">{{ ui.m(employer.nssf) }}</span>
+      <span class="text-ink-600">Employer Housing Levy</span><span class="text-right">{{ ui.m(employer.housing_levy) }}</span>
+      <span class="text-ink-600">NITA levy</span><span class="text-right">{{ ui.m(employer.nita) }}</span>
+      <span class="font-semibold border-t border-line pt-2 mt-1">Total cost to company</span><span class="text-right font-bold border-t border-line pt-2 mt-1">{{ ui.m(employer.total_cost) }}</span>
+    </div>
+  </div>
+  {% endif %}
+
+  <p class="mt-4 text-xs text-ink-400">Rules: {{ rules.label }} (effective {{ rules.effective_from|date('j F Y') }}). Indicative only — your payslip may differ for overtime, arrears, relief claims or custom pension schemes.</p>
+{% else %}
+  <div class="rounded-2xl border-2 border-dashed border-line p-10 text-center text-ink-400">
+    <p class="text-lg font-semibold text-ink-500">Enter a {{ mode == 'net' ? 'target take-home' : 'gross salary' }} above</p>
+    <p class="text-sm mt-1">Results appear here instantly.</p>
+  </div>
+{% endif %}

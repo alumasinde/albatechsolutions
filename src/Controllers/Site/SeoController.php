@@ -23,6 +23,8 @@ final class SeoController extends Controller
             ['/kra-services', null, '0.9'],
             ['/work', null, '0.7'],
             ['/guides', null, '0.7'],
+            ['/tools', null, '0.7'],
+            ['/tools/paye-calculator', null, '0.8'],
             ['/about', null, '0.5'],
             ['/contact', null, '0.6'],
         ];

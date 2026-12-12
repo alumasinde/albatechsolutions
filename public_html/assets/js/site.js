@@ -69,4 +69,59 @@
     const a = e.target.closest('[data-track]');
     if (a && window.gtag && getC(KEY) === 'all') gtag('event', 'generate_lead', { method: a.dataset.track });
   });
+
+  // PAYE calculator: live recalc via the ?partial=1 fragment, shareable URL kept in sync
+  const payeForm = document.querySelector('[data-paye-form]');
+  if (payeForm) {
+    const result = document.querySelector('[data-paye-result]');
+    const grossBox = payeForm.querySelector('[data-paye-gross]');
+    const netBox = payeForm.querySelector('[data-paye-net]');
+    const yearSel = payeForm.querySelector('#paye-year');
+    const monthSel = payeForm.querySelector('#paye-month');
+    const periods = JSON.parse(payeForm.dataset.periods || '[]');
+    const monthNames = ['','January','February','March','April','May','June','July','August','September','October','November','December'];
+    let timer = null, seq = 0;
+
+    const paintMode = () => {
+      const mode = payeForm.querySelector('input[name="mode"]:checked')?.value || 'gross';
+      payeForm.querySelectorAll('[data-mode-label]').forEach(l => {
+        const on = l.dataset.modeLabel === mode;
+        l.classList.toggle('bg-teal', on); l.classList.toggle('text-white', on);
+      });
+      grossBox.classList.toggle('hidden', mode !== 'gross');
+      netBox.classList.toggle('hidden', mode !== 'net');
+    };
+
+    const paintMonths = () => {
+      const p = periods.find(p => p.year == yearSel.value);
+      if (!p) return;
+      const keep = parseInt(monthSel.value, 10);
+      monthSel.innerHTML = p.months.map(m => `<option value="${m}"${m === keep ? ' selected' : ''}>${monthNames[m]}</option>`).join('');
+    };
+
+    const recalc = () => {
+      const params = new URLSearchParams(new FormData(payeForm));
+      params.set('partial', '1');
+      const url = payeForm.action + '?' + params.toString();
+      const my = ++seq;
+      fetch(url, { headers: { Accept: 'text/html' } })
+        .then(r => r.ok ? r.text() : Promise.reject(r.status))
+        .then(html => {
+          if (my !== seq) return; // a newer keystroke won the race
+          result.innerHTML = html;
+          history.replaceState(null, '', payeForm.action + '?' + new URLSearchParams(new FormData(payeForm)).toString());
+        })
+        .catch(() => {});
+    };
+    const queue = () => { clearTimeout(timer); timer = setTimeout(recalc, 250); };
+
+    paintMode();
+    payeForm.addEventListener('input', queue);
+    payeForm.addEventListener('change', e => {
+      if (e.target === yearSel) paintMonths();
+      if (e.target.name === 'mode') paintMode();
+      queue();
+    });
+    payeForm.addEventListener('submit', e => { e.preventDefault(); recalc(); });
+  }
 })();

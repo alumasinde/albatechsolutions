@@ -18,6 +18,7 @@ final class PageCache
 {
     private const TTL = 3600;
     private const DIR = '/storage/cache/pages/';
+    private const MAX_FILES = 500; // query strings mint new keys — bound disk use against ?param= fuzzing
 
     public static function keyFor(string $path, string $query): string
     {
@@ -46,6 +47,18 @@ final class PageCache
             mkdir($dir, 0755, true);
         }
         file_put_contents($dir . '.htaccess', "Require all denied\nDeny from all\n");
+        $files = glob($dir . '*.html') ?: [];
+        if (count($files) >= self::MAX_FILES) {
+            $cutoff = time() - self::TTL;
+            foreach ($files as $f) {
+                if (@filemtime($f) < $cutoff) {
+                    @unlink($f);
+                }
+            }
+            if (count(glob($dir . '*.html') ?: []) >= self::MAX_FILES) {
+                return;
+            }
+        }
         file_put_contents(self::path($key), $html, LOCK_EX);
     }
 
