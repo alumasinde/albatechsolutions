@@ -271,7 +271,9 @@ final class InboxController extends Controller
             Response::abort(404);
         }
         $mime = $meta['media']['mime'] ?? 'application/octet-stream';
-        $inline = (bool) preg_match('#^(image|audio|video)/#', $mime);
+        // Whitelist renderable media — anything else (incl. SVG/HTML) downloads as
+        // an attachment so it can never execute script in the admin origin.
+        $inline = (bool) preg_match('#\A(?:image/(?:jpe?g|png|webp|gif)|audio/(?:ogg|mpeg|mp4|aac|wav|amr|webm)|video/(?:mp4|3gpp|webm))\z#', $mime);
         $name = preg_replace('/[^\w.\-]+/', '_', (string) ($meta['media']['filename'] ?? basename($path))) ?: 'file';
         header('Content-Type: ' . $mime);
         header('Content-Length: ' . filesize($path));

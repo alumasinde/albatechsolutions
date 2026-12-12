@@ -177,8 +177,12 @@
       if (document.hidden || pending) return;
       if (cooldown > 0) { cooldown--; return; }
       pending = true;
-      fetch(convId ? `/admin/inbox/${convId}/tail.json?after=${last}` : '/admin/inbox/unread.json',
-        { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+      // tail.json is POST + CSRF because it has side effects (marks the
+      // conversation read and sends the customer a blue tick).
+      const req = convId
+        ? [`/admin/inbox/${convId}/tail.json?after=${last}`, { method: 'POST', credentials: 'same-origin', headers: { Accept: 'application/json', 'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').content } }]
+        : ['/admin/inbox/unread.json', { credentials: 'same-origin', headers: { Accept: 'application/json' } }];
+      fetch(...req)
         .then(r => r.ok ? r.json() : Promise.reject(r.status))
         .then(d => {
           if (convId) {

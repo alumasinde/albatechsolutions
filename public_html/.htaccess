@@ -20,6 +20,11 @@ DirectoryIndex index.php
     RewriteCond %{REQUEST_URI} (.+)/$
     RewriteRule ^ %1 [R=301,L]
 
+    # Never serve dot-directories (e.g. .git/ copied here by mistake);
+    # .well-known stays open for SSL certificate renewal.
+    RewriteCond %{REQUEST_URI} /(?:\.(?!well-known)[^/]+)(?:/|$)
+    RewriteRule ^ - [F,L]
+
     # Serve existing files directly.
     RewriteCond %{REQUEST_FILENAME} -f
     RewriteRule ^ - [L]

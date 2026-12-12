@@ -72,7 +72,7 @@ final class Session
 
     public static function withOld(array $input, array $errors = []): void
     {
-        unset($input['_token'], $input['password'], $input['password_confirmation']);
+        unset($input['_token'], $input['password'], $input['password_confirmation'], $input['current_password']);
         $_SESSION['_old'] = $input;
         $_SESSION['_errors'] = $errors;
     }

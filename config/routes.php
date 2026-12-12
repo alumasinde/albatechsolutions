@@ -55,7 +55,7 @@ $router->post('/admin/inbox/fetch-mail', [Admin\InboxController::class, 'fetchMa
 $router->post('/admin/inbox/whatsapp-check', [Admin\InboxController::class, 'checkWhatsApp'], $auth);
 $router->get('/admin/media/{id}', [Admin\InboxController::class, 'media'], $auth);
 $router->get('/admin/inbox/unread.json', [Admin\InboxController::class, 'unreadCount'], $auth);
-$router->get('/admin/inbox/{id}/tail.json', [Admin\InboxController::class, 'tail'], $auth);
+$router->post('/admin/inbox/{id}/tail.json', [Admin\InboxController::class, 'tail'], $auth);
 
 $router->get('/admin/contacts', [Admin\ContactController::class, 'index'], $auth);
 $router->post('/admin/contacts', [Admin\ContactController::class, 'store'], $auth);
