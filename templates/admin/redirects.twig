@@ -10,7 +10,7 @@
   <div class="md:col-span-2"><label class="field-label">Note</label><input name="note" class="field" maxlength="150"></div>
   <button class="btn-teal md:col-span-2">Add</button>
 </form>
-<p class="text-sm text-ink-500 mb-3">A redirect only runs when no live page exists at the old path, so publishing a guide or service with an old slug automatically takes over from its redirect.</p>
+<p class="text-sm text-ink-500 mb-3">A redirect only runs when no live page exists at the old path — so publishing a guide or service with an old slug automatically takes over from its redirect.</p>
 <div class="card overflow-x-auto">
   <table class="table-atk">
     <thead><tr><th>Old path</th><th>Goes to</th><th>Hits</th><th>Last used</th><th></th></tr></thead>
@@ -20,7 +20,7 @@
           <td class="font-mono text-[13px]"><a href="{{ r.from_path }}" target="_blank" class="hover:text-teal-700">{{ r.from_path }}</a>{% if r.note %}<span class="block text-xs text-ink-300 font-sans">{{ r.note }}</span>{% endif %}</td>
           <td class="font-mono text-[13px]">{{ r.to_path }}</td>
           <td>{{ r.hits }}</td>
-          <td class="text-ink-500">{{ r.last_hit_at ? r.last_hit_at|ago : '-' }}</td>
+          <td class="text-ink-500">{{ r.last_hit_at ? r.last_hit_at|ago : '—' }}</td>
           <td class="text-right">
             {% if r.from_path starts with '/guides/' %}<a href="/admin/guides/create?slug={{ r.from_path|replace({'/guides/': ''}) }}" class="text-teal-700 hover:underline text-sm mr-3">Re-publish guide</a>{% endif %}
             <form method="post" action="/admin/redirects/{{ r.id }}/delete" class="inline" data-confirm="Remove this redirect? The old URL will show a 404.">{{ csrf_field() }}<button class="text-red-600 hover:underline text-sm">Remove</button></form>

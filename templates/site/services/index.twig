@@ -6,7 +6,7 @@
   <div class="wrap py-12 md:py-16">
     {% include 'site/partials/breadcrumbs.twig' with {crumbs: {'Home': '/', 'Services': '/services'}} %}
     <h1 class="mt-4 text-3xl md:text-5xl font-bold max-w-3xl">All services{{ prices_on ? ' and prices' : '' }}</h1>
-    <p class="mt-4 text-white/75 text-[17px] max-w-2xl">Website design, business systems with M-Pesa, and KRA and registration help, {{ prices_on ? 'every price in KES, upfront' : 'with a fixed quote before any work starts' }}.</p>
+    <p class="mt-4 text-white/75 text-[17px] max-w-2xl">Website design, business systems with M-Pesa, and KRA and registration help — {{ prices_on ? 'every price in KES, upfront' : 'with a fixed quote before any work starts' }}.</p>
     <div class="mt-6 flex flex-wrap gap-2">
       {% for g in groups %}<a href="#{{ g.key }}" class="btn-ghost-light btn-sm">{{ g.meta.eyebrow }}</a>{% endfor %}
       {% if bundle %}<a href="#launch" class="btn-ghost-light btn-sm">Launch Kit</a>{% endif %}

@@ -59,10 +59,6 @@ foreach (SettingsService::DEFAULTS as $k => $v) {
         $settings->setIfMissing($k, $v);
     }
 }
-// The first release shipped a 77-character homepage title; replace it only if it was never edited.
-if ((array_column($settings->all(), 'setting_value', 'setting_key')['default_meta_title'] ?? null) === 'Website Design, Business Systems & KRA Services in Kenya | AlbaTech Solutions') {
-    $settings->set('default_meta_title', SettingsService::DEFAULTS['default_meta_title']);
-}
 echo "Settings: ok\n";
 
 // ---- Services ----
@@ -131,7 +127,7 @@ $db->prepare('INSERT IGNORE INTO projects (title, slug, client_name, industry, l
     "Online booking with live availability\nM-Pesa STK Push and card payments\nAdmin panel for daily operations",
     'https://bigkahunacarhire.co.ke',
     $bookingId,
-    'Big Kahuna Car Hire: Booking Website Case Study',
+    'Big Kahuna Car Hire — Booking Website Case Study',
     'How AlbaTech built a car hire booking website for Big Kahuna in Nairobi with live availability, M-Pesa and card payments, and an operations admin.',
 ]);
 echo "Portfolio: ok\n";
@@ -157,7 +153,7 @@ if (!$hasMailbox && $env('MAIL_HOST') && $env('MAIL_USER') && $env('MAIL_PASS'))
         'is_active' => 1,
         'is_default_sender' => 1,
     ]);
-    echo "Mailbox: created from MAIL_* (.env). Test it in Admin → Mailboxes. You can now remove MAIL_PASS from .env.\n";
+    echo "Mailbox: created from MAIL_* (.env) — test it in Admin → Mailboxes. You can now remove MAIL_PASS from .env.\n";
 }
 
 // ---- Redirects from the previous site (only adds missing ones) ----
@@ -167,15 +163,6 @@ foreach (require BASE_PATH . '/database/seeds/redirects.php' as $from => $to) {
     $addedR += $redirects->insertIgnore($from, $to, 'Old site URL');
 }
 echo "Redirects: $addedR added\n";
-
-// ---- Saved replies (only when there are none, so your edits and deletions stay) ----
-$savedRepo = new App\Repositories\SavedReplyRepository();
-if ($savedRepo->count() === 0) {
-    foreach (require BASE_PATH . '/database/seeds/saved_replies.php' as $i => $r) {
-        $savedRepo->insert(['title' => $r[0], 'body' => $r[1], 'sort_order' => ($i + 1) * 10]);
-    }
-    echo "Saved replies: added starters (edit them in Admin → Saved replies)\n";
-}
 
 $admins = (int) $db->query("SELECT COUNT(*) FROM users")->fetchColumn();
 echo $admins ? "Done.\n" : "Done. Now create your login:  php bin/create-admin.php \"Albert Masinde\" you@example.com\n";

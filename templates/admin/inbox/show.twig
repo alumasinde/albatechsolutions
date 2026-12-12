@@ -19,38 +19,16 @@
       </form>
     </div>
 
-    <ol class="mt-4 space-y-3" aria-label="Messages">
+    <ol class="mt-4 space-y-3" aria-label="Messages" data-live-inbox>
       {% for m in messages %}
         {% if m.direction == 'note' %}
-          <li class="mx-auto max-w-xl rounded-xl bg-amber-50 border border-amber/40 px-4 py-2.5 text-sm"><p class="text-xs font-semibold text-amber-700">Internal note · {{ m.sender_name }} · {{ m.created_at|date('j M, H:i') }}</p><p class="mt-1 whitespace-pre-line">{{ m.body }}</p>{% if m.meta_link %}<a href="/admin/inbox/{{ m.meta_link }}" class="mt-1 inline-block text-teal-700 font-semibold hover:underline">Open the WhatsApp chat →</a>{% endif %}</li>
+          <li class="mx-auto max-w-xl rounded-xl bg-amber-50 border border-amber/40 px-4 py-2.5 text-sm"><p class="text-xs font-semibold text-amber-700">Internal note · {{ m.sender_name }} · {{ m.created_at|date('j M, H:i') }}</p><p class="mt-1 whitespace-pre-line">{{ m.body }}</p></li>
         {% else %}
           <li class="flex {{ m.direction == 'out' ? 'justify-end' : 'justify-start' }}">
             <div class="max-w-[85%] rounded-2xl px-4 py-3 {{ m.direction == 'out' ? (m.status == 'failed' ? 'bg-red-50 border border-red-200' : 'bg-teal text-white') : 'bg-white border border-line' }}">
-              {% if m.media_type and not m.media_path and m.error %}
-                <p class="mb-2 rounded-lg bg-mist px-3 py-2 text-sm text-ink-500">{{ m.media_type == 'audio' ? 'Voice note' : m.media_type|capitalize }}{{ m.media_name ? ': ' ~ m.media_name }} could not be saved. Ask the customer to send it again, or by email.</p>
-              {% elseif m.media_type %}
-                {% set murl = '/admin/inbox/media/' ~ m.id %}
-                {% if m.media_type in ['image', 'sticker'] %}
-                  <a href="{{ murl }}" target="_blank" rel="noopener" class="block mb-2"><img src="{{ murl }}" alt="{{ m.media_type == 'sticker' ? 'Sticker' : 'Photo' }} from {{ who }}" loading="lazy" class="max-h-72 max-w-full rounded-lg bg-mist"></a>
-                {% elseif m.media_type == 'audio' %}
-                  <audio controls preload="none" src="{{ murl }}" class="mb-2 max-w-full"></audio>
-                {% elseif m.media_type == 'video' %}
-                  <video controls preload="none" src="{{ murl }}" class="mb-2 max-h-72 max-w-full rounded-lg bg-ink"></video>
-                {% endif %}
-                {% if m.media_type in ['document', 'audio', 'video'] %}
-                  {% set size = m.media_size ? (m.media_size > 1048576 ? (m.media_size / 1048576)|round(1) ~ ' MB' : (m.media_size / 1024)|round ~ ' KB') : null %}
-                  <div class="mb-2 flex items-center gap-3 rounded-xl border border-line bg-mist px-3 py-2 text-ink">
-                    <svg class="w-6 h-6 shrink-0 text-teal" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z"/><path d="M14 3v5h5"/></svg>
-                    <span class="min-w-0 flex-1"><span class="block truncate text-sm font-semibold">{{ m.media_name ?: (m.media_type == 'audio' ? 'Voice note' : m.media_type|capitalize) }}</span>{% if size %}<span class="text-xs text-ink-500">{{ size }}</span>{% endif %}</span>
-                    {% if m.media_mime == 'application/pdf' %}<a href="{{ murl }}" target="_blank" rel="noopener" class="text-sm font-semibold text-teal-700 hover:underline">Open</a>{% endif %}
-                    <a href="{{ murl }}?download=1" class="text-sm font-semibold text-teal-700 hover:underline">Download</a>
-                  </div>
-                {% endif %}
-              {% endif %}
-              {% set placeholder = m.media_type and (m.body in ['Photo', 'Video', 'Voice note', 'Audio', 'Sticker'] or m.body starts with 'Document: ') %}
-              {% if not placeholder %}<p class="whitespace-pre-line break-words text-[15px] leading-relaxed">{{ m.body }}</p>{% endif %}
+              <p class="whitespace-pre-line break-words text-[15px] leading-relaxed">{{ m.body }}</p>
               <p class="mt-1.5 text-[11px] {{ m.direction == 'out' and m.status != 'failed' ? 'text-white/70' : 'text-ink-300' }}">
-                {{ m.direction == 'out' ? (m.meta_auto == 'true' ? 'Auto-reply' : (m.sender_name ?: 'You')) ~ (m.meta_template ? ' · template' : '') ~ ' · ' : '' }}{{ m.created_at|date('j M Y, H:i') }}
+                {{ m.direction == 'out' ? (m.sender_name ?: 'You') ~ ' · ' : '' }}{{ m.created_at|date('j M Y, H:i') }}
                 {% if m.direction == 'out' %}· {{ m.status == 'read' ? '✓✓ read' : (m.status == 'delivered' ? '✓✓ delivered' : (m.status == 'failed' ? '✕ failed' : '✓ sent')) }}{% endif %}
               </p>
               {% if m.error %}<p class="mt-1 text-xs text-red-700">{{ m.error }}</p>{% endif %}
@@ -61,73 +39,23 @@
     </ol>
 
     {% if can('inbox.reply') %}
-    {% set first_name = (conv.contact_name ?: '')|split(' ')|first %}
-    <form id="reply" method="post" action="/admin/inbox/{{ conv.id }}/reply" class="mt-6 card p-4 space-y-3"
-      data-fill-firstname="{{ first_name ?: 'there' }}" data-fill-name="{{ conv.contact_name ?: 'there' }}" data-fill-topic="{{ conv.topic ?: 'your enquiry' }}"
-      data-fill-business="{{ settings.site_name }}" data-fill-hours="{{ settings.business_hours }}" data-fill-phone="{{ settings.phone_display }}">
+    <form id="reply" method="post" action="/admin/inbox/{{ conv.id }}/reply" class="mt-6 card p-4 space-y-3">
       {{ csrf_field() }}
-      {% if saved_replies is not empty or conv.channel == 'whatsapp' %}
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        {% if saved_replies is not empty %}
-          <select data-saved-reply class="field w-auto py-1.5 text-sm" aria-label="Insert a saved reply">
-            <option value="">Insert a saved reply…</option>
-            {% for r in saved_replies %}<option value="{{ r.id }}" data-body="{{ r.body }}">{{ r.title }}</option>{% endfor %}
-          </select>
-        {% else %}<a href="/admin/saved-replies" class="text-xs text-teal-700 hover:underline">+ Set up saved replies</a>{% endif %}
-        {% if wa_window_left %}
-          <span class="text-xs {{ wa_window_left < 3 * 3600 ? 'text-amber-700 font-semibold' : 'text-ink-500' }}">WhatsApp window open for {{ (wa_window_left / 3600)|round(0, 'floor') }}h {{ ((wa_window_left % 3600) / 60)|round(0, 'floor') }}m</span>
-        {% endif %}
-      </div>
-      {% endif %}
       <textarea name="body" rows="5" required maxlength="4000" class="field" placeholder="Write your reply to {{ who }}…" data-autosize></textarea>
       <div class="flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
         <div class="flex flex-wrap gap-3 text-sm">
-          {% set wa_usable = wa_ready and wa_window_open %}
-          {% set default_via = (conv.channel == 'whatsapp' and wa_usable) ? 'whatsapp' : ((conv.contact_email and has_mailbox) ? 'email' : (wa_usable ? 'whatsapp' : 'note')) %}
-          {% if conv.contact_phone %}<label class="flex items-center gap-1.5"><input type="radio" name="via" value="whatsapp" class="accent-teal" {{ default_via == 'whatsapp' ? 'checked' }} {{ not wa_usable ? 'disabled' }}> WhatsApp{% if not wa_ready %} <span class="text-ink-300">(not connected)</span>{% elseif not wa_window_open %} <span class="text-ink-300">(24h window closed)</span>{% endif %}</label>{% endif %}
+          {% set default_via = conv.channel == 'whatsapp' ? 'whatsapp' : (conv.channel == 'email' ? 'email' : (conv.contact_email and has_mailbox ? 'email' : 'whatsapp')) %}
+          {% if conv.contact_phone %}<label class="flex items-center gap-1.5"><input type="radio" name="via" value="whatsapp" class="accent-teal" {{ default_via == 'whatsapp' ? 'checked' }} {{ not wa_ready ? 'disabled' }}> WhatsApp{% if not wa_ready %} <span class="text-ink-300">(not connected)</span>{% endif %}</label>{% endif %}
           {% if conv.contact_email %}<label class="flex items-center gap-1.5"><input type="radio" name="via" value="email" class="accent-teal" {{ default_via == 'email' ? 'checked' }} {{ not has_mailbox ? 'disabled' }}> Email{% if not has_mailbox %} <span class="text-ink-300">(no mailbox)</span>{% endif %}</label>{% endif %}
-          <label class="flex items-center gap-1.5"><input type="radio" name="via" value="note" class="accent-teal" {{ default_via == 'note' ? 'checked' }}> Internal note</label>
+          <label class="flex items-center gap-1.5"><input type="radio" name="via" value="note" class="accent-teal" {{ (not wa_ready and not has_mailbox) ? 'checked' }}> Internal note</label>
           <label class="flex items-center gap-1.5"><input type="checkbox" name="close" value="1" class="accent-teal"> Close after sending</label>
         </div>
         <button class="btn-teal" data-loading="Sending…">Send</button>
       </div>
-      {% if conv.contact_phone and wa_ready and not wa_window_open %}
-        <p class="text-xs text-amber-700">{{ who }} hasn't messaged your WhatsApp business number in the last 24 hours, so WhatsApp won't deliver a typed reply. Start the chat with a template below{% if conv.contact_email and has_mailbox %}, or reply by email{% endif %}. Once they reply on WhatsApp, you can type freely here.</p>
+      {% if conv.channel == 'whatsapp' and not wa_window_open %}
+        <p class="text-xs text-amber-700">It has been more than 24 hours since {{ who }} last messaged. WhatsApp will block a normal reply — use “Open in WhatsApp” below to message from your phone.</p>
       {% endif %}
     </form>
-
-    {% if conv.contact_phone and wa_ready and not wa_window_open %}
-    <form method="post" action="/admin/inbox/{{ conv.id }}/template" class="mt-4 card p-4 space-y-3" data-template-form>
-      {{ csrf_field() }}
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 class="font-bold">Start a WhatsApp chat with a template</h2>
-        <a href="/admin/whatsapp-templates" class="text-xs text-teal-700 hover:underline">Manage templates</a>
-      </div>
-      {% if wa_templates is empty %}
-        <p class="text-sm text-ink-500">No approved templates yet. Create one in WhatsApp Manager and sync it on the <a href="/admin/whatsapp-templates" class="text-teal-700 underline">WhatsApp templates</a> page. It takes a few minutes.</p>
-      {% else %}
-        <p class="text-sm text-ink-500">Templates reach the customer even when the 24-hour window is closed. Meta bills a small fee per template message.</p>
-        <select name="template_id" class="field" data-template-select aria-label="Template">
-          {% for t in wa_templates %}<option value="{{ t.id }}">{{ t.name }} ({{ t.language }})</option>{% endfor %}
-        </select>
-        {% for t in wa_templates %}
-          {% set first_tpl = loop.first %}
-          <div data-template="{{ t.id }}" class="space-y-3 {{ first_tpl ? '' : 'hidden' }}">
-            <div class="rounded-xl bg-mist border border-line px-4 py-3 text-[15px] whitespace-pre-line" data-template-preview data-text="{{ t.body_text }}">{{ t.body_text }}</div>
-            {% if t.params is not empty %}
-            <div class="grid sm:grid-cols-2 gap-3">
-              {% for p in t.params %}
-                {% set guess = (loop.index == 1 or p in ['first_name', 'name', 'customer_name']) ? first_name : ((loop.index == 2 or p in ['topic', 'service', 'enquiry']) ? (conv.topic ?: '') : '') %}
-                <div><label class="field-label" for="tp-{{ t.id }}-{{ p }}">{{ '{{' ~ p ~ '}}' }}</label><input id="tp-{{ t.id }}-{{ p }}" name="params[{{ p }}]" data-param="{{ p }}" value="{{ guess }}" maxlength="1000" required class="field" {{ first_tpl ? '' : 'disabled' }}></div>
-              {% endfor %}
-            </div>
-            {% endif %}
-          </div>
-        {% endfor %}
-        <div class="flex justify-end"><button class="btn-teal" data-loading="Sending…">Send template</button></div>
-      {% endif %}
-    </form>
-    {% endif %}
     {% endif %}
   </section>
 

@@ -6,7 +6,7 @@ namespace App\Repositories;
 final class MessageRepository extends Repository
 {
     protected string $table = 'messages';
-    protected array $fillable = ['conversation_id', 'direction', 'body', 'body_html', 'external_id', 'status', 'error', 'meta', 'sent_by', 'media_type', 'media_id', 'media_path', 'media_mime', 'media_name', 'media_size'];
+    protected array $fillable = ['conversation_id', 'direction', 'body', 'body_html', 'external_id', 'status', 'error', 'meta', 'sent_by', 'created_at'];
 
     public function find(int $id): ?array
     {
@@ -16,11 +16,7 @@ final class MessageRepository extends Repository
     public function forConversation(int $conversationId): array
     {
         return $this->many(
-            "SELECT m.*, u.name AS sender_name,
-                    JSON_UNQUOTE(JSON_EXTRACT(m.meta, '$.auto')) AS meta_auto,
-                    JSON_UNQUOTE(JSON_EXTRACT(m.meta, '$.template')) AS meta_template,
-                    JSON_UNQUOTE(JSON_EXTRACT(m.meta, '$.link')) AS meta_link
-             FROM messages m LEFT JOIN users u ON u.id = m.sent_by WHERE m.conversation_id = ? ORDER BY m.created_at, m.id",
+            'SELECT m.*, u.name AS sender_name FROM messages m LEFT JOIN users u ON u.id = m.sent_by WHERE m.conversation_id = ? ORDER BY m.created_at, m.id',
             [$conversationId]
         );
     }
@@ -56,40 +52,6 @@ final class MessageRepository extends Repository
              AND FIELD(status,'received','sent','delivered','read','failed') < FIELD(?, 'received','sent','delivered','read','failed')",
             [$status, $error, $externalId, $status]
         );
-    }
-
-    public function findByExternal(string $externalId): ?array
-    {
-        return $this->one('SELECT * FROM messages WHERE external_id = ?', [$externalId]);
-    }
-
-    public function setMedia(int $id, string $path, string $mime, int $size): void
-    {
-        $this->run('UPDATE messages SET media_path = ?, media_mime = ?, media_size = ?, error = NULL WHERE id = ?', [$path, $mime, $size, $id]);
-    }
-
-    public function setError(int $id, string $error): void
-    {
-        $this->run('UPDATE messages SET error = ? WHERE id = ?', [mb_substr($error, 0, 500), $id]);
-    }
-
-    /** The customer's latest WhatsApp message in a conversation (used to send blue ticks). */
-    public function lastInboundWamid(int $conversationId): ?string
-    {
-        $id = $this->scalar("SELECT external_id FROM messages WHERE conversation_id = ? AND direction = 'in' AND external_id LIKE 'wamid.%' ORDER BY id DESC LIMIT 1", [$conversationId]);
-        return $id ?: null;
-    }
-
-    /** When this contact last messaged us on WhatsApp (starts Meta's 24-hour reply window). */
-    public function lastWhatsAppInboundAt(int $contactId): ?string
-    {
-        $row = $this->one(
-            "SELECT MAX(m.created_at) AS at FROM messages m
-             JOIN conversations c ON c.id = m.conversation_id
-             WHERE c.contact_id = ? AND c.channel = 'whatsapp' AND m.direction = 'in'",
-            [$contactId]
-        );
-        return $row['at'] ?? null;
     }
 
     public function recent(int $limit = 8): array

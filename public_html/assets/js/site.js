@@ -1,4 +1,4 @@
-/* AlbaTech site, ~2 KB, no dependencies */
+/* AlbaTech site — ~2 KB, no dependencies */
 (() => {
   'use strict';
 

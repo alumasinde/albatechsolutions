@@ -4,7 +4,7 @@ declare(strict_types=1);
 /** service slug => FAQs. Key '' = general FAQs shown on the homepage. */
 return [
     '' => [
-        ['How long does a business website take?', 'Most business websites go live in 7-10 working days once we have your logo, photos and content. Landing pages take 3-5 days. Systems take 2-6 weeks depending on what they need to do.'],
+        ['How long does a business website take?', 'Most business websites go live in 7–10 working days once we have your logo, photos and content. Landing pages take 3–5 days. Systems take 2–6 weeks depending on what they need to do.'],
         ['How do I pay?', 'By M-Pesa or bank transfer. Projects are paid in milestones: 50% to start, 30% when you approve the preview and 20% at launch. Fixed-fee KRA and registration services are paid upfront.'],
         ['Do you work with businesses outside Nairobi?', 'Yes. We meet clients in Nairobi and Kiambu and work remotely with businesses across Kenya through WhatsApp and video calls.'],
         ['Are you a government office?', 'No. AlbaTech Solutions is an independent service provider. We prepare and submit applications on your behalf; official decisions and government fees remain with KRA, BRS and eCitizen.'],

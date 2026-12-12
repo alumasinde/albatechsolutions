@@ -1,4 +1,4 @@
-# AlbaTech Solutions: website + admin
+# AlbaTech Solutions — website + admin
 
 PHP 8.1+ · Twig 3 · MySQL/MariaDB · Tailwind (pre-built) · vanilla JS. Framework-free: PDO singleton, regex front-controller router, `.env`, DB-driven RBAC, CSRF on every POST, soft deletes, Repository → Service → Controller.
 
@@ -9,7 +9,7 @@ PHP 8.1+ · Twig 3 · MySQL/MariaDB · Tailwind (pre-built) · vanilla JS. Frame
 | **Public site** | Home, `/services`, `/guides`, keyword landing pages (`/website-design`, `/business-systems`, `/kra-services`), one page per service (`/services/{slug}`), case studies (`/work`), contact form, about/privacy/terms |
 | **SEO** | Per-page title/description/canonical/OG, JSON-LD (ProfessionalService, Service + price, FAQPage, BreadcrumbList, WebSite), dynamic `sitemap.xml` + `robots.txt`, clean URLs, 1 focus keyword per page, admin SEO checklist + Google preview |
 | **Speed** | ~7 KB CSS (gzipped), ~2 KB JS, system body font + 2 self-hosted Poppins weights, uploads auto-converted to responsive WebP (480/960/1440) with lazy loading, 1-year asset caching, gzip |
-| **Unified inbox** | Website enquiries, **email (Gmail or any IMAP mailbox, as many as you like)** and **WhatsApp (Cloud API)** in one inbox. Reply by email or WhatsApp from the dashboard, internal notes, open/pending/closed, unread badge |
+| **Unified inbox** | Website enquiries, **email (Gmail or any IMAP mailbox — add as many as you like)** and **WhatsApp (Cloud API)** in one inbox. Reply by email or WhatsApp from the dashboard, internal notes, open/pending/closed, unread badge |
 | **Admin** | Dashboard (leads by channel/topic, 14-day chart, first-reply time, setup checklist, SEO health), services, case studies with screenshot upload, FAQs, mailboxes, settings, users & roles |
 | **Security** | bcrypt passwords, login rate limiting, CSRF, session hardening + idle timeout, encrypted secrets (mailbox passwords, WhatsApp token) with `APP_KEY`, HTML sanitising, upload re-encoding, no script execution in `/uploads`, signed WhatsApp webhooks, honeypot + time-trap on the contact form |
 
@@ -18,7 +18,7 @@ PHP 8.1+ · Twig 3 · MySQL/MariaDB · Tailwind (pre-built) · vanilla JS. Frame
 - URL: **`/admin/login`** (e.g. `https://albatechsolutions.co.ke/admin/login`). It is not linked from the public site and is `noindex`.
 - **First admin:** `php bin/create-admin.php "Albert Masinde" you@albatechsolutions.co.ke` (prompts for a password, min 10 characters).
 - **More staff:** Admin → Users → *Add user* and pick a role (Administrator, Editor, Support agent).
-- **Forgot your password?** Run the same `create-admin.php` command with your email, it resets the password.
+- **Forgot your password?** Run the same `create-admin.php` command with your email — it resets the password.
 - 5 wrong attempts lock that email + IP for 15 minutes. Sessions end after 2 hours idle.
 
 ## Install (local or server)
@@ -33,7 +33,7 @@ php bin/create-admin.php "Albert Masinde" you@albatechsolutions.co.ke
 composer serve                      # http://127.0.0.1:8000  → /admin/login
 ```
 
-### Migrations (safe to rerun)
+### Migrations — safe to rerun
 
 ```bash
 php bin/migrate.php up              # run pending (re-running does nothing)
@@ -110,7 +110,7 @@ The project's web folder is already called **`public_html`**, matching cPanel. P
 6. Permissions: `storage/` and `public_html/uploads/` writable (755 or 775).
 7. Open `https://albatechsolutions.co.ke/portal-access` (your `LOGIN_PATH`) and sign in.
 
-PHP extensions needed: `pdo_mysql gd curl sodium mbstring openssl` (intl optional). PHP 8.1-8.4.
+PHP extensions needed: `pdo_mysql gd curl sodium mbstring openssl` (intl optional). PHP 8.1–8.4.
 
 ## Connect Gmail (receive + reply)
 
@@ -126,26 +126,17 @@ Notes: first connect imports the last 7 days; newsletters/no-reply/auto-replies 
 The WhatsApp buttons on the site (click-to-chat) work immediately with your number in **Settings**. To also see and answer WhatsApp messages inside the admin:
 
 1. <https://developers.facebook.com> → create an app (type *Business*) → add **WhatsApp**. Add and verify your business number.
-2. Business Settings → System users → create one, assign the app, generate a **permanent token** (expiry: *Never*) with `whatsapp_business_messaging` + `whatsapp_business_management`. The temporary token on the API Setup page dies after 24 hours and WhatsApp silently stops working.
-3. Admin → Settings → WhatsApp: paste **Phone number ID**, **WhatsApp Business Account ID** (for templates), **access token**, **App secret** (App settings → Basic) and make up a **verify token**. All of these can come from `.env` instead (`WHATSAPP_*`).
+2. Business Settings → System users → create one, assign the app, generate a **permanent token** with `whatsapp_business_messaging` + `whatsapp_business_management`.
+3. Admin → Settings → WhatsApp: paste **Phone number ID**, **access token**, **App secret** (App settings → Basic) and make up a **verify token**.
 4. Meta → WhatsApp → Configuration → Webhook: callback URL `https://albatechsolutions.co.ke/webhooks/whatsapp`, same verify token, subscribe to **messages**.
-5. Send your business number a WhatsApp. Settings → WhatsApp then shows **Last event from Meta: just now**. If it ever says more than a week ago, check the webhook and the token.
+5. Use *Send test* in Settings.
 
-**The 24-hour rule.** You can type replies freely for 24 hours after the customer's last WhatsApp message to you; the conversation shows how long is left. Website-form and email contacts have never messaged your number, so the WhatsApp option is switched off for them and you start the chat with a **template** instead.
-
-**Templates** (Admin → WhatsApp templates). Create them in WhatsApp Manager → Message templates (category *Utility* for enquiry replies, text only, variables like `{{1}}` are fine), wait for approval, then click **Sync from Meta**. In a conversation, pick the template, check the filled-in fields (first name, topic) and send. Meta bills each template message; ordinary replies inside the 24 hours are free. A template sent from a website enquiry goes into the customer's WhatsApp chat, so their reply lands in the same thread.
-
-**Photos, voice notes and documents** customers send are downloaded automatically and shown in the conversation (play voice notes, open PDFs, download Word files). They're kept in `storage/media`, outside the website, and only logged-in staff can open them. Files over 25 MB are skipped with a note.
-
-**Saved replies** (Admin → Saved replies). Payment details, document checklists and follow-ups, inserted with one click from the reply box. `{first_name}`, `{topic}`, `{business}`, `{hours}` and `{phone}` are filled in for you. The seed adds starters; replace the `[square bracket]` parts with your own details (Paybill etc.).
-
-**Out-of-hours auto-reply** (Settings → Opening hours & WhatsApp auto-reply). Pick your days and hours and switch it on. Customers who message outside those hours get your message straight away, at most once every 12 hours each. It's free because they messaged first.
-
-**Blue ticks.** Opening a WhatsApp conversation marks the customer's message as read on their phone.
+WhatsApp rule: you can reply freely for **24 hours** after the customer's last message. After that, Meta only allows approved templates — the inbox warns you and offers **Open in WhatsApp** (your phone) instead.
 
 > **Your number is on the Cloud API, so the admin inbox *is* your WhatsApp for it.** The site's WhatsApp buttons still open a chat with 0792 159 806; those messages land in Admin → Inbox and you reply there.
 > - Set **Settings → Notifications** to your Gmail: every new WhatsApp chat emails you a link straight to the conversation.
 > - On your phone, open `/admin/inbox` and choose **Add to Home screen**: it opens like an app.
+> - Voice notes, photos and documents show as "[Voice note] — open WhatsApp to view" because media download isn't built yet.
 > - Want the WhatsApp Business app on that number again? Delete it from the Cloud API in WhatsApp Manager, register it in the app, then reconnect it to the API through Meta's **coexistence** onboarding (via a provider that supports it). A number that is already API-only can't be switched to coexistence directly.
 
 ## Moving your old .env across
@@ -169,12 +160,12 @@ The WhatsApp buttons on the site (click-to-chat) work immediately with your numb
 - **Redirects:** every URL from the old sitemap is mapped to its new page with a permanent 301 (`database/seeds/redirects.php`, manage in Admin → **Redirects**). Changing a slug in the admin adds a redirect automatically; chains and loops are collapsed.
 - **Guides:** the old site's 9 guides temporarily redirect to the matching service. Re-publish each in Admin → **Guides** with the **exact same slug** (Redirects page has a *Re-publish guide* button) and the live guide replaces the redirect instantly. Copy the text from the old site's admin/database.
 - **`/data-deletion`** page kept (Meta requires it for the WhatsApp app). **`/services/cv-writing`** kept with the same URL.
-- **Google Search Console:** same domain, so the property and its history stay. If it was verified by **DNS** (Domain property) nothing changes. If it used an **HTML tag**, paste the same code in Admin → Settings → SEO. Then: *Sitemaps* → submit `https://albatechsolutions.co.ke/sitemap.xml` (remove the old one if it differs), and check *Pages → Not found (404)* over the following 2-3 weeks; add a redirect for anything listed.
+- **Google Search Console:** same domain, so the property and its history stay. If it was verified by **DNS** (Domain property) nothing changes. If it used an **HTML tag**, paste the same code in Admin → Settings → SEO. Then: *Sitemaps* → submit `https://albatechsolutions.co.ke/sitemap.xml` (remove the old one if it differs), and check *Pages → Not found (404)* over the following 2–3 weeks; add a redirect for anything listed.
 - **Google Analytics 4:** paste your existing Measurement ID (GA → Admin → Data streams → your web stream → `G-XXXXXXXXXX`) in Settings → SEO. Same ID = your history continues in the same property. Every WhatsApp/call/form click is sent as a `generate_lead` event (mark it as a Key event in GA).
 
 ## Prices or quotes
 
-Admin → Settings → Business → untick **Show prices on the website** to switch everything to "Get a free quote" (text editable). Prices stay saved and return when re-ticked. To hide the price on just one service, tick **Quote only** on that service. When prices are hidden, they're also removed from Google's structured data. Note: some seeded meta descriptions and FAQ answers mention prices, edit those if you go quote-only.
+Admin → Settings → Business → untick **Show prices on the website** to switch everything to "Get a free quote" (text editable). Prices stay saved and return when re-ticked. To hide the price on just one service, tick **Quote only** on that service. When prices are hidden, they're also removed from Google's structured data. Note: some seeded meta descriptions and FAQ answers mention prices — edit those if you go quote-only.
 
 ## SEO: getting to the top
 
@@ -202,7 +193,7 @@ The code handles the technical side. Rankings then come from content, links and 
 | `/services/ecitizen-services` | eCitizen services |
 | `/services/start-a-business-in-kenya` | start a business in Kenya |
 
-4. Grow each body past **300 words** (the admin SEO checklist shows which pages are short). Long-tail pages (e.g. "school website design Kenya", "salon booking system Nairobi") are the fastest wins, create them as new services.
+4. Grow each body past **300 words** (the admin SEO checklist shows which pages are short). Long-tail pages (e.g. "school website design Kenya", "salon booking system Nairobi") are the fastest wins — create them as new services.
 5. Add a case study for every client (screenshots auto-optimise) and link it to the matching service.
 6. Get listed on Clutch, DesignRush, BusinessList.co.ke and Google Business Profile; link your social profiles in Settings.
 
@@ -228,7 +219,7 @@ src/Repositories/  all SQL
 src/Services/   Inbox, Mail (IMAP/SMTP/MIME), WhatsApp, Image, SEO, Settings, Catalog, Auth
 src/Controllers/  Site/ and Admin/
 templates/      site/ and admin/ Twig templates
-storage/        logs, twig cache, WhatsApp media (not web-accessible)
+storage/        logs, twig cache (not web-accessible)
 ```
 
 ## Security (built in) and go-live checklist

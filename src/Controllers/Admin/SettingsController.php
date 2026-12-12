@@ -24,8 +24,6 @@ final class SettingsController extends Controller
             'secrets_set' => ['wa_access_token' => $s->hasSecret('wa_access_token'), 'wa_app_secret' => $s->hasSecret('wa_app_secret')],
             'webhook_url' => rtrim((string) Env::get('APP_URL'), '/') . '/webhooks/whatsapp',
             'wa_ready' => (new WhatsAppService())->isConfigured(),
-            'wa_last_webhook_at' => $s->get('wa_last_webhook_at'),
-            'open_now' => \App\Services\InboxService::isBusinessOpen(),
             'from_env' => array_keys(array_filter(array_map(static fn($k) => $s->fromEnv($k), array_combine(array_keys(SettingsService::ENV_FALLBACK), array_keys(SettingsService::ENV_FALLBACK))))),
         ]);
     }
@@ -44,18 +42,7 @@ final class SettingsController extends Controller
             'tiktok_url' => 'url',
             'default_meta_title' => 'max:70',
             'default_meta_description' => 'max:170',
-            'auto_reply_message' => 'max:1000',
         ], '/admin/settings');
-        unset($data['wa_last_webhook_at']);
-        $data['auto_reply_enabled'] = !empty($data['auto_reply_enabled']) ? '1' : '0';
-        $days = array_values(array_intersect(['1', '2', '3', '4', '5', '6', '7'], array_map('strval', (array) ($data['hours_days'] ?? []))));
-        $data['hours_days'] = implode(',', $days);
-        foreach (['hours_open' => '08:00', 'hours_close' => '19:00'] as $k => $fallback) {
-            $data[$k] = preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', (string) ($data[$k] ?? '')) ? $data[$k] : $fallback;
-        }
-        if (isset($data['wa_business_account_id'])) {
-            $data['wa_business_account_id'] = preg_replace('/\D+/', '', (string) $data['wa_business_account_id']);
-        }
         $data['show_prices'] = !empty($data['show_prices']) ? '1' : '0';
         $data['whatsapp_number'] = Phone::normalize((string) $data['whatsapp_number']) ?? Phone::digits((string) $data['whatsapp_number']);
         $data['ga4_id'] = preg_match('/^G-[A-Z0-9]+$/i', (string) ($data['ga4_id'] ?? '')) ? strtoupper($data['ga4_id']) : '';

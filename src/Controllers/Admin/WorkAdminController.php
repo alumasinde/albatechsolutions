@@ -80,7 +80,7 @@ final class WorkAdminController extends Controller
 
     private function serviceOptions(): array
     {
-        $opts = ['' => 'None'];
+        $opts = ['' => '— None —'];
         foreach ((new ServiceRepository())->forSelect() as $s) {
             $opts[$s['id']] = $s['name'];
         }

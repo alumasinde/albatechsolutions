@@ -16,7 +16,7 @@ final class WorkController extends Controller
         $projects = (new ProjectRepository())->published();
         $seo = new SeoService();
         $this->view('site/work/index.twig', [
-            'seo' => $seo->page('/work', 'Our Work: Websites & Systems Built for Kenyan Businesses', 'See websites, booking systems and business tools AlbaTech Solutions has built for Kenyan businesses, with M-Pesa payments, WhatsApp and admin dashboards.', [
+            'seo' => $seo->page('/work', 'Our Work — Websites & Systems Built for Kenyan Businesses', 'See websites, booking systems and business tools AlbaTech Solutions has built for Kenyan businesses — with M-Pesa payments, WhatsApp and admin dashboards.', [
                 $seo->breadcrumbs(['Home' => '/', 'Our work' => '/work']),
             ]),
             'projects' => $projects,
@@ -34,7 +34,7 @@ final class WorkController extends Controller
         $image = $project['image_id'] && isset($media[$project['image_id']]) ? $media[$project['image_id']]['path'] : null;
         $seo = new SeoService();
         $this->view('site/work/show.twig', [
-            'seo' => $seo->page('/work/' . $project['slug'], $project['meta_title'] ?: $project['title'] . ': Case Study', $project['meta_description'] ?: $project['summary'], [
+            'seo' => $seo->page('/work/' . $project['slug'], $project['meta_title'] ?: $project['title'] . ' — Case Study', $project['meta_description'] ?: $project['summary'], [
                 $seo->breadcrumbs(['Home' => '/', 'Our work' => '/work', $project['title'] => '/work/' . $project['slug']]),
             ], $image, 'article'),
             'project' => $project,

@@ -28,7 +28,7 @@
           {% if s.price_compare %}<p class="text-sm text-ink-500">instead of <s>{{ s.price_compare|kes }}</s></p>{% endif %}
         {% else %}
           <p class="price text-2xl">{{ s.price_label ?: settings.quote_label }}</p>
-          <p class="text-sm text-ink-500">Tell us what you need. You get a fixed price in writing, usually the same day.</p>
+          <p class="text-sm text-ink-500">Tell us what you need — you get a fixed price in writing, usually the same day.</p>
         {% endif %}
         {% if s.timeline %}<p class="mt-2 inline-flex badge bg-teal-50 text-teal-800">⏱ {{ s.timeline }}</p>{% endif %}
         {% if s.features %}
@@ -50,7 +50,7 @@
   <aside class="lg:col-span-4 space-y-6">
     <div class="rounded-2xl bg-teal text-white p-6 lg:sticky lg:top-24">
       <p class="font-display font-bold text-xl">Get a fixed quote today</p>
-      <p class="mt-2 text-white/85 text-sm">Send a WhatsApp message. We usually reply within the hour during {{ settings.business_hours }}.</p>
+      <p class="mt-2 text-white/85 text-sm">Send a WhatsApp message — we usually reply within the hour during {{ settings.business_hours }}.</p>
       <a href="{{ wa_link(s.wa_message ?: 'Hi AlbaTech, I am interested in ' ~ s.name) }}" class="mt-4 btn-amber w-full" data-track="wa_service_side_{{ s.slug }}" rel="noopener">{{ icon.wa() }} Chat on WhatsApp</a>
       <a href="tel:+{{ settings.whatsapp_number }}" class="mt-2 btn-ghost-light w-full btn-sm">Call {{ settings.phone_display }}</a>
     </div>
@@ -78,6 +78,6 @@
 </section>
 {% endif %}
 
-{% include 'site/partials/faq.twig' with {faq_title: s.name ~ ' FAQs'} %}
+{% include 'site/partials/faq.twig' with {faq_title: s.name ~ ' — FAQs'} %}
 {% include 'site/partials/cta.twig' with {cta_message: s.wa_message ?: 'Hi AlbaTech, I am interested in ' ~ s.name} %}
 {% endblock %}

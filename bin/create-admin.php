@@ -36,4 +36,4 @@ if (!$roleId) {
 $db->prepare('INSERT INTO users (role_id, name, email, password_hash) VALUES (?, ?, ?, ?)
     ON DUPLICATE KEY UPDATE name = VALUES(name), password_hash = VALUES(password_hash), role_id = VALUES(role_id), is_active = 1, deleted_at = NULL')
     ->execute([$roleId, $name, strtolower($email), password_hash($password, PASSWORD_DEFAULT)]);
-echo "Admin ready: $email. Log in at " . App\Middleware\AuthMiddleware::loginPath() . "\n";
+echo "Admin ready: $email — log in at " . App\Middleware\AuthMiddleware::loginPath() . "\n";

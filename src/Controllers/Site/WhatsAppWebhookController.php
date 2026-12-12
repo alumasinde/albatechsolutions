@@ -6,7 +6,6 @@ namespace App\Controllers\Site;
 use App\Controllers\Controller;
 use App\Core\Log;
 use App\Core\Response;
-use App\Repositories\SettingRepository;
 use App\Services\InboxService;
 use App\Services\WhatsAppService;
 
@@ -29,39 +28,23 @@ final class WhatsAppWebhookController extends Controller
         $raw = $this->request->body();
         $wa = new WhatsAppService();
         if (!$wa->verifySignature($raw, $this->request->header('X-Hub-Signature-256'))) {
-            Log::write('whatsapp', 'Rejected webhook: bad signature (check App Secret in Settings)');
+            Log::write('whatsapp', $wa->hasAppSecret()
+                ? 'Rejected webhook: signature mismatch (check App Secret in Settings matches Meta App settings → Basic)'
+                : 'Rejected webhook: App Secret is empty — save it under Settings → WhatsApp or deliveries can never be accepted');
             Response::text('Invalid signature', 'text/plain', 401);
         }
-        (new SettingRepository())->set('wa_last_webhook_at', date('Y-m-d H:i:s'));
         $payload = json_decode($raw, true);
-        $inbox = new InboxService();
         if (is_array($payload)) {
             try {
-                $inbox->handleWhatsAppPayload($payload);
+                (new InboxService())->handleWhatsAppPayload($payload);
             } catch (\Throwable $e) {
+                // 500 → Meta retries the delivery (wamid dedup keeps retries safe); 200 here would lose the message forever.
                 Log::write('whatsapp', 'Webhook processing failed: ' . $e->getMessage());
+                Response::text('Processing failed', 'text/plain', 500);
             }
-        }
-        // Answer Meta straight away (slow answers make it retry and eventually disable the webhook),
-        // then download media and send any auto-reply.
-        http_response_code(200);
-        header('Content-Type: text/plain; charset=utf-8');
-        header('Content-Length: 2');
-        header('Connection: close');
-        echo 'OK';
-        if (function_exists('fastcgi_finish_request')) {
-            fastcgi_finish_request();
-        } elseif (function_exists('litespeed_finish_request')) {
-            litespeed_finish_request();
         } else {
-            while (ob_get_level() > 0) {
-                ob_end_flush();
-            }
-            flush();
+            Log::write('whatsapp', 'Signed webhook body was not valid JSON');
         }
-        ignore_user_abort(true);
-        set_time_limit(120);
-        $inbox->runDeferred();
-        exit;
+        Response::text('OK');
     }
 }

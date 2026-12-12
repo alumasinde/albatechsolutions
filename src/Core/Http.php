@@ -9,7 +9,7 @@ final class Http
     public static function request(string $method, string $url, array $headers = [], ?array $json = null, int $timeout = 20): array
     {
         $ch = curl_init($url);
-        $h = array_key_exists('Accept', $headers) ? [] : ['Accept: application/json'];
+        $h = ['Accept: application/json'];
         foreach ($headers as $k => $v) {
             $h[] = "$k: $v";
         }

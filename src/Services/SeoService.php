@@ -9,9 +9,6 @@ use App\Core\Str;
 /** Builds the `seo` array every public template receives: title, description, canonical, OG, JSON-LD. */
 final class SeoService
 {
-    /** Longest <title> we output; Google cuts off around here. */
-    private const TITLE_MAX = 70;
-
     private SettingsService $settings;
     private string $base;
 
@@ -24,9 +21,7 @@ final class SeoService
     public function page(string $path, ?string $title = null, ?string $description = null, array $schema = [], ?string $image = null, string $type = 'website'): array
     {
         $siteName = (string) $this->settings->get('site_name');
-        $fullTitle = $title
-            ? (mb_strlen("$title | $siteName") <= self::TITLE_MAX ? "$title | $siteName" : $title)
-            : (string) $this->settings->get('default_meta_title');
+        $fullTitle = $title ? (mb_strlen($title) <= 50 ? "$title | $siteName" : $title) : (string) $this->settings->get('default_meta_title');
         $image = $image ?: (string) $this->settings->get('og_image');
         return [
             'title' => $fullTitle,
@@ -164,9 +159,9 @@ final class SeoService
         return [
             ['ok' => $kw !== '', 'label' => 'Focus keyword set'],
             ['ok' => $has($title), 'label' => 'Keyword in SEO title'],
-            ['ok' => mb_strlen($title) >= 30 && mb_strlen($title) <= 60, 'label' => 'SEO title 30-60 characters (' . mb_strlen($title) . ')'],
+            ['ok' => mb_strlen($title) >= 30 && mb_strlen($title) <= 60, 'label' => 'SEO title 30–60 characters (' . mb_strlen($title) . ')'],
             ['ok' => $has($desc), 'label' => 'Keyword in meta description'],
-            ['ok' => mb_strlen($desc) >= 120 && mb_strlen($desc) <= 160, 'label' => 'Meta description 120-160 characters (' . mb_strlen($desc) . ')'],
+            ['ok' => mb_strlen($desc) >= 120 && mb_strlen($desc) <= 160, 'label' => 'Meta description 120–160 characters (' . mb_strlen($desc) . ')'],
             ['ok' => $kw !== '' && str_contains((string) ($s['slug'] ?? ''), explode('-', $kwSlug)[0]), 'label' => 'Keyword reflected in URL'],
             ['ok' => $has($firstPara), 'label' => 'Keyword in the first paragraph'],
             ['ok' => $words >= 300, 'label' => "Body has 300+ words ($words)"],
