@@ -229,4 +229,159 @@
     };
     setInterval(tick, convId ? 2000 : 4000);
   }
+
+  // ---------- Guide body WYSIWYG ----------
+  // contenteditable over a hidden textarea[name=body]; the submitted value is
+  // always sanitized to the site's body allowlist (p/h2/h3/ul/ol/li/strong/em/a/table).
+  const ed = document.querySelector('[data-editor]');
+  if (ed) {
+    const ta = document.getElementById('f-body');
+    const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const RENAME = { B: 'strong', I: 'em', DIV: 'p', H1: 'h2', H4: 'h3', H5: 'h3', H6: 'h3', FONT: 'span' };
+    const KEEP = { P: 1, H2: 1, H3: 1, UL: 1, OL: 1, LI: 1, STRONG: 1, EM: 1, A: 1, TABLE: 1, THEAD: 1, TBODY: 1, TR: 1, TH: 1, TD: 1, BR: 1 };
+
+    const clean = html => {
+      const scratch = document.createElement('div');
+      scratch.innerHTML = html;
+      (function walk(node) {
+        Array.from(node.children).forEach(el => {
+          const tag = RENAME[el.tagName];
+          if (tag) {
+            const neo = document.createElement(tag);
+            while (el.firstChild) neo.appendChild(el.firstChild);
+            el.replaceWith(neo); el = neo;
+          }
+          if (!KEEP[el.tagName] && !el.closest('table')) {
+            // unwrap unknown inline elements, drop empty leftovers
+            while (el.firstChild) el.parentNode.insertBefore(el.firstChild, el);
+            el.remove(); return;
+          }
+          if (!KEEP[el.tagName]) { el.remove(); return; }
+          Array.from(el.attributes).forEach(a => {
+            const ok = (el.tagName === 'A' && a.name === 'href') || (['TD', 'TH'].includes(el.tagName) && ['colspan', 'rowspan'].includes(a.name));
+            if (!ok) el.removeAttribute(a.name);
+          });
+          walk(el);
+        });
+      })(scratch);
+      // drop paragraphs that carry nothing but whitespace
+      $$('p', scratch).forEach(p => { if (!p.textContent.trim() && !p.querySelector('img,table,br')) p.remove(); });
+      return scratch.innerHTML.replace(/ /g, ' ');
+    };
+
+    const sync = () => { ta.value = clean(ed.innerHTML); };
+    ed.addEventListener('input', sync);
+    ta.form && ta.form.addEventListener('submit', () => { if (ta.classList.contains('hidden')) sync(); });
+
+    // Paste: formatted clipboard HTML is sanitized into the allowlist, plain
+    // text becomes paragraphs — no foreign tags or inline styles ever get in.
+    ed.addEventListener('paste', e => {
+      e.preventDefault();
+      const cd = e.clipboardData || window.clipboardData;
+      let html = cd.getData('text/html');
+      if (html) {
+        html = clean(html);
+      } else {
+        html = cd.getData('text/plain').split(/\n{2,}/).map(p => '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>').join('');
+      }
+      document.execCommand('insertHTML', false, html);
+      sync();
+    });
+
+    // Toolbar
+    const tb = document.querySelector('[data-editor-toolbar]');
+    if (tb) {
+      tb.addEventListener('mousedown', e => e.preventDefault()); // keep text selection
+      tb.addEventListener('click', e => {
+        const b = e.target.closest('[data-cmd],[data-block]');
+        if (!b) return;
+        ed.focus();
+        if (b.dataset.block) {
+          document.execCommand('formatBlock', false, '<' + b.dataset.block + '>');
+        } else if (b.dataset.cmd === 'link') {
+          const url = prompt('Link URL', 'https://');
+          if (url) document.execCommand('createLink', false, url);
+        } else if (b.dataset.cmd === 'table') {
+          document.execCommand('insertHTML', false, '<table><tr><th>Header</th><th>Header</th></tr><tr><td></td><td></td></tr><tr><td></td><td></td></tr></table><p></p>');
+        } else {
+          document.execCommand(b.dataset.cmd, false, null);
+        }
+        sync();
+      });
+    }
+
+    // HTML source toggle: the textarea IS the submitted field — visual mode
+    // hides it, source mode hides the editor; each syncs from the other.
+    const srcBtn = document.querySelector('[data-editor-source]');
+    if (srcBtn) srcBtn.addEventListener('click', () => {
+      const toSource = ta.classList.contains('hidden');
+      if (toSource) { ta.value = clean(ed.innerHTML); } else { ed.innerHTML = clean(ta.value); }
+      ta.classList.toggle('hidden', !toSource);
+      ed.classList.toggle('hidden', toSource);
+      if (tb) tb.classList.toggle('hidden', toSource);
+      srcBtn.textContent = toSource ? 'Back to visual editor' : '< / >  HTML source';
+    });
+
+    // Find & replace over text nodes; matches highlighted with <mark data-fr>.
+    const bar = document.querySelector('[data-findbar]');
+    if (bar) {
+      const fIn = bar.querySelector('[data-find-input]');
+      const rIn = bar.querySelector('[data-replace-input]');
+      const count = bar.querySelector('[data-find-count]');
+      let cursor = -1;
+      document.querySelector('[data-findbar-toggle]')?.addEventListener('click', () => {
+        bar.classList.toggle('hidden'); bar.classList.toggle('flex');
+        if (!bar.classList.contains('hidden')) fIn.focus();
+      });
+      const textNodes = () => {
+        const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT), out = [];
+        let n; while ((n = w.nextNode())) out.push(n);
+        return out;
+      };
+      const clearMarks = () => $$('mark[data-fr]', ed).forEach(m => m.replaceWith(...m.childNodes));
+      const markAll = () => {
+        clearMarks();
+        const q = fIn.value;
+        cursor = -1;
+        if (!q) { count.textContent = ''; return; }
+        const ql = q.toLowerCase();
+        textNodes().forEach(node => {
+          let pos = node.data.toLowerCase().indexOf(ql);
+          while (pos !== -1) {
+            const hit = node.splitText(pos);
+            const rest = hit.splitText(q.length);
+            const mark = document.createElement('mark');
+            mark.dataset.fr = '1';
+            hit.parentNode.insertBefore(mark, hit);
+            mark.appendChild(hit);
+            node = rest;
+            pos = node.data.toLowerCase().indexOf(ql);
+          }
+        });
+        const marks = $$('mark[data-fr]', ed);
+        count.textContent = marks.length ? marks.length + ' found' : 'no matches';
+        return marks;
+      };
+      bar.querySelector('[data-find-next]').addEventListener('click', () => {
+        const marks = markAll();
+        if (!marks || !marks.length) return;
+        cursor = (cursor + 1) % marks.length;
+        marks.forEach((m, i) => m.style.outline = i === cursor ? '2px solid #078B9A' : '');
+        marks[cursor].scrollIntoView({ block: 'center' });
+      });
+      bar.querySelector('[data-replace-all]').addEventListener('click', () => {
+        const q = fIn.value;
+        if (!q) return;
+        const re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+        let n = 0;
+        textNodes().forEach(node => {
+          const hits = node.data.match(re);
+          if (hits) { n += hits.length; node.data = node.data.replace(re, rIn.value); }
+        });
+        count.textContent = n + ' replaced';
+        sync();
+      });
+    }
+  }
+
 })();
