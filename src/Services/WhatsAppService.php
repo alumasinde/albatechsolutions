@@ -357,6 +357,9 @@ final class WhatsAppService
         $out = ['messages' => [], 'statuses' => []];
         foreach ($payload['entry'] ?? [] as $entry) {
             foreach ($entry['changes'] ?? [] as $change) {
+                if (($change['field'] ?? 'messages') !== 'messages') {
+                    continue;
+                }
                 $v = $change['value'] ?? [];
                 $names = [];
                 foreach ($v['contacts'] ?? [] as $c) {
