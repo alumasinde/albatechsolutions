@@ -11,3 +11,6 @@
 /public_html/uploads/*
 !/public_html/uploads/.gitkeep
 !/public_html/uploads/.htaccess
+
+# Local content drafts — not part of the app
+drafts/
