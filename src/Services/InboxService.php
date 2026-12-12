@@ -161,7 +161,7 @@ final class InboxService
                     'sender' => (string) ($contact['name'] ?? ''), 'first_name' => strtok((string) ($contact['name'] ?? ''), ' ') ?: '',
                     'phone' => (string) ($contact['phone'] ?? ''), 'number' => (string) ($contact['phone'] ?? ''),
                     'wa_id' => (string) ($contact['phone'] ?? ''), 'msisdn' => (string) ($contact['phone'] ?? ''),
-                    'message' => $preview, 'preview' => $preview, 'body' => $preview, 'text' => $preview,
+                    'message' => $preview, 'preview' => $preview, 'body' => $preview, 'text' => $preview, 'topic' => $preview,
                 ];
                 $positional = [(string) ($contact['name'] ?? ''), (string) ($contact['phone'] ?? ''), $preview];
                 $values = [];
