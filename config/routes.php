@@ -40,6 +40,8 @@ $auth = [AuthMiddleware::class];
 $loginPath = AuthMiddleware::loginPath(); // set LOGIN_PATH in .env to hide it (e.g. /portal-access)
 $router->get($loginPath, [Admin\AuthController::class, 'showLogin'], $guest);
 $router->post($loginPath, [Admin\AuthController::class, 'login'], $guest);
+$router->get('/admin/2fa', [Admin\AuthController::class, 'showChallenge'], $guest);
+$router->post('/admin/2fa', [Admin\AuthController::class, 'verifyChallenge'], $guest);
 $router->post('/admin/logout', [Admin\AuthController::class, 'logout'], $auth);
 
 $router->get('/admin', [Admin\DashboardController::class, 'index'], $auth);
@@ -95,3 +97,9 @@ $router->post('/admin/settings/whatsapp-test', [Admin\SettingsController::class,
 
 $router->get('/admin/account', [Admin\AccountController::class, 'edit'], $auth);
 $router->post('/admin/account', [Admin\AccountController::class, 'update'], $auth);
+$router->post('/admin/account/2fa/setup', [Admin\AccountController::class, 'totpSetup'], $auth);
+$router->post('/admin/account/2fa/enable', [Admin\AccountController::class, 'totpEnable'], $auth);
+$router->post('/admin/account/2fa/cancel', [Admin\AccountController::class, 'totpCancel'], $auth);
+$router->post('/admin/account/2fa/disable', [Admin\AccountController::class, 'totpDisable'], $auth);
+
+$router->get('/admin/audit-log', [Admin\AuditLogController::class, 'index'], $auth);

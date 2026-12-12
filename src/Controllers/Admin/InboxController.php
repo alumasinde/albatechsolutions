@@ -12,6 +12,7 @@ use App\Repositories\MessageRepository;
 use App\Repositories\SavedReplyRepository;
 use App\Repositories\SettingRepository;
 use App\Repositories\WaTemplateRepository;
+use App\Services\Audit;
 use App\Services\InboxService;
 use App\Services\WhatsAppService;
 
@@ -128,6 +129,7 @@ final class InboxController extends Controller
         }
         try {
             (new \App\Repositories\ContactRepository())->mergeInto($into, (int) $conv['contact_id']);
+            Audit::log('contact.merge', "contact {$conv['contact_id']} -> $into");
             $this->flash('success', 'Contacts merged — all conversations moved.');
         } catch (\Throwable $e) {
             $this->flash('error', 'Merge failed: ' . $e->getMessage());
@@ -168,6 +170,7 @@ final class InboxController extends Controller
     {
         $this->authorize('inbox.delete');
         (new ConversationRepository())->softDelete((int) $id);
+        Audit::log('inbox.delete', "conversation #$id");
         $this->flash('success', 'Conversation deleted.');
         $this->redirect('/admin/inbox');
     }

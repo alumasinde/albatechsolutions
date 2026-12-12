@@ -8,6 +8,7 @@ use App\Core\Crypto;
 use App\Core\Response;
 use App\Core\Session;
 use App\Repositories\MailboxRepository;
+use App\Services\Audit;
 use App\Services\InboxService;
 
 final class MailboxController extends Controller
@@ -56,6 +57,7 @@ final class MailboxController extends Controller
         $repo = new MailboxRepository();
         $id = $repo->insert($this->clean($data) + ['password_enc' => Crypto::encrypt((string) $_POST['password'])]);
         $this->afterSave($repo, $id, $data);
+        Audit::log('mailbox.create', $data['email'] ?? "mailbox #$id");
         $problems = (new InboxService())->testMailbox($repo->find($id));
         $this->flash($problems ? 'error' : 'success', $problems ? 'Saved, but the connection test failed: ' . implode(' | ', $problems) : 'Mailbox connected. New email will appear in the inbox.');
         $this->redirect('/admin/mailboxes');
@@ -86,6 +88,7 @@ final class MailboxController extends Controller
         }
         $repo->update((int) $id, $patch);
         $this->afterSave($repo, (int) $id, $data);
+        Audit::log('mailbox.update', $data['email'] ?? "mailbox #$id");
         $this->flash('success', 'Mailbox saved.');
         $this->redirect('/admin/mailboxes');
     }
@@ -106,6 +109,7 @@ final class MailboxController extends Controller
     {
         $this->authorize('mailboxes.manage');
         (new MailboxRepository())->softDelete((int) $id);
+        Audit::log('mailbox.delete', "mailbox #$id");
         $this->flash('success', 'Mailbox removed. Existing conversations are kept.');
         $this->redirect('/admin/mailboxes');
     }

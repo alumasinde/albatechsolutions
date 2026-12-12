@@ -1,0 +1,26 @@
+{% extends 'admin/layout.twig' %}
+{% import 'admin/macros.twig' as ui %}
+{% block title %}Audit log{% endblock %}
+{% block content %}
+{{ ui.page_header('Audit log', 'Latest 200 sensitive admin actions — who did what, and from where.') }}
+<div class="card overflow-x-auto">
+  <table class="w-full text-sm">
+    <thead><tr class="text-left text-ink-500 border-b">
+      <th class="px-4 py-3">When</th><th class="px-4 py-3">User</th><th class="px-4 py-3">Action</th><th class="px-4 py-3">Detail</th><th class="px-4 py-3">IP</th>
+    </tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr class="border-b last:border-0 hover:bg-mist/50">
+        <td class="px-4 py-2.5 whitespace-nowrap text-ink-500">{{ r.created_at }}</td>
+        <td class="px-4 py-2.5 font-medium">{{ r.user_name }}</td>
+        <td class="px-4 py-2.5"><code class="text-xs bg-mist rounded px-1.5 py-0.5">{{ r.action }}</code></td>
+        <td class="px-4 py-2.5 text-ink-600">{{ r.detail }}</td>
+        <td class="px-4 py-2.5 text-ink-400 text-xs">{{ r.ip }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="5" class="px-4 py-8 text-center text-ink-400">Nothing recorded yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

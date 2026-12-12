@@ -8,6 +8,7 @@ use App\Core\Auth;
 use App\Core\Response;
 use App\Core\Session;
 use App\Repositories\UserRepository;
+use App\Services\Audit;
 
 final class UserController extends Controller
 {
@@ -36,6 +37,7 @@ final class UserController extends Controller
             'name' => $d['name'], 'email' => strtolower($d['email']), 'role_id' => (int) $d['role_id'],
             'password_hash' => password_hash((string) $_POST['password'], PASSWORD_DEFAULT), 'is_active' => !empty($d['is_active']) ? 1 : 0,
         ]);
+        Audit::log('user.create', $d['email']);
         $this->flash('success', 'User added. Share the password with them securely.');
         $this->redirect('/admin/users');
     }
@@ -71,6 +73,7 @@ final class UserController extends Controller
             $patch['password_hash'] = password_hash((string) $_POST['password'], PASSWORD_DEFAULT);
         }
         $repo->update((int) $id, $patch);
+        Audit::log('user.update', $user['email']);
         $this->flash('success', 'User saved.');
         $this->redirect('/admin/users');
     }
@@ -83,6 +86,7 @@ final class UserController extends Controller
             $this->redirect('/admin/users');
         }
         (new UserRepository())->softDelete((int) $id);
+        Audit::log('user.delete', "user #$id");
         $this->flash('success', 'User removed.');
         $this->redirect('/admin/users');
     }

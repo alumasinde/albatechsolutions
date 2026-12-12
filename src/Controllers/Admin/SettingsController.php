@@ -6,6 +6,7 @@ namespace App\Controllers\Admin;
 use App\Controllers\Controller;
 use App\Core\Env;
 use App\Core\Phone;
+use App\Services\Audit;
 use App\Services\SettingsService;
 use App\Services\WhatsAppService;
 
@@ -67,6 +68,7 @@ final class SettingsController extends Controller
             $data['google_site_verification'] = $m[1];
         }
         SettingsService::instance()->saveMany($data);
+        Audit::log('settings.update', count($data) . ' keys');
         $this->flash('success', 'Settings saved.');
         $this->redirect('/admin/settings');
     }

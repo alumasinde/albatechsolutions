@@ -6,7 +6,7 @@ namespace App\Repositories;
 final class UserRepository extends Repository
 {
     protected string $table = 'users';
-    protected array $fillable = ['role_id', 'name', 'email', 'password_hash', 'is_active'];
+    protected array $fillable = ['role_id', 'name', 'email', 'password_hash', 'totp_secret_enc', 'totp_enabled', 'is_active'];
 
     public function find(int $id): ?array
     {

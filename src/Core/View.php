@@ -32,6 +32,10 @@ final class View
         $settings = SettingsService::instance();
         $appUrl = rtrim((string) Env::get('APP_URL', ''), '/');
 
+        $host = strtolower(explode(':', (string) ($_SERVER['HTTP_HOST'] ?? ''))[0]);
+        $isLocal = PHP_SAPI === 'cli' || in_array($host, ['localhost', '127.0.0.1', '::1'], true) || str_ends_with($host, '.test') || str_ends_with($host, '.local');
+        $twig->addGlobal('debug_live_warning', Env::bool('APP_DEBUG', false) && !$isLocal);
+
         $twig->addGlobal('app_url', $appUrl);
         $twig->addGlobal('settings', $settings->publicAll());
         $twig->addGlobal('current_path', (new Request())->path());

@@ -13,4 +13,42 @@
   {{ ui.input('current_password', 'Current password', '', e|merge({type: 'password', required: true, autocomplete: 'current-password', help: 'Required to save changes.'})) }}
   <button class="btn-teal">Save</button>
 </form>
+
+<section id="twofa" class="card p-5 max-w-xl space-y-4 mt-6">
+  <div class="flex items-center justify-between">
+    <h2 class="font-bold">Two-factor authentication</h2>
+    {% if user.totp_enabled %}
+      <span class="text-xs font-semibold px-2 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-100">On</span>
+    {% else %}
+      <span class="text-xs font-semibold px-2 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200">Off</span>
+    {% endif %}
+  </div>
+
+  {% if user.totp_enabled %}
+    <p class="text-sm text-ink-500">Your account asks for a 6-digit authenticator code at every sign-in.</p>
+    <form method="post" action="/admin/account/2fa/disable" class="space-y-3 border-t pt-4">
+      {{ csrf_field() }}
+      <p class="text-sm font-medium">Turn it off — confirm with your password and a current code:</p>
+      {{ ui.input('current_password', 'Current password', '', e|merge({type: 'password', required: true, autocomplete: 'current-password'})) }}
+      {{ ui.input('code', 'Authenticator code', '', e|merge({required: true, autocomplete: 'one-time-code'})) }}
+      <button class="btn-danger btn-sm">Turn off 2FA</button>
+    </form>
+  {% elseif totp_setup %}
+    <p class="text-sm text-ink-500">Add this account to your authenticator app (Google Authenticator, Authy, 1Password…), then enter the code it shows:</p>
+    <div class="rounded-xl bg-mist p-4 space-y-2">
+      <p class="text-xs text-ink-500 uppercase font-semibold">Secret key</p>
+      <p class="font-mono text-lg tracking-widest select-all break-all">{{ totp_setup.secret }}</p>
+      <details class="text-xs text-ink-400"><summary class="cursor-pointer hover:text-ink">Manual entry URI (if the key fails)</summary><p class="mt-1 break-all font-mono">{{ totp_setup.uri }}</p></details>
+    </div>
+    <form method="post" action="/admin/account/2fa/enable" class="flex items-end gap-3">
+      {{ csrf_field() }}
+      <div class="flex-1">{{ ui.input('code', 'Code from the app', '', e|merge({required: true, autocomplete: 'one-time-code'})) }}</div>
+      <button class="btn-teal">Enable</button>
+    </form>
+    <form method="post" action="/admin/account/2fa/cancel">{{ csrf_field() }}<button class="text-sm text-ink-500 hover:text-ink">Cancel setup</button></form>
+  {% else %}
+    <p class="text-sm text-ink-500">Require a 6-digit code from an authenticator app at sign-in — a leaked password alone can't get in.</p>
+    <form method="post" action="/admin/account/2fa/setup">{{ csrf_field() }}<button class="btn-teal btn-sm">Set up two-factor</button></form>
+  {% endif %}
+</section>
 {% endblock %}

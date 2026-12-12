@@ -5,6 +5,7 @@ namespace App\Controllers\Admin;
 
 use App\Controllers\Controller;
 use App\Repositories\RedirectRepository;
+use App\Services\Audit;
 
 final class RedirectController extends Controller
 {
@@ -23,6 +24,7 @@ final class RedirectController extends Controller
             $to = '/' . $to;
         }
         (new RedirectRepository())->upsert((string) $d['from_path'], $to, ($d['note'] ?? '') ?: null);
+        Audit::log('redirect.create', $d['from_path'] . ' -> ' . $to);
         $this->flash('success', 'Redirect saved. Visitors and Google will be sent there with a permanent (301) redirect.');
         $this->redirect('/admin/redirects');
     }
@@ -31,6 +33,7 @@ final class RedirectController extends Controller
     {
         $this->authorize('settings.manage');
         (new RedirectRepository())->delete((int) $id);
+        Audit::log('redirect.delete', "redirect #$id");
         $this->flash('success', 'Redirect removed.');
         $this->redirect('/admin/redirects');
     }

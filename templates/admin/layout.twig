@@ -29,6 +29,7 @@
   {href: '/admin/mailboxes', label: 'Mailboxes', perm: 'mailboxes.manage', icon: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>'},
   {href: '/admin/settings', label: 'Settings', perm: 'settings.manage', icon: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'},
   {href: '/admin/redirects', label: 'Redirects', perm: 'settings.manage', icon: '<path d="M4 7h11l-3-3M20 17H9l3 3"/>'},
+  {href: '/admin/audit-log', label: 'Audit log', perm: 'settings.manage', icon: '<path d="M12 8v5l3 2"/><circle cx="12" cy="12" r="9"/>'},
   {href: '/admin/users', label: 'Users', perm: 'users.manage', icon: '<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-5-5.5"/>'}
 ] %}
 
@@ -67,6 +68,11 @@
     </header>
 
     <main class="p-4 md:p-8 max-w-7xl">
+      {% if debug_live_warning %}
+        <div class="mb-4 rounded-xl px-4 py-3 text-sm font-semibold bg-red-50 text-red-800 border border-red-300" role="alert">
+          ⚠ APP_DEBUG is enabled on a live site — set <code>APP_DEBUG=false</code> in .env so errors never leak internals.
+        </div>
+      {% endif %}
       {% for f in flash %}
         <div class="mb-4 rounded-xl px-4 py-3 text-sm font-medium flex justify-between gap-4 {{ f.type == 'error' ? 'bg-red-50 text-red-800 border border-red-200' : 'bg-teal-50 text-teal-800 border border-teal-100' }}" role="status">
           <span>{{ f.message }}</span> <button type="button" data-dismiss aria-label="Dismiss" class="opacity-60 hover:opacity-100">✕</button>
