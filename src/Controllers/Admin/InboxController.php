@@ -155,6 +155,69 @@ final class InboxController extends Controller
         Response::json(['unread' => (new ConversationRepository())->unreadTotal()]);
     }
 
+    /**
+     * Polled every ~2s by the open conversation page. Returns only the message
+     * bubbles newer than ?after= so the page can append them without a reload.
+     * Delivering inbound here counts as "viewed": marks the conversation read
+     * and sends the customer a blue tick.
+     */
+    public function tail(string $id): void
+    {
+        $this->authorize('inbox.view');
+        $convRepo = new ConversationRepository();
+        $conv = $convRepo->findWithContact((int) $id);
+        if (!$conv) {
+            Response::json(['error' => 'Conversation not found.'], 404);
+        }
+        $after = max(0, (int) $this->request->query('after', 0));
+        $msgRepo = new MessageRepository();
+        $new = $msgRepo->since((int) $id, $after);
+
+        // Same lazy media retry as show() for files still inside Meta's 30-day window
+        $inbox = new InboxService();
+        $attempts = 0;
+        foreach ($new as $mm) {
+            $meta = json_decode((string) ($mm['meta'] ?? ''), true) ?: [];
+            if (!empty($meta['media']['id']) && empty($meta['media']['path']) && $attempts < 3) {
+                $attempts++;
+                try {
+                    $inbox->attachMedia((int) $mm['id'], $meta['media']);
+                } catch (\Throwable) {
+                }
+            }
+        }
+        if ($attempts) {
+            $new = $msgRepo->since((int) $id, $after);
+        }
+
+        $hasInbound = false;
+        foreach ($new as &$mm) {
+            $mm['meta_d'] = json_decode((string) ($mm['meta'] ?? ''), true) ?: [];
+            $hasInbound = $hasInbound || $mm['direction'] === 'in';
+        }
+        unset($mm);
+        if ($hasInbound) {
+            $convRepo->markRead((int) $id);
+            $wa = new WhatsAppService();
+            if ($conv['channel'] === 'whatsapp' && $wa->isConfigured()) {
+                $wamid = $msgRepo->lastInboundWamid((int) $id);
+                if ($wamid) {
+                    $wa->markRead($wamid);
+                }
+            }
+        }
+
+        $html = '';
+        foreach ($new as $mm) {
+            $html .= \App\Core\View::partial('admin/inbox/_message.twig', ['m' => $mm]);
+        }
+        Response::json([
+            'html' => $html,
+            'last' => $new ? (int) end($new)['id'] : $after,
+            'unread' => $convRepo->unreadTotal(),
+        ]);
+    }
+
     /** Streams a stored WhatsApp media file to logged-in staff only. */
     public function media(string $id): void
     {

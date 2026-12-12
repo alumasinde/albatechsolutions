@@ -119,22 +119,44 @@
   poll(); setInterval(poll, 60000);
   document.addEventListener('visibilitychange', poll);
 
-  // Inbox pages: reload when new unread mail/WhatsApp lands, unless the admin is typing
-  if (document.querySelector('[data-live-inbox]')) {
-    let seen = null;
+  // Live inbox: an open conversation polls tail.json every ~2s and appends new
+  // bubbles in place (no reload, keeps scroll + draft); the inbox list polls the
+  // unread count every ~4s and reloads only when it grows while you're not typing.
+  const live = document.querySelector('[data-live-inbox]');
+  if (live) {
+    const convId = live.dataset.conv;
+    let last = parseInt(live.dataset.last || '0', 10);
+    let seen = null, pending = false, cooldown = 0;
     const typing = () => {
       const ae = document.activeElement;
       return ae && (ae.tagName === 'TEXTAREA' || ae.tagName === 'INPUT') && ae.value.trim() !== '';
     };
-    setInterval(() => {
-      if (document.hidden) return;
-      fetch('/admin/inbox/unread.json', { credentials: 'same-origin', headers: { Accept: 'application/json' } })
-        .then(r => r.ok ? r.json() : null)
+    const nearBottom = () => window.innerHeight + window.scrollY >= document.body.scrollHeight - 220;
+    const setBadge = n => $$('[data-unread]').forEach(b => { b.textContent = n > 99 ? '99+' : n; b.classList.toggle('hidden', !n); });
+    const tick = () => {
+      if (document.hidden || pending) return;
+      if (cooldown > 0) { cooldown--; return; }
+      pending = true;
+      fetch(convId ? `/admin/inbox/${convId}/tail.json?after=${last}` : '/admin/inbox/unread.json',
+        { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+        .then(r => r.ok ? r.json() : Promise.reject(r.status))
         .then(d => {
-          if (!d) return;
-          if (seen !== null && d.unread > seen && !typing()) location.reload();
-          seen = d.unread;
-        }).catch(() => {});
-    }, 20000);
+          if (convId) {
+            if (d.last > last) last = d.last;
+            if (d.html) {
+              const stick = nearBottom();
+              live.insertAdjacentHTML('beforeend', d.html);
+              if (stick) window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+            }
+            if (typeof d.unread === 'number') setBadge(d.unread);
+          } else if (typeof d.unread === 'number') {
+            if (seen !== null && d.unread > seen && !typing()) location.reload();
+            seen = d.unread;
+          }
+        })
+        .catch(() => { cooldown = 15; }) // back off ~30s after a failed poll
+        .finally(() => { pending = false; });
+    };
+    setInterval(tick, convId ? 2000 : 4000);
   }
 })();

@@ -74,6 +74,12 @@ final class View
         return self::twig()->render($template, $data);
     }
 
+    /** Renders a fragment without consuming flash/old-input (for polled endpoints). */
+    public static function partial(string $template, array $data = []): string
+    {
+        return self::twig()->render($template, $data);
+    }
+
     /**
      * Responsive <picture> from a media row (see ImageService). Falls back to a plain <img> for static paths.
      */

@@ -21,6 +21,15 @@ final class MessageRepository extends Repository
         );
     }
 
+    /** Messages newer than $afterId — feeds the live tail poll on the conversation page. */
+    public function since(int $conversationId, int $afterId): array
+    {
+        return $this->many(
+            'SELECT m.*, u.name AS sender_name FROM messages m LEFT JOIN users u ON u.id = m.sent_by WHERE m.conversation_id = ? AND m.id > ? ORDER BY m.id LIMIT 100',
+            [$conversationId, $afterId]
+        );
+    }
+
     public function externalExists(string $externalId): bool
     {
         return (bool) $this->scalar('SELECT COUNT(*) FROM messages WHERE external_id = ?', [$externalId]);

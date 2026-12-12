@@ -1,0 +1,27 @@
+{# One conversation message (<li>). Rendered by show.twig and appended live by inbox/{id}/tail.json. #}
+{% if m.direction == 'note' %}
+  <li data-mid="{{ m.id }}" class="mx-auto max-w-xl rounded-xl bg-amber-50 border border-amber/40 px-4 py-2.5 text-sm"><p class="text-xs font-semibold text-amber-700">Internal note · {{ m.sender_name }} · {{ m.created_at|date('j M, H:i') }}</p><p class="mt-1 whitespace-pre-line">{{ m.body }}</p>{% if m.meta_d.link %}<a href="/admin/inbox/{{ m.meta_d.link }}" class="mt-1 inline-block text-teal-700 font-semibold hover:underline">Open the WhatsApp chat →</a>{% endif %}</li>
+{% else %}
+  <li data-mid="{{ m.id }}" class="flex {{ m.direction == 'out' ? 'justify-end' : 'justify-start' }}">
+    <div class="max-w-[85%] rounded-2xl px-4 py-3 {{ m.direction == 'out' ? (m.status == 'failed' ? 'bg-red-50 border border-red-200' : 'bg-teal text-white') : 'bg-white border border-line' }}">
+      {% set media = m.meta_d.media|default(null) %}
+      {% if media and media.path %}
+        {% if media.mime starts with 'image/' %}
+          <a href="/admin/media/{{ m.id }}" target="_blank" rel="noopener"><img src="/admin/media/{{ m.id }}" alt="{{ media.filename ?: 'WhatsApp image' }}" class="rounded-xl max-w-[260px] max-h-[320px] mb-2 border border-line"></a>
+        {% elseif media.mime starts with 'audio/' %}
+          <audio controls preload="none" src="/admin/media/{{ m.id }}" class="mb-2 w-64"></audio>
+        {% elseif media.mime starts with 'video/' %}
+          <video controls preload="metadata" src="/admin/media/{{ m.id }}" class="rounded-xl max-w-[260px] mb-2"></video>
+        {% else %}
+          <a href="/admin/media/{{ m.id }}" class="inline-flex items-center gap-1.5 text-sm font-semibold underline underline-offset-2 mb-1.5">📎 {{ media.filename ?: 'Download file' }}</a>
+        {% endif %}
+      {% endif %}
+      {% if m.body %}<p class="whitespace-pre-line break-words text-[15px] leading-relaxed">{{ m.body }}</p>{% endif %}
+      <p class="mt-1.5 text-[11px] {{ m.direction == 'out' and m.status != 'failed' ? 'text-white/70' : 'text-ink-300' }}">
+        {{ m.direction == 'out' ? (m.meta_d.auto ? 'Auto-reply' : (m.sender_name ?: 'You')) ~ (m.meta_d.template ? ' · template' : '') ~ ' · ' : '' }}{{ m.created_at|date('j M Y, H:i') }}
+        {% if m.direction == 'out' %}· {{ m.status == 'read' ? '✓✓ read' : (m.status == 'delivered' ? '✓✓ delivered' : (m.status == 'failed' ? '✕ failed' : '✓ sent')) }}{% endif %}
+      </p>
+      {% if m.error %}<p class="mt-1 text-xs text-red-700">{{ m.error }}</p>{% endif %}
+    </div>
+  </li>
+{% endif %}
