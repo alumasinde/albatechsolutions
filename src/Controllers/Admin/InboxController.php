@@ -9,6 +9,7 @@ use App\Core\Response;
 use App\Repositories\ConversationRepository;
 use App\Repositories\MailboxRepository;
 use App\Repositories\MessageRepository;
+use App\Repositories\SettingRepository;
 use App\Services\InboxService;
 use App\Services\WhatsAppService;
 
@@ -28,6 +29,7 @@ final class InboxController extends Controller
             'list' => (new ConversationRepository())->list($filters, $page),
             'filters' => $filters,
             'mailboxes' => (new MailboxRepository())->active(),
+            'wa_last' => SettingRepository::lastWebhookAt(),
         ]);
     }
 
@@ -104,5 +106,13 @@ final class InboxController extends Controller
     public function unreadCount(): void
     {
         Response::json(['unread' => (new ConversationRepository())->unreadTotal()]);
+    }
+
+    public function checkWhatsApp(): void
+    {
+        $this->authorize('inbox.view');
+        $r = (new WhatsAppService())->checkConnection();
+        $this->flash($r['ok'] ? 'success' : 'error', $r['message']);
+        $this->redirect('/admin/inbox');
     }
 }

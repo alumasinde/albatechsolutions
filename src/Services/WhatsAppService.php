@@ -61,6 +61,38 @@ final class WhatsAppService
         return $this->s->hasSecret('wa_app_secret');
     }
 
+    /**
+     * Read-only Graph API check: verifies the access token works and the
+     * configured phone-number ID resolves to a registered, connected number.
+     * @return array{ok:bool, message:string}
+     */
+    public function checkConnection(): array
+    {
+        if (!$this->isConfigured()) {
+            return ['ok' => false, 'message' => 'Not configured — save Phone number ID and access token under Settings → WhatsApp.'];
+        }
+        $url = sprintf(
+            'https://graph.facebook.com/%s/%s?fields=display_phone_number,verified_name,quality_rating,code_verification_status,name_status',
+            $this->s->get('wa_api_version', 'v23.0'),
+            $this->s->get('wa_phone_number_id')
+        );
+        $res = Http::request('GET', $url, ['Authorization' => 'Bearer ' . $this->s->get('wa_access_token')]);
+        $j = $res['json'];
+        if ($res['status'] >= 200 && $res['status'] < 300 && is_array($j)) {
+            $last = \App\Repositories\SettingRepository::lastWebhookAt();
+            return ['ok' => true, 'message' => sprintf(
+                'Connected: %s (%s) · quality: %s · name status: %s.%s',
+                $j['display_phone_number'] ?? '?',
+                $j['verified_name'] ?? 'unverified',
+                $j['quality_rating'] ?? '?',
+                $j['name_status'] ?? '?',
+                $last ? ' Last webhook delivery: ' . $last . '.' : ' No webhook delivery received yet — check Meta → Configuration.'
+            )];
+        }
+        $err = $j['error'] ?? [];
+        return ['ok' => false, 'message' => 'WhatsApp API error: ' . ($err['message'] ?? $res['error'] ?? ('HTTP ' . $res['status']))];
+    }
+
     public function verifySignature(string $rawBody, ?string $header): bool
     {
         $secret = (string) $this->s->get('wa_app_secret');

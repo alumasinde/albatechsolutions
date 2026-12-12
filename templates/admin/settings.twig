@@ -43,6 +43,7 @@
 
   <section id="whatsapp" class="card p-5 grid gap-4">
     <div class="flex items-center justify-between"><h2 class="font-bold">WhatsApp Cloud API (receive & reply in the inbox)</h2><span class="badge {{ wa_ready ? 'bg-teal-50 text-teal-800' : 'bg-gray-100 text-gray-600' }}">{{ wa_ready ? 'Connected' : 'Not connected' }}</span></div>
+    <p class="text-xs text-ink-500">Last webhook delivery from Meta: <strong>{{ wa_last ? wa_last|ago : 'never received' }}</strong>{% if not wa_last %} — Meta hasn't successfully called your webhook yet. Check the callback URL and verify token below.{% endif %}</p>
     {% if from_env is not empty %}<p class="text-sm rounded-lg bg-teal-50 text-teal-800 px-3 py-2">Using values from <code>.env</code> for: {{ from_env|map(k => k|replace({'wa_': ''})|replace({'_': ' '}))|join(', ') }}. Anything you save here overrides .env.</p>{% endif %}
     <p class="text-sm text-ink-500">WhatsApp buttons on the site work without this. Connect the Cloud API to see customer WhatsApp messages here and reply from the dashboard.</p>
     <div class="grid sm:grid-cols-2 gap-4">

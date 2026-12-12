@@ -25,4 +25,11 @@ final class SettingRepository extends Repository
     {
         $this->run('INSERT IGNORE INTO settings (setting_key, setting_value) VALUES (?, ?)', [$key, $value]);
     }
+
+    /** Timestamp of the most recent signature-verified webhook delivery, or null. */
+    public static function lastWebhookAt(): ?string
+    {
+        $v = (new self())->scalar('SELECT setting_value FROM settings WHERE setting_key = ?', ['wa_last_webhook_at']);
+        return $v ?: null;
+    }
 }

@@ -2,7 +2,10 @@
 {% import 'admin/macros.twig' as ui %}
 {% block title %}Inbox{% endblock %}
 {% block content %}
-{% set fetch_btn %}{% if mailboxes is not empty %}<form method="post" action="/admin/inbox/fetch-mail">{{ csrf_field() }}<button class="btn-ghost btn-sm bg-white" data-loading="Checking…">↻ Check email now</button></form>{% endif %}{% endset %}
+{% set fetch_btn %}
+  {% if mailboxes is not empty %}<form method="post" action="/admin/inbox/fetch-mail">{{ csrf_field() }}<button class="btn-ghost btn-sm bg-white" data-loading="Checking…">↻ Check email now</button></form>{% endif %}
+  <form method="post" action="/admin/inbox/whatsapp-check" class="flex items-center gap-2">{{ csrf_field() }}<button class="btn-ghost btn-sm bg-white" data-loading="Checking…">↻ Check WhatsApp</button>{% if wa_last %}<span class="text-xs text-ink-300 self-center" title="Last webhook Meta delivered to this site">last delivery {{ wa_last|ago }}</span>{% endif %}</form>
+{% endset %}
 {{ ui.page_header('Inbox', 'Website enquiries, WhatsApp chats and email in one place.', fetch_btn) }}
 
 <form method="get" class="card p-3 mb-4 flex flex-col md:flex-row gap-2 md:items-center">

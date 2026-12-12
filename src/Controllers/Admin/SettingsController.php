@@ -24,6 +24,7 @@ final class SettingsController extends Controller
             'secrets_set' => ['wa_access_token' => $s->hasSecret('wa_access_token'), 'wa_app_secret' => $s->hasSecret('wa_app_secret')],
             'webhook_url' => rtrim((string) Env::get('APP_URL'), '/') . '/webhooks/whatsapp',
             'wa_ready' => (new WhatsAppService())->isConfigured(),
+            'wa_last' => \App\Repositories\SettingRepository::lastWebhookAt(),
             'from_env' => array_keys(array_filter(array_map(static fn($k) => $s->fromEnv($k), array_combine(array_keys(SettingsService::ENV_FALLBACK), array_keys(SettingsService::ENV_FALLBACK))))),
         ]);
     }
