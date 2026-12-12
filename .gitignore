@@ -6,6 +6,7 @@
 !/storage/cache/.gitkeep
 /storage/logs/*
 !/storage/logs/.gitkeep
+/storage/whatsapp-media/
 /storage/*.lock
 /public_html/uploads/*
 !/public_html/uploads/.gitkeep

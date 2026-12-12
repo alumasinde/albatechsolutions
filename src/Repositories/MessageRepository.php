@@ -26,6 +26,23 @@ final class MessageRepository extends Repository
         return (bool) $this->scalar('SELECT COUNT(*) FROM messages WHERE external_id = ?', [$externalId]);
     }
 
+    public function findByExternal(string $externalId): ?array
+    {
+        return $this->one('SELECT * FROM messages WHERE external_id = ? ORDER BY id DESC LIMIT 1', [$externalId]);
+    }
+
+    /** Shallow-merges keys into messages.meta (decoded JSON object). */
+    public function updateMeta(int $id, array $patch): void
+    {
+        $row = $this->find($id);
+        if (!$row) {
+            return;
+        }
+        $meta = json_decode((string) ($row['meta'] ?? ''), true) ?: [];
+        $meta = array_replace_recursive($meta, $patch);
+        $this->run('UPDATE messages SET meta = ? WHERE id = ?', [json_encode($meta, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), $id]);
+    }
+
     public function conversationIdForExternal(array $externalIds): ?int
     {
         $externalIds = array_values(array_filter($externalIds));

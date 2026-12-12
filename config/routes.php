@@ -50,6 +50,7 @@ $router->post('/admin/inbox/{id}/status', [Admin\InboxController::class, 'status
 $router->post('/admin/inbox/{id}/delete', [Admin\InboxController::class, 'destroy'], $auth);
 $router->post('/admin/inbox/fetch-mail', [Admin\InboxController::class, 'fetchMail'], $auth);
 $router->post('/admin/inbox/whatsapp-check', [Admin\InboxController::class, 'checkWhatsApp'], $auth);
+$router->get('/admin/media/{id}', [Admin\InboxController::class, 'media'], $auth);
 $router->get('/admin/inbox/unread.json', [Admin\InboxController::class, 'unreadCount'], $auth);
 
 foreach (['services' => Admin\ServiceAdminController::class, 'work' => Admin\WorkAdminController::class, 'guides' => Admin\GuideAdminController::class, 'users' => Admin\UserController::class, 'mailboxes' => Admin\MailboxController::class] as $seg => $ctrl) {

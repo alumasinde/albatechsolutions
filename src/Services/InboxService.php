@@ -216,15 +216,27 @@ final class InboxService
                 continue;
             }
             $phone = Phone::normalize($m['from']) ?? Phone::digits($m['from']);
-            $conversationId = $this->recordInbound('whatsapp', ['name' => $m['name'], 'phone' => $phone], $m['body'], [
+            $body = $m['body'] !== '' ? $m['body'] : ($m['media'] ? '[' . ucfirst($m['type']) . ']' : '');
+            $conversationId = $this->recordInbound('whatsapp', ['name' => $m['name'], 'phone' => $phone], $body, [
                 'external_id' => $m['wamid'],
                 'subject' => 'WhatsApp chat',
-                'meta' => ['type' => $m['type']],
+                'meta' => ['type' => $m['type'], 'media' => $m['media']],
                 'created_at' => $m['timestamp'],
             ]);
             Log::write('whatsapp', $conversationId
                 ? "WhatsApp in from $phone ($m[type]) → conversation #$conversationId"
                 : "Duplicate WhatsApp delivery ignored ({$m['wamid']})");
+            if (!empty($m['media']['id'])) {
+                $row = $this->messages->findByExternal($m['wamid']);
+                $meta = $row ? (json_decode((string) $row['meta'], true) ?: []) : [];
+                if ($row && empty($meta['media']['path'])) {
+                    try {
+                        $this->attachMedia((int) $row['id'], $m['media']);
+                    } catch (\Throwable $e) {
+                        Log::write('whatsapp', "Media download failed ({$m['wamid']}): " . $e->getMessage());
+                    }
+                }
+            }
         }
         foreach ($events['statuses'] as $s) {
             if ($s['wamid'] && in_array($s['status'], ['sent', 'delivered', 'read', 'failed'], true)) {
@@ -234,6 +246,47 @@ final class InboxService
         if (!$events['messages'] && !$events['statuses']) {
             Log::write('whatsapp', 'Webhook accepted but contained no messages or statuses (Meta test event or non-message field)');
         }
+    }
+
+    /**
+     * Downloads a webhook-referenced WhatsApp media file into storage/whatsapp-media/
+     * and records its path in messages.meta. Served to admins via /admin/media/{id}.
+     */
+    public function attachMedia(int $messageId, array $media): bool
+    {
+        if (empty($media['id'])) {
+            return false;
+        }
+        $dl = (new WhatsAppService())->downloadMedia((string) $media['id']);
+        $mime = strtolower(strtok((string) $dl['mime'], ';') ?: 'application/octet-stream');
+        $ext = [
+            'image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/gif' => 'gif',
+            'audio/ogg' => 'ogg', 'audio/mpeg' => 'mp3', 'audio/mp4' => 'm4a', 'audio/aac' => 'aac', 'audio/amr' => 'amr', 'audio/wav' => 'wav',
+            'video/mp4' => 'mp4', 'video/3gpp' => '3gp',
+            'application/pdf' => 'pdf',
+            'application/msword' => 'doc', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => 'docx',
+            'application/vnd.ms-excel' => 'xls', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' => 'xlsx',
+            'application/vnd.ms-powerpoint' => 'ppt', 'application/vnd.openxmlformats-officedocument.presentationml.presentation' => 'pptx',
+            'text/plain' => 'txt', 'text/csv' => 'csv',
+        ][$mime] ?? null;
+        if (!$ext && !empty($media['filename'])) {
+            $e = strtolower((string) pathinfo((string) $media['filename'], PATHINFO_EXTENSION));
+            $ext = preg_match('/^[a-z0-9]{1,8}$/', $e) ? $e : null;
+        }
+        $rel = 'whatsapp-media/' . date('Y/m') . '/' . sha1((string) $media['id']) . '.' . ($ext ?: 'bin');
+        $abs = BASE_PATH . '/storage/' . $rel;
+        if (!is_dir(dirname($abs))) {
+            mkdir(dirname($abs), 0775, true);
+        }
+        file_put_contents($abs, $dl['data']);
+        $this->messages->updateMeta($messageId, ['media' => [
+            'path' => $rel,
+            'mime' => $mime,
+            'size' => strlen($dl['data']),
+            'status' => 'stored',
+        ]]);
+        Log::write('whatsapp', "Media stored for message #$messageId ($mime, " . strlen($dl['data']) . ' bytes)');
+        return true;
     }
 
     /** @return array<string,string> mailbox label => result */

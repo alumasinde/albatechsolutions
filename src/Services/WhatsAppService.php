@@ -62,6 +62,30 @@ final class WhatsAppService
     }
 
     /**
+     * Downloads a webhook-referenced media file. Two Graph calls: media-ID →
+     * temporary URL, then the URL itself (Bearer-authenticated).
+     * @return array{data:string, mime:string}
+     */
+    public function downloadMedia(string $mediaId): array
+    {
+        if (!$this->isConfigured()) {
+            throw new \RuntimeException('WhatsApp Cloud API is not configured (Settings → WhatsApp).');
+        }
+        $auth = ['Authorization' => 'Bearer ' . $this->s->get('wa_access_token')];
+        $base = 'https://graph.facebook.com/' . $this->s->get('wa_api_version', 'v23.0');
+        $meta = Http::request('GET', "$base/$mediaId", $auth);
+        $url = $meta['json']['url'] ?? null;
+        if (!$url) {
+            throw new \RuntimeException('Media lookup failed: ' . ($meta['json']['error']['message'] ?? 'no url returned'));
+        }
+        $res = Http::request('GET', $url, $auth, null, 60);
+        if ($res['status'] !== 200 || $res['body'] === '') {
+            throw new \RuntimeException('Media download failed (HTTP ' . $res['status'] . ')');
+        }
+        return ['data' => $res['body'], 'mime' => (string) ($meta['json']['mime_type'] ?? 'application/octet-stream')];
+    }
+
+    /**
      * Read-only Graph API check: verifies the access token works and the
      * configured phone-number ID resolves to a registered, connected number.
      * @return array{ok:bool, message:string}
@@ -117,12 +141,22 @@ final class WhatsAppService
                     $names[$c['wa_id'] ?? ''] = $c['profile']['name'] ?? null;
                 }
                 foreach ($v['messages'] ?? [] as $m) {
+                    $type = $m['type'] ?? 'unknown';
+                    $media = null;
+                    if (in_array($type, ['image', 'video', 'document', 'audio', 'sticker'], true) && !empty($m[$type]['id'])) {
+                        $media = [
+                            'id' => (string) $m[$type]['id'],
+                            'mime' => $m[$type]['mime_type'] ?? null,
+                            'filename' => $m['document']['filename'] ?? null,
+                        ];
+                    }
                     $out['messages'][] = [
                         'wamid' => $m['id'] ?? null,
                         'from' => $m['from'] ?? '',
                         'name' => $names[$m['from'] ?? ''] ?? null,
-                        'type' => $m['type'] ?? 'unknown',
+                        'type' => $type,
                         'body' => $this->messageText($m),
+                        'media' => $media,
                         'timestamp' => isset($m['timestamp']) ? date('Y-m-d H:i:s', (int) $m['timestamp']) : null,
                     ];
                 }
@@ -145,9 +179,7 @@ final class WhatsAppService
             'text' => (string) ($m['text']['body'] ?? ''),
             'button' => (string) ($m['button']['text'] ?? ''),
             'interactive' => (string) ($m['interactive']['button_reply']['title'] ?? $m['interactive']['list_reply']['title'] ?? '[Interactive reply]'),
-            'image', 'video', 'document' => '[' . ucfirst($type) . ($type === 'document' && !empty($m['document']['filename']) ? ': ' . $m['document']['filename'] : '') . ']' . (!empty($m[$type]['caption']) ? ' ' . $m[$type]['caption'] : '') . ' — open WhatsApp to view',
-            'audio' => '[Voice note] — open WhatsApp to listen',
-            'sticker' => '[Sticker]',
+            'image', 'video', 'document', 'audio', 'sticker' => trim((string) ($m[$type]['caption'] ?? '')),
             'location' => '[Location] ' . trim(($m['location']['name'] ?? '') . ' ' . ($m['location']['address'] ?? '')) . ' https://maps.google.com/?q=' . ($m['location']['latitude'] ?? '') . ',' . ($m['location']['longitude'] ?? ''),
             'contacts' => '[Contact card] ' . ($m['contacts'][0]['name']['formatted_name'] ?? ''),
             'reaction' => '[Reacted ' . ($m['reaction']['emoji'] ?? '') . ']',

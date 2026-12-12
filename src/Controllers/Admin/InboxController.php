@@ -42,10 +42,33 @@ final class InboxController extends Controller
             Response::abort(404);
         }
         $convRepo->markRead((int) $id);
+        $msgRepo = new MessageRepository();
+        $messages = $msgRepo->forConversation((int) $id);
+        // Lazy media retry: webhook-time downloads that failed (or predate the feature)
+        // are fetched here while Meta still holds the file (~30 days).
+        $inbox = new InboxService();
+        $attempts = 0;
+        foreach ($messages as $mm) {
+            $meta = json_decode((string) ($mm['meta'] ?? ''), true) ?: [];
+            if (!empty($meta['media']['id']) && empty($meta['media']['path']) && $attempts < 3) {
+                $attempts++;
+                try {
+                    $inbox->attachMedia((int) $mm['id'], $meta['media']);
+                } catch (\Throwable) {
+                }
+            }
+        }
+        if ($attempts) {
+            $messages = $msgRepo->forConversation((int) $id);
+        }
+        foreach ($messages as &$mm) {
+            $mm['meta_d'] = json_decode((string) ($mm['meta'] ?? ''), true) ?: [];
+        }
+        unset($mm);
         $hoursSinceInbound = $conv['last_inbound_at'] ? (time() - strtotime($conv['last_inbound_at'])) / 3600 : null;
         $this->view('admin/inbox/show.twig', [
             'conv' => $conv,
-            'messages' => (new MessageRepository())->forConversation((int) $id),
+            'messages' => $messages,
             'others' => $convRepo->otherForContact((int) $conv['contact_id'], (int) $id),
             'wa_ready' => (new WhatsAppService())->isConfigured(),
             'wa_window_open' => $hoursSinceInbound !== null && $hoursSinceInbound < 24 && $conv['channel'] === 'whatsapp',
@@ -106,6 +129,28 @@ final class InboxController extends Controller
     public function unreadCount(): void
     {
         Response::json(['unread' => (new ConversationRepository())->unreadTotal()]);
+    }
+
+    /** Streams a stored WhatsApp media file to logged-in staff only. */
+    public function media(string $id): void
+    {
+        $this->authorize('inbox.view');
+        $m = (new MessageRepository())->find((int) $id);
+        $meta = $m ? (json_decode((string) ($m['meta'] ?? ''), true) ?: []) : [];
+        $base = realpath(BASE_PATH . '/storage/whatsapp-media');
+        $path = !empty($meta['media']['path']) ? realpath(BASE_PATH . '/storage/' . $meta['media']['path']) : null;
+        if (!$path || !$base || !str_starts_with($path, $base . DIRECTORY_SEPARATOR) || !is_file($path)) {
+            Response::abort(404);
+        }
+        $mime = $meta['media']['mime'] ?? 'application/octet-stream';
+        $inline = (bool) preg_match('#^(image|audio|video)/#', $mime);
+        $name = preg_replace('/[^\w.\-]+/', '_', (string) ($meta['media']['filename'] ?? basename($path))) ?: 'file';
+        header('Content-Type: ' . $mime);
+        header('Content-Length: ' . filesize($path));
+        header('Content-Disposition: ' . ($inline ? 'inline' : 'attachment') . '; filename="' . $name . '"');
+        header('Cache-Control: private, max-age=3600');
+        readfile($path);
+        exit;
     }
 
     public function checkWhatsApp(): void
