@@ -19,6 +19,9 @@
       </form>
     </div>
 
+    {% if messages|length > 6 %}
+      <input type="search" data-msg-filter placeholder="Search this conversation…" class="field mt-4 py-1.5 text-sm" aria-label="Search messages">
+    {% endif %}
     <ol class="mt-4 space-y-3" aria-label="Messages" data-live-inbox data-conv="{{ conv.id }}" data-last="{{ messages|length ? (messages|last).id : 0 }}">
       {% for m in messages %}
         {% include 'admin/inbox/_message.twig' with {m: m} only %}
@@ -27,7 +30,7 @@
 
     {% if can('inbox.reply') %}
     {% set first_name = (conv.contact_name ?: '')|split(' ')|first %}
-    <form id="reply" method="post" action="/admin/inbox/{{ conv.id }}/reply" class="mt-6 card p-4 space-y-3"
+    <form id="reply" method="post" action="/admin/inbox/{{ conv.id }}/reply" enctype="multipart/form-data" class="mt-6 card p-4 space-y-3"
       data-fill-firstname="{{ first_name ?: 'there' }}" data-fill-name="{{ conv.contact_name ?: 'there' }}" data-fill-topic="{{ conv.topic ?: 'your enquiry' }}"
       data-fill-business="{{ settings.site_name }}" data-fill-hours="{{ settings.business_hours }}" data-fill-phone="{{ settings.phone_display }}">
       {{ csrf_field() }}
@@ -53,6 +56,7 @@
           {% if conv.contact_email %}<label class="flex items-center gap-1.5"><input type="radio" name="via" value="email" class="accent-teal" {{ default_via == 'email' ? 'checked' }} {{ not has_mailbox ? 'disabled' }}> Email{% if not has_mailbox %} <span class="text-ink-300">(no mailbox)</span>{% endif %}</label>{% endif %}
           <label class="flex items-center gap-1.5"><input type="radio" name="via" value="note" class="accent-teal" {{ default_via == 'note' ? 'checked' }}> Internal note</label>
           <label class="flex items-center gap-1.5"><input type="checkbox" name="close" value="1" class="accent-teal"> Close after sending</label>
+          {% if wa_ready %}<label class="flex items-center gap-1.5 text-ink-500" title="Images, PDF, docs, audio or video up to 16 MB — sent on WhatsApp">📎 <input type="file" name="attachment" class="text-xs max-w-[170px]" accept="image/jpeg,image/png,image/webp,image/gif,audio/ogg,audio/mpeg,audio/mp4,audio/aac,audio/wav,audio/amr,video/mp4,video/3gpp,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv"></label>{% endif %}
         </div>
         <button class="btn-teal" data-loading="Sending…">Send</button>
       </div>
@@ -109,6 +113,18 @@
         {% if conv.contact_email %}<li class="flex justify-between gap-2"><span class="text-ink-500">Email</span><a href="mailto:{{ conv.contact_email }}" class="font-medium truncate">{{ conv.contact_email }}</a></li>{% endif %}
         <li class="flex justify-between gap-2"><span class="text-ink-500">First contact</span><span>{{ conv.created_at|date('j M Y') }}</span></li>
       </ul>
+      {% if merge_candidates is not empty and can('inbox.reply') %}
+        <details class="mt-3">
+          <summary class="text-sm text-teal-700 cursor-pointer hover:underline">Merge into another contact…</summary>
+          <form method="post" action="/admin/inbox/{{ conv.id }}/merge-contact" class="mt-2 flex gap-2 items-center">
+            {{ csrf_field() }}
+            <select name="into" class="field py-1.5 text-sm flex-1 min-w-0">
+              {% for c in merge_candidates %}<option value="{{ c.id }}">{{ c.name ?: (c.email ?: c.phone|phone) }}{% if c.name and (c.email or c.phone) %} · {{ c.email ?: c.phone|phone }}{% endif %}</option>{% endfor %}
+            </select>
+            <button class="btn-ghost btn-sm shrink-0" data-confirm="Move every conversation to this contact and delete the duplicate?">Merge</button>
+          </form>
+        </details>
+      {% endif %}
       <div class="mt-4 grid gap-2">
         {% if conv.contact_phone %}
           <a href="https://wa.me/{{ conv.contact_phone }}?text={{ ('Hi ' ~ (conv.contact_name ?: '')|split(' ')|first ~ ', this is ' ~ settings.site_name ~ '. ')|url_encode }}" target="_blank" rel="noopener" class="btn-amber btn-sm">Open in WhatsApp ↗</a>

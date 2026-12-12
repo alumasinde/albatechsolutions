@@ -49,6 +49,48 @@ final class WhatsAppService
     }
 
     /**
+     * Uploads a file to Meta then sends it inside the 24-hour window.
+     * @param string $type image|document|audio|video (from InboxService's whitelist)
+     * @return string wamid
+     */
+    public function sendMedia(string $to, string $type, string $absPath, string $mime, string $filename, ?string $caption): string
+    {
+        if (!$this->isConfigured()) {
+            throw new \RuntimeException('WhatsApp Cloud API is not configured (Settings → WhatsApp).');
+        }
+        $ch = curl_init($this->graph($this->s->get('wa_phone_number_id') . '/media'));
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT => 60,
+            CURLOPT_POST => true,
+            CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $this->s->get('wa_access_token')],
+            CURLOPT_POSTFIELDS => ['messaging_product' => 'whatsapp', 'file' => new \CURLFile($absPath, $mime, $filename)],
+        ]);
+        $raw = curl_exec($ch);
+        $status = curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+        curl_close($ch);
+        $json = json_decode((string) $raw, true);
+        $mediaId = $json['id'] ?? null;
+        if ($status !== 200 || !$mediaId) {
+            throw new \RuntimeException('WhatsApp media upload failed: ' . ($json['error']['message'] ?? 'HTTP ' . $status));
+        }
+        $part = ['id' => $mediaId];
+        if ($type === 'document') {
+            $part['filename'] = $filename;
+        }
+        if ($type !== 'audio' && $caption !== null && $caption !== '') {
+            $part['caption'] = mb_substr($caption, 0, 1024);
+        }
+        return $this->postMessage([
+            'messaging_product' => 'whatsapp',
+            'recipient_type' => 'individual',
+            'to' => preg_replace('/\D+/', '', $to),
+            'type' => $type,
+            $type => $part,
+        ]);
+    }
+
+    /**
      * Sends an approved template. Works any time, even when the 24-hour window is closed.
      * @param array $template row from wa_templates
      * @param array<string,string> $values placeholder => text, e.g. ['1' => 'Albert'] or ['first_name' => 'Albert']

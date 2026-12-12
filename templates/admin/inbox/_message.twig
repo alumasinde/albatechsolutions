@@ -22,6 +22,9 @@
         {% if m.direction == 'out' %}· {{ m.status == 'read' ? '✓✓ read' : (m.status == 'delivered' ? '✓✓ delivered' : (m.status == 'failed' ? '✕ failed' : '✓ sent')) }}{% endif %}
       </p>
       {% if m.error %}<p class="mt-1 text-xs text-red-700">{{ m.error }}</p>{% endif %}
+      {% if m.status == 'failed' and m.direction == 'out' and can('inbox.reply') %}
+        <form method="post" action="/admin/messages/{{ m.id }}/retry" class="mt-1.5">{{ csrf_field() }}<button class="text-xs font-semibold text-red-700 hover:underline">↻ Resend</button></form>
+      {% endif %}
     </div>
   </li>
 {% endif %}

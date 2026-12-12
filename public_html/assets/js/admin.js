@@ -103,14 +103,45 @@
     show();
   });
 
+  // New-message alerts: soft chime on growth; browser notification when the tab
+  // is hidden. Both need one user gesture first (browser autoplay rules), so the
+  // AudioContext + permission are set up on the first click anywhere.
+  let ac = null;
+  document.addEventListener('pointerdown', () => {
+    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) {}
+    if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+  }, { once: true });
+  const chime = () => {
+    if (!ac) return;
+    try {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine'; o.frequency.value = 880;
+      g.gain.setValueAtTime(0.0001, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.06, ac.currentTime + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 0.4);
+      o.connect(g); g.connect(ac.destination);
+      o.start(); o.stop(ac.currentTime + 0.45);
+    } catch (e) {}
+  };
+  const alertNew = (prev, next, body) => {
+    if (prev === null || !(next > prev)) return;
+    chime();
+    if (document.hidden && 'Notification' in window && Notification.permission === 'granted') {
+      new Notification('New message — AlbaTech inbox', { body: body || 'A customer just wrote in.', icon: '/assets/brand/icon-192.png' });
+    }
+  };
+
   // Unread badge (polls every 60s, pauses when tab hidden)
   const badges = $$('[data-unread]');
+  let badgeSeen = null;
   const poll = () => {
     if (document.hidden || !badges.length) return;
     fetch('/admin/inbox/unread.json', { credentials: 'same-origin', headers: { Accept: 'application/json' } })
       .then(r => r.ok ? r.json() : null)
       .then(d => {
         if (!d) return;
+        alertNew(badgeSeen, d.unread, null);
+        badgeSeen = d.unread;
         badges.forEach(b => { b.textContent = d.unread > 99 ? '99+' : d.unread; b.classList.toggle('hidden', !d.unread); });
         document.title = document.title.replace(/^\(\d+\+?\) /, '');
         if (d.unread) document.title = `(${d.unread}) ` + document.title;
@@ -119,10 +150,19 @@
   poll(); setInterval(poll, 60000);
   document.addEventListener('visibilitychange', poll);
 
+  // Per-conversation message filter (client-side, applies to live-appended bubbles too)
+  const live = document.querySelector('[data-live-inbox]');
+  const filterBox = document.querySelector('[data-msg-filter]');
+  const applyFilter = () => {
+    if (!live || !filterBox) return;
+    const q = filterBox.value.trim().toLowerCase();
+    $$('li[data-mid]', live).forEach(li => li.classList.toggle('hidden', q !== '' && !li.textContent.toLowerCase().includes(q)));
+  };
+  if (filterBox) filterBox.addEventListener('input', applyFilter);
+
   // Live inbox: an open conversation polls tail.json every ~2s and appends new
   // bubbles in place (no reload, keeps scroll + draft); the inbox list polls the
   // unread count every ~4s and reloads only when it grows while you're not typing.
-  const live = document.querySelector('[data-live-inbox]');
   if (live) {
     const convId = live.dataset.conv;
     let last = parseInt(live.dataset.last || '0', 10);
@@ -146,10 +186,12 @@
             if (d.html) {
               const stick = nearBottom();
               live.insertAdjacentHTML('beforeend', d.html);
+              applyFilter();
               if (stick) window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
             }
-            if (typeof d.unread === 'number') setBadge(d.unread);
+            if (typeof d.unread === 'number') { alertNew(seen, d.unread, d.preview); setBadge(d.unread); seen = d.unread; }
           } else if (typeof d.unread === 'number') {
+            alertNew(seen, d.unread, null);
             if (seen !== null && d.unread > seen && !typing()) location.reload();
             seen = d.unread;
           }

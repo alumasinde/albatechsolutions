@@ -86,6 +86,7 @@ final class InboxController extends Controller
             'wa_window_left' => $windowEnds !== null && $windowEnds > time() ? $windowEnds - time() : null,
             'wa_templates' => $wa->isConfigured() ? (new WaTemplateRepository())->usable() : [],
             'saved_replies' => (new SavedReplyRepository())->all(),
+            'merge_candidates' => (new \App\Repositories\ContactRepository())->mergeCandidates((int) $conv['contact_id']),
             'has_mailbox' => (bool) (new MailboxRepository())->defaultSender(),
         ]);
     }
@@ -100,16 +101,51 @@ final class InboxController extends Controller
         $this->redirect('/admin/inbox/' . $result['conversation_id']);
     }
 
+    /** Re-sends a failed outgoing message (typed reply, media, template or email). */
+    public function retryMessage(string $id): void
+    {
+        $this->authorize('inbox.reply');
+        $m = (new MessageRepository())->find((int) $id);
+        if (!$m) {
+            $this->flash('error', 'Message not found.');
+            $this->redirect('/admin/inbox');
+        }
+        $result = (new InboxService())->retryMessage((int) $id);
+        $this->flash($result['ok'] ? 'success' : 'error', $result['message']);
+        $this->redirect('/admin/inbox/' . (int) $m['conversation_id']);
+    }
+
+    /** Folds this conversation's contact into another one (all their chats move over). */
+    public function mergeContact(string $id): void
+    {
+        $this->authorize('inbox.reply');
+        $convRepo = new ConversationRepository();
+        $conv = $convRepo->find((int) $id);
+        $into = (int) $this->request->input('into', 0);
+        if (!$conv || !$into || $into === (int) $conv['contact_id']) {
+            $this->flash('error', 'Pick a different contact to merge into.');
+            $this->redirect("/admin/inbox/$id");
+        }
+        try {
+            (new \App\Repositories\ContactRepository())->mergeInto($into, (int) $conv['contact_id']);
+            $this->flash('success', 'Contacts merged — all conversations moved.');
+        } catch (\Throwable $e) {
+            $this->flash('error', 'Merge failed: ' . $e->getMessage());
+        }
+        $this->redirect("/admin/inbox/$id");
+    }
+
     public function reply(string $id): void
     {
         $this->authorize('inbox.reply');
         $body = trim((string) $this->request->input('body', ''));
-        if ($body === '') {
+        $file = $this->request->file('attachment');
+        if ($body === '' && !$file) {
             $this->flash('error', 'Write a message first.');
             $this->redirect("/admin/inbox/$id");
         }
         $via = in_array($this->request->input('via'), ['auto', 'email', 'whatsapp', 'note'], true) ? $this->request->input('via') : 'auto';
-        $result = (new InboxService())->reply((int) $id, mb_substr($body, 0, 4000), (int) Auth::id(), $via);
+        $result = (new InboxService())->reply((int) $id, mb_substr($body, 0, 4000), (int) Auth::id(), $via, $file);
         if (!empty($this->request->input('close')) && $result['ok']) {
             (new ConversationRepository())->setStatus((int) $id, 'closed');
         }
@@ -208,13 +244,18 @@ final class InboxController extends Controller
         }
 
         $html = '';
+        $preview = null;
         foreach ($new as $mm) {
             $html .= \App\Core\View::partial('admin/inbox/_message.twig', ['m' => $mm]);
+            if ($mm['direction'] === 'in') {
+                $preview = ($conv['contact_name'] ?: 'Customer') . ': ' . mb_substr((string) $mm['body'], 0, 90);
+            }
         }
         Response::json([
             'html' => $html,
             'last' => $new ? (int) end($new)['id'] : $after,
             'unread' => $convRepo->unreadTotal(),
+            'preview' => $preview,
         ]);
     }
 

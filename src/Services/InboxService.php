@@ -132,9 +132,10 @@ final class InboxService
     /**
      * Sends a reply on the conversation's channel.
      * @param string $via 'auto' | 'email' | 'whatsapp' | 'note'
+     * @param ?array $file a $_FILES-style upload (WhatsApp only)
      * @return array{ok:bool, message:string}
      */
-    public function reply(int $conversationId, string $body, int $userId, string $via = 'auto'): array
+    public function reply(int $conversationId, string $body, int $userId, string $via = 'auto', ?array $file = null): array
     {
         $conv = $this->conversations->findWithContact($conversationId);
         if (!$conv) {
@@ -152,6 +153,7 @@ final class InboxService
         $externalId = null;
         $status = 'sent';
         $error = null;
+        $meta = ['via' => $via];
         try {
             if ($via === 'note') {
                 $status = 'read';
@@ -162,32 +164,20 @@ final class InboxService
                 if (!$this->whatsAppWindowOpen((int) $conv['contact_id'])) {
                     throw new \RuntimeException(WhatsAppService::WINDOW_CLOSED);
                 }
-                $externalId = (new WhatsAppService())->sendText($conv['contact_phone'], $body);
+                if ($file) {
+                    $meta['media'] = $this->storeOutboundMedia($file);
+                    $externalId = (new WhatsAppService())->sendMedia(
+                        $conv['contact_phone'], $meta['media']['wa_type'], BASE_PATH . '/storage/' . $meta['media']['path'],
+                        $meta['media']['mime'], $meta['media']['filename'], $body !== '' ? $body : null
+                    );
+                } else {
+                    $externalId = (new WhatsAppService())->sendText($conv['contact_phone'], $body);
+                }
             } else {
-                if (!$conv['contact_email']) {
-                    throw new \RuntimeException('This contact has no email address.');
+                if ($file) {
+                    throw new \RuntimeException('Email replies can\'t carry attachments here — send the file on WhatsApp or attach it from your mail app.');
                 }
-                $mailbox = $conv['mailbox_id'] ? $this->mailboxes->find((int) $conv['mailbox_id']) : null;
-                $mailbox ??= $this->mailboxes->defaultSender();
-                if (!$mailbox) {
-                    throw new \RuntimeException('Add a mailbox under Inbox → Mailboxes to send email.');
-                }
-                $refs = array_reverse($this->messages->lastExternalIds($conversationId));
-                $refs = array_values(array_filter($refs, static fn($r) => str_contains($r, '@')));
-                $subject = (string) ($conv['subject'] ?: 'Your enquiry');
-                if (!preg_match('/^re:/i', $subject)) {
-                    $subject = 'Re: ' . $subject;
-                }
-                $externalId = $this->smtpFor($mailbox)->send([
-                    'from_email' => $mailbox['email'],
-                    'from_name' => SettingsService::instance()->get('site_name', 'AlbaTech Solutions'),
-                    'to' => $conv['contact_email'],
-                    'to_name' => $conv['contact_name'],
-                    'subject' => $subject,
-                    'text' => $body,
-                    'in_reply_to' => $refs ? end($refs) : null,
-                    'references' => $refs,
-                ]);
+                $externalId = $this->deliverEmail($conv, $body);
             }
         } catch (\Throwable $e) {
             $status = 'failed';
@@ -202,7 +192,7 @@ final class InboxService
             'external_id' => $externalId,
             'status' => $status,
             'error' => $error ? mb_substr($error, 0, 500) : null,
-            'meta' => json_encode(['via' => $via]),
+            'meta' => json_encode($meta),
             'sent_by' => $userId,
         ]);
         if ($status !== 'failed' && $via !== 'note') {
@@ -211,6 +201,146 @@ final class InboxService
         return $status === 'failed'
             ? ['ok' => false, 'message' => $error ?? 'Sending failed.']
             : ['ok' => true, 'message' => $via === 'note' ? 'Note saved.' : 'Reply sent by ' . ($via === 'whatsapp' ? 'WhatsApp.' : 'email.')];
+    }
+
+    /** Whitelisted upload types → WhatsApp media kind (16 MB cap covers all of them). */
+    private const OUT_MIME_TO_WA = [
+        'image/jpeg' => 'image', 'image/png' => 'image', 'image/webp' => 'image', 'image/gif' => 'image',
+        'audio/ogg' => 'audio', 'audio/mpeg' => 'audio', 'audio/mp4' => 'audio', 'audio/aac' => 'audio',
+        'audio/wav' => 'audio', 'audio/amr' => 'audio', 'audio/opus' => 'audio',
+        'video/mp4' => 'video', 'video/3gpp' => 'video',
+        'application/pdf' => 'document', 'application/msword' => 'document',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => 'document',
+        'application/vnd.ms-excel' => 'document',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' => 'document',
+        'application/vnd.ms-powerpoint' => 'document',
+        'application/vnd.openxmlformats-officedocument.presentationml.presentation' => 'document',
+        'text/plain' => 'document', 'text/csv' => 'document',
+    ];
+    private const OUT_MEDIA_MAX = 16 * 1024 * 1024;
+
+    /** Validates an upload and stores it in storage/whatsapp-media/out/ for display + retries. */
+    private function storeOutboundMedia(array $file): array
+    {
+        if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+            throw new \RuntimeException('The file did not upload — try again.');
+        }
+        if (($file['size'] ?? 0) === 0 || ($file['size'] ?? 0) > self::OUT_MEDIA_MAX) {
+            throw new \RuntimeException('Files up to 16 MB can be sent on WhatsApp.');
+        }
+        $tmp = (string) $file['tmp_name'];
+        if (!is_uploaded_file($tmp)) {
+            throw new \RuntimeException('Invalid upload.');
+        }
+        $mime = strtolower((string) strtok((string) (new \finfo(FILEINFO_MIME_TYPE))->file($tmp), ';'));
+        $waType = self::OUT_MIME_TO_WA[$mime] ?? null;
+        if (!$waType) {
+            throw new \RuntimeException('That file type can\'t be sent on WhatsApp. Try a JPG, PNG, PDF, MP3 or MP4.');
+        }
+        $name = mb_substr(preg_replace('/[^\w.\- ]+/', '_', basename((string) $file['name'])) ?: 'file', 0, 255);
+        $ext = strtolower(pathinfo($name, PATHINFO_EXTENSION));
+        $ext = preg_match('/^[a-z0-9]{1,8}$/', $ext) ? $ext : 'bin';
+        $rel = 'whatsapp-media/out/' . date('Y/m') . '/' . bin2hex(random_bytes(8)) . '.' . $ext;
+        $abs = BASE_PATH . '/storage/' . $rel;
+        if (!is_dir(dirname($abs))) {
+            mkdir(dirname($abs), 0775, true);
+        }
+        if (!move_uploaded_file($tmp, $abs)) {
+            throw new \RuntimeException('Could not store the uploaded file.');
+        }
+        return ['path' => $rel, 'mime' => $mime, 'size' => (int) $file['size'], 'filename' => $name, 'wa_type' => $waType];
+    }
+
+    /** Shared SMTP delivery for reply() and retryMessage(). @return string Message-ID */
+    private function deliverEmail(array $conv, string $body): string
+    {
+        if (!$conv['contact_email']) {
+            throw new \RuntimeException('This contact has no email address.');
+        }
+        $mailbox = $conv['mailbox_id'] ? $this->mailboxes->find((int) $conv['mailbox_id']) : null;
+        $mailbox ??= $this->mailboxes->defaultSender();
+        if (!$mailbox) {
+            throw new \RuntimeException('Add a mailbox under Inbox → Mailboxes to send email.');
+        }
+        $refs = array_reverse($this->messages->lastExternalIds((int) $conv['id']));
+        $refs = array_values(array_filter($refs, static fn($r) => str_contains($r, '@')));
+        $subject = (string) ($conv['subject'] ?: 'Your enquiry');
+        if (!preg_match('/^re:/i', $subject)) {
+            $subject = 'Re: ' . $subject;
+        }
+        return $this->smtpFor($mailbox)->send([
+            'from_email' => $mailbox['email'],
+            'from_name' => SettingsService::instance()->get('site_name', 'AlbaTech Solutions'),
+            'to' => $conv['contact_email'],
+            'to_name' => $conv['contact_name'],
+            'subject' => $subject,
+            'text' => $body,
+            'in_reply_to' => $refs ? end($refs) : null,
+            'references' => $refs,
+        ]);
+    }
+
+    /**
+     * Re-sends a failed outgoing message in place — typed WhatsApp/media reply,
+     * stored template (by template_id + values) or email.
+     * @return array{ok:bool, message:string}
+     */
+    public function retryMessage(int $messageId): array
+    {
+        $m = $this->messages->find($messageId);
+        if (!$m || $m['direction'] !== 'out' || $m['status'] !== 'failed') {
+            return ['ok' => false, 'message' => 'Only a failed outgoing message can be resent.'];
+        }
+        $conv = $this->conversations->findWithContact((int) $m['conversation_id']);
+        if (!$conv) {
+            return ['ok' => false, 'message' => 'Conversation not found.'];
+        }
+        $meta = json_decode((string) ($m['meta'] ?? ''), true) ?: [];
+        $via = (string) ($meta['via'] ?? $conv['channel']);
+        $externalId = null;
+        $status = 'sent';
+        $error = null;
+        try {
+            if (!empty($meta['template_id'])) {
+                if (!$conv['contact_phone']) {
+                    throw new \RuntimeException('This contact has no phone number.');
+                }
+                $template = (new WaTemplateRepository())->find((int) $meta['template_id']);
+                if (!$template || $template['status'] !== 'APPROVED') {
+                    throw new \RuntimeException('That template is no longer usable — sync templates and send it again from the form.');
+                }
+                $externalId = (new WhatsAppService())->sendTemplate((string) $conv['contact_phone'], $template, (array) ($meta['template_values'] ?? []));
+            } elseif ($via === 'whatsapp') {
+                if (!$conv['contact_phone']) {
+                    throw new \RuntimeException('This contact has no phone number.');
+                }
+                if (!$this->whatsAppWindowOpen((int) $conv['contact_id'])) {
+                    throw new \RuntimeException(WhatsAppService::WINDOW_CLOSED);
+                }
+                $wa = new WhatsAppService();
+                $media = $meta['media'] ?? null;
+                if (!empty($media['path']) && !empty($media['wa_type']) && is_file(BASE_PATH . '/storage/' . $media['path'])) {
+                    $externalId = $wa->sendMedia((string) $conv['contact_phone'], (string) $media['wa_type'], BASE_PATH . '/storage/' . $media['path'], (string) $media['mime'], (string) ($media['filename'] ?? 'file'), $m['body'] !== '' ? (string) $m['body'] : null);
+                } else {
+                    $externalId = $wa->sendText((string) $conv['contact_phone'], (string) $m['body']);
+                }
+            } elseif ($via === 'email') {
+                $externalId = $this->deliverEmail($conv, (string) $m['body']);
+            } else {
+                throw new \RuntimeException('This message type cannot be resent.');
+            }
+        } catch (\Throwable $e) {
+            $status = 'failed';
+            $error = $e->getMessage();
+            Log::write('inbox', "Retry failed on message #$messageId: $error");
+        }
+        $this->messages->retried((int) $m['id'], $externalId, $status, $error ? mb_substr($error, 0, 500) : null);
+        if ($status === 'sent') {
+            $this->conversations->touchOutbound((int) $m['conversation_id']);
+        }
+        return $status === 'failed'
+            ? ['ok' => false, 'message' => (string) $error]
+            : ['ok' => true, 'message' => 'Resent.'];
     }
 
     public function handleWhatsAppPayload(array $payload): void
@@ -421,7 +551,7 @@ final class InboxService
             'external_id' => $externalId,
             'status' => $status,
             'error' => $error ? mb_substr($error, 0, 500) : null,
-            'meta' => json_encode(['via' => 'whatsapp', 'template' => $template['name']]),
+            'meta' => json_encode(['via' => 'whatsapp', 'template' => $template['name'], 'template_id' => (int) $template['id'], 'template_values' => $values]),
             'sent_by' => $userId,
         ]);
         if ($status === 'failed') {

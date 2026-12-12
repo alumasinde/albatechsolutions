@@ -47,6 +47,8 @@ $router->get('/admin/inbox', [Admin\InboxController::class, 'index'], $auth);
 $router->get('/admin/inbox/{id}', [Admin\InboxController::class, 'show'], $auth);
 $router->post('/admin/inbox/{id}/reply', [Admin\InboxController::class, 'reply'], $auth);
 $router->post('/admin/inbox/{id}/template', [Admin\InboxController::class, 'template'], $auth);
+$router->post('/admin/messages/{id}/retry', [Admin\InboxController::class, 'retryMessage'], $auth);
+$router->post('/admin/inbox/{id}/merge-contact', [Admin\InboxController::class, 'mergeContact'], $auth);
 $router->post('/admin/inbox/{id}/status', [Admin\InboxController::class, 'status'], $auth);
 $router->post('/admin/inbox/{id}/delete', [Admin\InboxController::class, 'destroy'], $auth);
 $router->post('/admin/inbox/fetch-mail', [Admin\InboxController::class, 'fetchMail'], $auth);

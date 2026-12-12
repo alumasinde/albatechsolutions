@@ -50,4 +50,40 @@ final class ContactRepository extends Repository
     {
         $this->run('UPDATE contacts SET last_auto_reply_at = NOW() WHERE id = ?', [$id]);
     }
+
+    /** Contacts for the "merge into…" picker — most recently touched first. */
+    public function mergeCandidates(int $exceptId): array
+    {
+        return $this->many('SELECT id, name, email, phone FROM contacts WHERE deleted_at IS NULL AND id <> ? ORDER BY updated_at DESC LIMIT 400', [$exceptId]);
+    }
+
+    /**
+     * Folds contact $dropId into $keepId: every conversation moves over, missing
+     * name/email/phone/notes are carried across, then the duplicate is soft-deleted.
+     */
+    public function mergeInto(int $keepId, int $dropId): void
+    {
+        if ($keepId === $dropId) {
+            return;
+        }
+        $this->db->beginTransaction();
+        try {
+            $this->run('UPDATE conversations SET contact_id = ? WHERE contact_id = ?', [$keepId, $dropId]);
+            $this->run(
+                "UPDATE contacts k JOIN contacts d ON d.id = ? SET
+                    k.name = COALESCE(k.name, d.name),
+                    k.email = COALESCE(k.email, d.email),
+                    k.phone = COALESCE(k.phone, d.phone),
+                    k.notes = NULLIF(TRIM(CONCAT_WS('\n', k.notes, d.notes)), ''),
+                    k.last_auto_reply_at = NULLIF(GREATEST(IFNULL(k.last_auto_reply_at, '1970-01-01'), IFNULL(d.last_auto_reply_at, '1970-01-01')), '1970-01-01')
+                 WHERE k.id = ?",
+                [$dropId, $keepId]
+            );
+            $this->softDelete($dropId);
+            $this->db->commit();
+        } catch (\Throwable $e) {
+            $this->db->rollBack();
+            throw $e;
+        }
+    }
 }

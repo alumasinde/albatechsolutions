@@ -21,7 +21,9 @@ final class View
         $debug = APP_DEBUG;
         $twig = new Environment(new FilesystemLoader(BASE_PATH . '/templates'), [
             'cache' => BASE_PATH . '/storage/cache/twig',
-            'auto_reload' => $debug,
+            // Always re-check template mtimes: one stat per template per request,
+            // and stale compiled templates can never 404 a route after a deploy.
+            'auto_reload' => true,
             'debug' => $debug,
             'strict_variables' => false,
             'autoescape' => 'html',

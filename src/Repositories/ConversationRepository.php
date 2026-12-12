@@ -24,8 +24,9 @@ final class ConversationRepository extends Repository
             $where[] = 'c.unread_count > 0';
         }
         if (!empty($filters['q'])) {
-            $where[] = '(ct.name LIKE ? OR ct.email LIKE ? OR ct.phone LIKE ? OR c.subject LIKE ?)';
-            array_push($params, ...array_fill(0, 4, '%' . $filters['q'] . '%'));
+            $where[] = '(ct.name LIKE ? OR ct.email LIKE ? OR ct.phone LIKE ? OR c.subject LIKE ?
+                OR EXISTS (SELECT 1 FROM messages mq WHERE mq.conversation_id = c.id AND mq.body LIKE ?))';
+            array_push($params, ...array_fill(0, 5, '%' . $filters['q'] . '%'));
         }
         $w = implode(' AND ', $where);
         $total = (int) $this->scalar("SELECT COUNT(*) FROM conversations c JOIN contacts ct ON ct.id = c.contact_id WHERE $w", $params);
