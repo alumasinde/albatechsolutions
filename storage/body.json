@@ -1,1 +1,0 @@
-{"object":"whatsapp_business_account","entry":[{"id":"123","changes":[{"value":{"messaging_product":"whatsapp","contacts":[{"profile":{"name":"Merge Test A (email)"},"wa_id":"254700888001"}],"messages":[{"from":"254700888001","id":"wamid.MERGE02","timestamp":"1797063170","type":"text","text":{"body":"same person again"}}]},"field":"messages"}]}]}
