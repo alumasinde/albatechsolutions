@@ -9,6 +9,21 @@
   <button class="btn-teal btn-sm">Search</button>
 </form>
 
+<details class="card p-4 mb-4">
+  <summary class="font-semibold cursor-pointer">＋ Add contact / message a new number</summary>
+  <form method="post" action="/admin/contacts" class="mt-4 grid sm:grid-cols-3 gap-3">
+    {{ csrf_field() }}
+    <div><label class="field-label" for="nc-name">Name</label><input id="nc-name" name="name" maxlength="150" class="field" placeholder="Jane Njeri"></div>
+    <div><label class="field-label" for="nc-phone">Phone</label><input id="nc-phone" name="phone" maxlength="30" class="field" placeholder="0792 159 806"></div>
+    <div><label class="field-label" for="nc-email">Email <span class="text-ink-300 font-normal">(optional)</span></label><input id="nc-email" name="email" type="email" maxlength="190" class="field" placeholder="jane@example.com"></div>
+    <div class="sm:col-span-3 flex gap-3 items-center text-sm text-ink-500">
+      <button class="btn-ghost btn-sm" formaction="/admin/contacts">Save contact</button>
+      <button class="btn-teal btn-sm" formaction="/admin/contacts/chat">WhatsApp chat →</button>
+      <span>Tip: enter just the number to start a WhatsApp chat — if it belongs to an existing contact, that chat opens.</span>
+    </div>
+  </form>
+</details>
+
 <div class="card overflow-hidden">
   {% if list.rows is empty %}
     <div class="p-10 text-center text-ink-500">

@@ -58,6 +58,8 @@ $router->get('/admin/inbox/unread.json', [Admin\InboxController::class, 'unreadC
 $router->get('/admin/inbox/{id}/tail.json', [Admin\InboxController::class, 'tail'], $auth);
 
 $router->get('/admin/contacts', [Admin\ContactController::class, 'index'], $auth);
+$router->post('/admin/contacts', [Admin\ContactController::class, 'store'], $auth);
+$router->post('/admin/contacts/chat', [Admin\ContactController::class, 'chat'], $auth);
 $router->post('/admin/contacts/{id}/whatsapp', [Admin\ContactController::class, 'whatsapp'], $auth);
 
 $router->get('/admin/saved-replies', [Admin\SavedReplyController::class, 'index'], $auth);
