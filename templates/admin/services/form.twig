@@ -19,6 +19,8 @@
       {{ ui.input('tagline', 'Small label above the name', v.tagline ?? '', e|merge({max: 120, help: 'e.g. "For most SMEs" or "Car hire · salons · clinics"'})) }}
       {{ ui.textarea('summary', 'Short summary (shown on cards)', v.summary ?? '', e|merge({required: true, max: 300, rows: 2})) }}
       {{ ui.textarea('features', 'Key features, one per line', v.features ?? '', e|merge({rows: 5, help: 'First 3 show on cards; all show on the service page.'})) }}
+      {{ ui.textarea('steps', 'How it works, one step per line', v.steps ?? '', e|merge({rows: 4, help: 'Format: <em>Short title: one sentence</em>. Shown as numbered steps on the service page.'})) }}
+      {{ ui.textarea('requirements', 'What the client needs, one per line', v.requirements ?? '', e|merge({rows: 4, help: 'Documents or details to send before you start. Shown as a checklist.'})) }}
       {{ ui.input('audience', 'Best for', v.audience ?? '', e|merge({max: 190})) }}
     </section>
 
@@ -38,6 +40,7 @@
     <section id="seo" class="card p-5 space-y-4">
       <div class="flex items-center justify-between"><h2 class="font-bold">SEO: get found on Google</h2><span class="text-xs text-ink-500">One keyword per page</span></div>
       {{ ui.input('focus_keyword', 'Focus keyword', v.focus_keyword ?? '', e|merge({max: 100, attrs: 'data-seo-kw', help: 'The exact phrase people search, e.g. <em>booking system Kenya</em>.'})) }}
+      {{ ui.input('h1', 'Page heading (H1)', v.h1 ?? '', e|merge({max: 150, help: 'The big heading on the page. Start with the focus keyword, e.g. <em>KRA Returns Filing in Nairobi: ...</em>. Leave blank to use the service name.'})) }}
       {{ ui.input('meta_title', 'SEO title', v.meta_title ?? '', e|merge({max: 70, attrs: 'data-seo-title', help: '30–60 characters. Start with the keyword.'})) }}
       {{ ui.textarea('meta_description', 'Meta description', v.meta_description ?? '', e|merge({max: 170, rows: 3, attrs: 'data-seo-desc', help: '120–160 characters. Include the keyword and a reason to click.'})) }}
       {{ ui.input('slug', 'URL slug', v.slug ?? '', e|merge({max: 160, attrs: 'data-seo-slug', help: 'Leave blank to generate from the name. Changing it on a live page breaks old links.'})) }}

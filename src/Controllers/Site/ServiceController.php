@@ -102,6 +102,19 @@ final class ServiceController extends Controller
         ]);
     }
 
+    /** Free tools linked to a service (config/service-links.php), hidden tools left out. */
+    private static function toolsFor(string $slug): array
+    {
+        $registry = ToolController::registry();
+        $out = [];
+        foreach ((require BASE_PATH . '/config/service-links.php')['service_tools'][$slug] ?? [] as $toolSlug) {
+            if (isset($registry[$toolSlug])) {
+                $out[] = $registry[$toolSlug] + ['slug' => $toolSlug];
+            }
+        }
+        return $out;
+    }
+
     public function show(string $slug): void
     {
         $repo = new ServiceRepository();
@@ -136,6 +149,7 @@ final class ServiceController extends Controller
             'media' => $media,
             'related' => $repo->related($service),
             'guides' => (new GuideRepository())->forService((int) $service['id']),
+            'tools' => self::toolsFor($service['slug']),
             'crumbs' => $crumbs,
         ]);
     }

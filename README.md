@@ -193,6 +193,10 @@ The code handles the technical side. Rankings then come from content, links and 
 | `/services/ecitizen-services` | eCitizen services |
 | `/services/start-a-business-in-kenya` | start a business in Kenya |
 
+**Homepage vs service pages.** The homepage targets the brand ("AlbaTech Solutions, Nairobi") and links down to each service page with keyword anchors ("KRA returns filing", "POS system in Kenya"...). It must not repeat a service page's exact phrase in its title or H1, or the two pages compete for the same search and neither ranks.
+
+**Full landing pages.** Each service page can have its own H1, a "How it works" list (`steps`, one per line as `Title: sentence`) and a "What you need" checklist (`requirements`), all editable in Admin → Services. All sixteen service pages ship with full copy in `database/seeds/service_pages.php`. On an existing site, `php bin/migrate.php up` applies it, but only to fields still holding the original seed text, so admin edits are kept. Free tools and service pages link to each other through `config/service-links.php`. After deploying, run `php bin/indexnow.php` so Bing and Yandex recrawl, and use **URL Inspection → Request indexing** in Search Console for the six pages.
+
 4. Grow each body past **300 words** (the admin SEO checklist shows which pages are short). Long-tail pages (e.g. "school website design Kenya", "salon booking system Nairobi") are the fastest wins, create them as new services.
 5. Add a case study for every client (screenshots auto-optimise) and link it to the matching service.
 6. Get listed on Clutch, DesignRush, BusinessList.co.ke and Google Business Profile; link your social profiles in Settings.

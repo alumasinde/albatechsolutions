@@ -46,16 +46,16 @@ BODY (paste into Body field):
   <li>About <strong>KES 950</strong> for fees (paid via M-Pesa on eCitizen)</li>
 </ul>
 
-<h2>Step 1: Do a name search</h2>
+<h2>Step 1: Shortlist your names</h2>
 <ol>
-  <li>Log into <strong>ecitizen.go.ke</strong> and open the <strong>Business Registration Service (BRS)</strong> dashboard.</li>
-  <li>Choose <strong>Name Search</strong>, enter your proposed name and pay the search fee (about KES 150).</li>
-  <li>Results usually come within a day. If the name is approved, it's reserved for you; if rejected (too similar to an existing name or contains restricted words like "Kenya", "Trust", "Bank"), try the next name on your list.</li>
+  <li>Log into <strong>ecitizen.go.ke</strong> and open the <strong>Business Registration Service (BRS)</strong>.</li>
+  <li>Choose <strong>Make Application</strong>, then <strong>Registration of a Business Name</strong>. On the current BRS system you list your preferred names inside the application and BRS approves one. The BRS fee schedule shows no separate name reservation fee.</li>
+  <li>Before you apply, drop any name that is too similar to an existing business or contains restricted words like "Kenya", "Trust" or "Bank". These are the most common reasons a name is turned down.</li>
 </ol>
 <p><strong>Tip:</strong> names must be unique but also describe a real business. Pure brand names pass more easily than generic ones like "Best Electronics Kenya".</p>
 
 <h2>Step 2: Fill in the registration application</h2>
-<p>With an approved name, go back to BRS and select <strong>Business Name Registration</strong>. You'll fill in:</p>
+<p>In the same application you'll fill in:</p>
 <ul>
   <li>Nature of business (a short description, keep it broad enough to cover what you might do later)</li>
   <li>Principal place of business (county, town, building/road)</li>
@@ -65,14 +65,14 @@ BODY (paste into Body field):
 <p>Review everything twice, a typo in your ID number or name is the most common reason applications bounce back for amendment.</p>
 
 <h2>Step 3: Pay and submit</h2>
-<p>The registration fee is <strong>around KES 800</strong> (plus the earlier name search fee, budget roughly KES 950 total). Pay via M-Pesa or card right inside eCitizen and submit the application.</p>
+<p>The government fee on the BRS fee schedule is <strong>KES 950</strong> to register a business name. Pay via M-Pesa or card right inside eCitizen and submit the application.</p>
 
 <h2>Step 4: Download your certificate</h2>
-<p>Approval typically takes <strong>3–7 working days</strong>. Once approved, your <strong>Certificate of Registration</strong> appears on your eCitizen dashboard, download and print it. Banks, KRA and M-Pesa agents will all ask for a copy.</p>
+<p>BRS lists <strong>one day</strong> to register a business name once the application is complete. Allow a few working days if it comes back for corrections. Once approved, your <strong>Certificate of Registration</strong> appears on your eCitizen dashboard, download and print it. Banks, KRA and M-Pesa agents will all ask for a copy.</p>
 
 <h2>After registration: the four things to do next</h2>
 <ol>
-  <li><strong>KRA PIN for the business</strong>, apply on iTax; it's free and needed for tax filings.</li>
+  <li><strong>KRA tax obligations</strong>: a sole proprietor uses their own personal KRA PIN, so add the business obligations (such as turnover tax) to it on iTax. Partnerships register a PIN of their own.</li>
   <li><strong>Open a business bank account or M-Pesa till</strong>, keep business money separate from personal.</li>
   <li><strong>Check if you need a county business permit</strong>, most physical businesses need a Single Business Permit from their county (costs vary, roughly KES 3,000–10,000/year).</li>
   <li><strong>eTIMS registration</strong>, required for issuing invoices/receipts. See our <a href="/services/etims-registration">eTIMS registration service</a> if you'd rather have it done for you.</li>

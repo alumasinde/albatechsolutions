@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Controllers\Site;
 
 use App\Controllers\Controller;
+use App\Repositories\ServiceRepository;
 use App\Services\SeoService;
 use App\Core\View;
 use App\Tools\Energy\RunningCost;
@@ -90,6 +91,20 @@ final class ToolController extends Controller
             ($t['group'] === $group ? $same[] = $t : $other[] = $t);
         }
         return array_slice([...$same, ...$other], 0, $limit);
+    }
+
+    /**
+     * The paid service offered at the foot of a tool (config/service-links.php),
+     * or null when the tool has none or the service is unpublished.
+     */
+    private static function service(string $slug): ?array
+    {
+        $link = (require BASE_PATH . '/config/service-links.php')['tool_service'][$slug] ?? null;
+        if (!$link) {
+            return null;
+        }
+        $service = (new ServiceRepository())->findPublishedBySlug($link['service']);
+        return $service ? $service + ['pitch' => $link['pitch']] : null;
     }
 
     /** Render the ?partial=1 result fragment for live recalculation. */
@@ -181,6 +196,7 @@ final class ToolController extends Controller
             'exampleEmployer' => $calc->employerCost(100000, $todayRules),
             'zeroThreshold' => self::zeroBand($proposals['zero-paye']['paye']['bands'] ?? []),
             'related' => self::related('paye-calculator'),
+            'service' => self::service('paye-calculator'),
             'seo' => $this->toolSeo('paye-calculator', 'PAYE Calculator Kenya 2026: Gross to Net Salary', 'Free PAYE calculator for Kenya: gross salary to net pay with NSSF, SHIF, Housing Levy and PAYE bands, the February 2026 NSSF limits, and your saving under the Zero-PAYE Bill.', 'PAYE calculator'),
         ]);
     }
@@ -223,6 +239,7 @@ final class ToolController extends Controller
             'proposedRules' => $proposedRules,
             'zeroThreshold' => self::zeroBand($proposedRules['paye']['bands']),
             'related' => self::related('zero-paye-calculator'),
+            'service' => self::service('zero-paye-calculator'),
             'seo' => $this->toolSeo('zero-paye-calculator', 'Zero-PAYE Calculator: Your Take-Home Under the Bill', 'How much more would you take home if pay up to KES 32,333 became PAYE-free? Enter your salary and compare today\'s payslip with the proposed Zero-PAYE Bill.', 'Zero-PAYE calculator'),
         ]);
     }
@@ -264,6 +281,7 @@ final class ToolController extends Controller
             ],
             'example' => $tariff->lookup(5000),
             'related' => self::related('mpesa-charges'),
+            'service' => self::service('mpesa-charges'),
             'seo' => $this->toolSeo('mpesa-charges', 'M-Pesa Charges 2026: Send & Withdrawal Fee Calculator', 'Current M-Pesa charges: enter an amount and see the exact fee to send money or withdraw at an agent or ATM, with the full Safaricom tariff table.', 'M-Pesa charges'),
         ]);
     }
@@ -291,6 +309,7 @@ final class ToolController extends Controller
             'bands' => $calc->bands(),
             'example' => ['amount' => 3000, 'fee' => $calc->dailyFee(3000), 'yearly' => $calc->dailyFee(3000) * 365 / 3000 * 100],
             'related' => self::related('fuliza-calculator'),
+            'service' => self::service('fuliza-calculator'),
             'seo' => $this->toolSeo('fuliza-calculator', 'Fuliza Charges Calculator 2026: Daily Fees & True Cost', 'Fuliza calculator: enter the amount and days until you repay to see the 1% access fee, daily charges, excise duty and the yearly interest rate Fuliza works out to.', 'Fuliza calculator'),
         ]);
     }
@@ -320,6 +339,7 @@ final class ToolController extends Controller
         }
         $this->view('site/tools/kra-penalty.twig', $data + [
             'related' => self::related('kra-penalty-calculator'),
+            'service' => self::service('kra-penalty-calculator'),
             'seo' => $this->toolSeo('kra-penalty-calculator', 'KRA Penalty Calculator: Late Filing, Interest & Amnesty', 'Work out KRA late filing and late payment penalties plus 1% monthly interest for income tax, PAYE, VAT, MRI and TOT, and how much the 2026 tax amnesty waives.', 'KRA penalty calculator'),
         ]);
     }
@@ -349,6 +369,7 @@ final class ToolController extends Controller
         }
         $this->view('site/tools/vat.twig', $data + [
             'related' => self::related('vat-calculator'),
+            'service' => self::service('vat-calculator'),
             'seo' => $this->toolSeo('vat-calculator', 'VAT Calculator Kenya (16%) + Withholding Tax', 'Add or remove 16% VAT in one click, then see 2% withholding VAT and withholding tax on professional fees, rent or contracts, and the cash you will actually receive.', 'VAT calculator'),
         ]);
     }
@@ -378,6 +399,7 @@ final class ToolController extends Controller
         }
         $this->view('site/tools/kuccps.twig', $data + [
             'related' => self::related('kuccps-cluster-points-calculator'),
+            'service' => self::service('kuccps-cluster-points-calculator'),
             'seo' => $this->toolSeo('kuccps-cluster-points-calculator', 'KUCCPS Cluster Points Calculator (KCSE 2026)', 'Calculate your KUCCPS weighted cluster points from KCSE grades: pick your four cluster subject grades and your aggregate, and see the exact points KUCCPS compares with cut-offs.', 'KUCCPS cluster points', 'EducationalApplication'),
         ]);
     }
@@ -413,6 +435,7 @@ final class ToolController extends Controller
         }
         $this->view('site/tools/ev-vs-petrol.twig', $data + [
             'related' => self::related('ev-vs-petrol-calculator'),
+            'service' => self::service('ev-vs-petrol-calculator'),
             'seo' => $this->toolSeo('ev-vs-petrol-calculator', 'Electric vs Petrol Cost Calculator Kenya (Boda & Car)', 'Is an electric boda boda or car cheaper to run in Kenya? Compare cost per km, per month and per year using current EPRA pump prices and Kenya Power e-mobility tariffs.', 'EV vs petrol calculator'),
         ]);
     }
@@ -475,6 +498,7 @@ final class ToolController extends Controller
             'priceMin' => $prices ? min($prices) : 0,
             'priceMax' => $prices ? max($prices) : 0,
             'related' => self::related('website-cost-calculator'),
+            'service' => self::service('website-cost-calculator'),
             'seo' => $this->toolSeo('website-cost-calculator', 'Website Cost Calculator Kenya: Instant Estimate', 'How much does a website cost in Kenya? Pick a site type and add-ons for an instant estimate in KES: landing pages, business sites and M-Pesa online shops.', 'Website cost calculator', 'BusinessApplication'),
         ]);
     }
@@ -502,6 +526,7 @@ final class ToolController extends Controller
             'rawPhone' => $raw, 'message' => $message, 'phone' => $phone, 'link' => $link,
             'invalid' => $raw !== '' && $phone === null,
             'related' => self::related('whatsapp-link-generator'),
+            'service' => self::service('whatsapp-link-generator'),
             'seo' => $this->toolSeo('whatsapp-link-generator', 'WhatsApp Link Generator: wa.me Links & QR Codes', 'Create a click-to-chat WhatsApp link with a prefilled message, plus a downloadable QR code: free, for Kenyan businesses.', 'WhatsApp link generator', 'UtilitiesApplication'),
         ]);
     }

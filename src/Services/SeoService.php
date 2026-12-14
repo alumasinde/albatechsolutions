@@ -21,7 +21,8 @@ final class SeoService
     public function page(string $path, ?string $title = null, ?string $description = null, array $schema = [], ?string $image = null, string $type = 'website'): array
     {
         $siteName = (string) $this->settings->get('site_name');
-        $fullTitle = $title ? (mb_strlen($title) <= 50 ? "$title | $siteName" : $title) : (string) $this->settings->get('default_meta_title');
+        // Brand suffix only when it still fits in the ~60 characters Google shows
+        $fullTitle = $title ? (mb_strlen("$title | $siteName") <= 60 ? "$title | $siteName" : $title) : (string) $this->settings->get('default_meta_title');
         $image = $image ?: (string) $this->settings->get('og_image');
         return [
             'title' => $fullTitle,
@@ -158,6 +159,8 @@ final class SeoService
         return [
             ['ok' => $kw !== '', 'label' => 'Focus keyword set'],
             ['ok' => $has($title), 'label' => 'Keyword in SEO title'],
+            // without a custom H1 the page shows the name with the focus keyword under it
+            ['ok' => $has((string) (($s['h1'] ?? '') ?: (($s['name'] ?? '') . ' ' . ($s['focus_keyword'] ?? '')))), 'label' => 'Keyword in the page heading (H1)'],
             ['ok' => mb_strlen($title) >= 30 && mb_strlen($title) <= 60, 'label' => 'SEO title 30–60 characters (' . mb_strlen($title) . ')'],
             ['ok' => $has($desc), 'label' => 'Keyword in meta description'],
             ['ok' => mb_strlen($desc) >= 120 && mb_strlen($desc) <= 160, 'label' => 'Meta description 120–160 characters (' . mb_strlen($desc) . ')'],

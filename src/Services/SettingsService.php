@@ -38,7 +38,7 @@ final class SettingsService
         'business_hours' => 'Mon–Sat, 8:00am – 7:00pm',
         'show_prices' => '1',
         'quote_label' => 'Get a free quote',
-        'default_meta_title' => 'Web Design, Business Systems & KRA Services | AlbaTech',
+        'default_meta_title' => 'AlbaTech Solutions: Digital Services Company in Nairobi',
         'default_meta_description' => 'Website design that brings enquiries, booking, rental and POS systems with M-Pesa, and fixed-fee KRA, eTIMS and business registration help. Nairobi-based.',
         'og_image' => 'assets/brand/og-cover.png',
         'google_site_verification' => '',

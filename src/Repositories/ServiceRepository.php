@@ -7,7 +7,7 @@ final class ServiceRepository extends Repository
 {
     protected string $table = 'services';
     protected array $fillable = [
-        'category', 'name', 'slug', 'tagline', 'summary', 'body', 'features', 'audience', 'price_from', 'price_compare',
+        'category', 'name', 'h1', 'slug', 'tagline', 'summary', 'body', 'features', 'steps', 'requirements', 'audience', 'price_from', 'price_compare',
         'price_suffix', 'price_label', 'quote_only', 'timeline', 'badge', 'cta_label', 'wa_message', 'icon', 'image_id',
         'meta_title', 'meta_description', 'focus_keyword', 'sort_order', 'is_featured', 'is_published',
     ];

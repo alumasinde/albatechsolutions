@@ -1,3 +1,19 @@
+{% import 'site/partials/icons.twig' as icon %}
+{% if service is defined and service %}
+<section class="wrap pb-10 max-w-5xl" aria-labelledby="done-for-you">
+  <div class="rounded-2xl bg-ink text-white p-6 md:p-8 grid md:grid-cols-12 gap-6 items-center">
+    <div class="md:col-span-8">
+      <p class="text-sm font-bold uppercase tracking-widest text-amber">Rather have it done for you?</p>
+      <h2 id="done-for-you" class="mt-2 text-xl md:text-2xl font-bold"><a href="/services/{{ service.slug }}" class="hover:underline">{{ service.name }}</a></h2>
+      <p class="mt-2 text-white/80">{{ service.pitch }}</p>
+    </div>
+    <div class="md:col-span-4 flex flex-col gap-2">
+      <a href="/services/{{ service.slug }}" class="btn-amber" data-track="tool_to_service_{{ service.slug }}">View the service{% if price_visible(service) %} · from {{ service.price_from|kes }}{% endif %}</a>
+      <a href="{{ wa_link(service.wa_message ?: 'Hi AlbaTech, I am interested in ' ~ service.name) }}" class="btn-ghost-light btn-sm" rel="noopener" data-track="tool_wa_{{ service.slug }}">{{ icon.wa() }} Ask on WhatsApp</a>
+    </div>
+  </div>
+</section>
+{% endif %}
 {% if related is defined and related %}
 <section class="wrap pb-16 max-w-5xl" aria-labelledby="related-tools">
   <h2 id="related-tools" class="text-xl font-bold">More free tools</h2>

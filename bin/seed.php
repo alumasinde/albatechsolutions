@@ -63,7 +63,13 @@ echo "Settings: ok\n";
 
 // ---- Services ----
 $services = require BASE_PATH . '/database/seeds/services.php';
-$columns = ['category', 'name', 'slug', 'tagline', 'summary', 'body', 'features', 'audience', 'price_from', 'price_compare', 'price_suffix', 'price_label', 'timeline', 'badge', 'cta_label', 'wa_message', 'icon', 'meta_title', 'meta_description', 'focus_keyword', 'sort_order', 'is_featured'];
+// Full landing-page copy (H1, steps, requirements, long body) for the priority pages
+$pages = require BASE_PATH . '/database/seeds/service_pages.php';
+foreach ($services as &$s) {
+    $s = array_merge($s, $pages[$s['slug']] ?? []);
+}
+unset($s);
+$columns = ['category', 'name', 'h1', 'slug', 'tagline', 'summary', 'body', 'features', 'steps', 'requirements', 'audience', 'price_from', 'price_compare', 'price_suffix', 'price_label', 'timeline', 'badge', 'cta_label', 'wa_message', 'icon', 'meta_title', 'meta_description', 'focus_keyword', 'sort_order', 'is_featured'];
 $sql = 'INSERT IGNORE INTO services (' . implode(',', $columns) . ') VALUES (' . implode(',', array_fill(0, count($columns), '?')) . ')';
 $st = $db->prepare($sql);
 $added = 0;

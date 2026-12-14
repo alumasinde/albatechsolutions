@@ -16,6 +16,7 @@ final class ServiceAdminController extends Controller
     private const RULES = [
         'category' => 'required|in:website,system,compliance,bundle,addon',
         'name' => 'required|max:150',
+        'h1' => 'max:150',
         'slug' => 'slug|max:160',
         'summary' => 'required|max:300',
         'meta_title' => 'max:70',
