@@ -1,0 +1,9 @@
+{# Shared tool header. Expects: crumb, slug, h1, intro #}
+<section class="bg-ink text-white">
+  <div class="wrap py-12 md:py-16 max-w-4xl">
+    {% include 'site/partials/breadcrumbs.twig' with {crumbs: {'Home': '/', 'Free tools': '/tools', (crumb): '/tools/' ~ slug}} %}
+    <p class="mt-6 text-sm font-bold uppercase tracking-widest text-amber">Free tool</p>
+    <h1 class="mt-2 text-3xl md:text-[2.75rem] font-bold leading-tight">{{ h1 }}</h1>
+    <p class="mt-4 text-white/80 text-[17px]">{{ intro }}</p>
+  </div>
+</section>

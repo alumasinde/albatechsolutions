@@ -1,0 +1,27 @@
+{% macro m(v) %}KES {{ v|number_format(2) }}{% endmacro %}
+{% import _self as ui %}
+{% if result %}
+  <div class="rounded-2xl bg-ink text-white p-5 mb-5">
+    <p class="text-sm uppercase tracking-widest font-bold text-white/60">{{ result.mode == 'remove' ? 'Price before VAT' : 'Invoice total incl. VAT' }}</p>
+    <p class="text-4xl font-bold mt-1 text-amber">{{ ui.m(result.mode == 'remove' ? result.net : result.gross) }}</p>
+    <p class="text-sm text-white/70 mt-1">VAT: {{ ui.m(result.vat) }}{% if not result.vatable %} (not VAT-registered){% endif %}</p>
+  </div>
+  <div class="card overflow-hidden">
+    <table class="w-full text-sm"><tbody>
+      <tr class="border-b border-line"><td class="px-4 py-2.5 text-ink-600">Amount before VAT</td><td class="px-4 py-2.5 text-right font-semibold">{{ ui.m(result.net) }}</td></tr>
+      <tr class="border-b border-line"><td class="px-4 py-2.5 text-ink-600">VAT {{ result.vatable ? '16%' : '(none)' }}</td><td class="px-4 py-2.5 text-right">{{ ui.m(result.vat) }}</td></tr>
+      <tr class="border-b border-line bg-mist"><td class="px-4 py-2.5 font-semibold">Invoice total</td><td class="px-4 py-2.5 text-right font-semibold">{{ ui.m(result.gross) }}</td></tr>
+      {% if result.withholding_vat > 0 %}<tr class="border-b border-line"><td class="px-4 py-2.5 text-ink-600">Withholding VAT 2% (kept by client)</td><td class="px-4 py-2.5 text-right text-red-700">− {{ ui.m(result.withholding_vat) }}</td></tr>{% endif %}
+      {% if result.wht > 0 %}<tr class="border-b border-line"><td class="px-4 py-2.5 text-ink-600">Withholding tax {{ (result.wht_rate * 100)|round(1) }}% (kept by client)</td><td class="px-4 py-2.5 text-right text-red-700">− {{ ui.m(result.wht) }}</td></tr>{% endif %}
+      <tr><td class="px-4 py-3 font-bold">Cash you receive</td><td class="px-4 py-3 text-right font-bold text-teal-700">{{ ui.m(result.cash_received) }}</td></tr>
+    </tbody></table>
+  </div>
+  {% if result.vatable %}
+  <p class="mt-4 text-sm text-ink-600">On your VAT return you still declare {{ ui.m(result.vat) }} output VAT{% if result.withholding_vat > 0 %} and claim the {{ ui.m(result.withholding_vat) }} withheld as a credit, so {{ ui.m(result.vat_to_remit) }} is left to pay{% endif %}{% if result.wht > 0 %}. The withholding tax offsets your income tax for the year{% endif %}.</p>
+  {% endif %}
+{% else %}
+  <div class="rounded-2xl border-2 border-dashed border-line p-10 text-center text-ink-400">
+    <p class="text-lg font-semibold text-ink-500">Enter an amount</p>
+    <p class="text-sm mt-1">VAT, withholding and the cash you receive appear here.</p>
+  </div>
+{% endif %}

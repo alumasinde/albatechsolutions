@@ -1,0 +1,79 @@
+{% extends 'site/layout.twig' %}
+{% import 'site/partials/icons.twig' as icon %}
+{% import 'site/tools/_macros.twig' as tm %}
+{% block content %}
+{% include 'site/tools/_hero.twig' with {crumb: 'KRA penalty calculator', slug: 'kra-penalty-calculator', h1: 'KRA Penalty & Interest Calculator (with 2026 Amnesty)', intro: 'Missed a KRA deadline? Pick the tax, enter what you owe and the due date, and see the late filing penalty, late payment penalty and 1% monthly interest, plus how much the tax amnesty can wipe off.'} %}
+
+<section class="wrap py-10 md:py-14 grid lg:grid-cols-12 gap-10">
+  <div class="lg:col-span-5">
+    <form method="get" action="/tools/kra-penalty-calculator" data-live-form="[data-kra-result]" class="card p-5 space-y-4 lg:sticky lg:top-24">
+      <div>
+        <label for="kra-type" class="field-label">Tax</label>
+        <select id="kra-type" name="type" class="field">
+          {% for key, t in types %}<option value="{{ key }}" {{ key == type ? 'selected' }}>{{ t.label }}</option>{% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="kra-tax" class="field-label">Tax due (KES) <span class="text-ink-400 font-normal">0 for a nil return</span></label>
+        <input id="kra-tax" name="tax" type="text" inputmode="decimal" value="{{ tax ? tax|round(2) : '' }}" placeholder="e.g. 25000" class="field text-lg font-semibold">
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label for="kra-due" class="field-label">Was due on</label>
+          <input id="kra-due" name="due" type="date" value="{{ due }}" class="field">
+        </div>
+        <div>
+          <label for="kra-paid" class="field-label">Paid / filed on</label>
+          <input id="kra-paid" name="paid" type="date" value="{{ paid }}" class="field">
+        </div>
+      </div>
+      <fieldset>
+        <legend class="field-label">The return itself was</legend>
+        <div class="mt-1 grid grid-cols-2 gap-2 text-sm">
+          <label data-check-label class="rounded-xl border border-line p-2.5 cursor-pointer"><input type="radio" name="filed" value="late" {{ filedLate ? 'checked' }}> Filed late / not yet</label>
+          <label data-check-label class="rounded-xl border border-line p-2.5 cursor-pointer"><input type="radio" name="filed" value="ontime" {{ not filedLate ? 'checked' }}> Filed on time, paid late</label>
+        </div>
+      </fieldset>
+      <button class="btn-teal w-full py-3">Calculate</button>
+      <p class="text-xs text-ink-400 text-center">Individual returns are due 30 June (30 April from 2027 returns). PAYE, VAT, MRI and TOT are due on the 20th of the next month.</p>
+    </form>
+  </div>
+  <div class="lg:col-span-7" data-kra-result aria-live="polite">
+    {% include 'site/tools/_kra_penalty_result.twig' %}
+  </div>
+</section>
+
+<section class="wrap pb-16 max-w-4xl prose-atk">
+  <h2>KRA penalties at a glance</h2>
+  {% set late = tm.pct(config.payment_rate) ~ ' + ' ~ tm.pct(config.interest_monthly) ~ ' interest a month' %}
+  <table>
+    <tr><th>Tax</th><th>Late filing</th><th>Late payment</th></tr>
+    {% for ty in types %}
+    <tr><td>{{ ty.label }}</td><td>{% if ty.filing_per_month ?? null %}KES {{ ty.filing_per_month|number_format }} per month late{% else %}{{ tm.pct(ty.filing_rate) }} of tax due or KES {{ ty.filing_min|number_format }}, whichever is higher{% endif %}</td><td>{{ late }}</td></tr>
+    {% endfor %}
+  </table>
+  <p>Interest is charged at {{ tm.pct(config.interest_monthly) }} per month <em>or part of a month</em>, so paying one day into a new month costs a full extra month of interest.</p>
+  {% if 'now'|date('Y-m-d') <= config.amnesty.pay_by %}
+  <h2>The tax amnesty: deadline {{ config.amnesty.pay_by|date('j F Y') }}</h2>
+  <p>Penalties and interest on tax owed for periods up to <strong>{{ config.amnesty.periods_up_to|date('j F Y') }}</strong> are waived, as long as you pay the principal tax by <strong>{{ config.amnesty.pay_by|date('j F Y') }}</strong>. Apply for the waiver on iTax after paying. Later periods are not covered.</p>
+  {% endif %}
+  <h2>Common questions</h2>
+  <h3>What is the penalty for not filing a nil return?</h3>
+  <p>KES {{ types.income_individual.filing_min|number_format }} for each year you missed as an individual, even when you owed nothing. Companies pay KES {{ types.income_company.filing_min|number_format }} per missed return. Filing the nil return stops it growing.</p>
+  <h3>Can I ask KRA to waive a penalty?</h3>
+  <p>Yes. Outside the amnesty you can apply on iTax for a waiver of penalties and interest with a good reason (illness, system errors and so on). KRA decides case by case.</p>
+  <h3>How do I check penalties on my PIN?</h3>
+  <p>Log in to iTax, open <em>My Ledger</em> and look for penalty and interest entries. Use this calculator to check the figures before you pay.</p>
+</section>
+
+<section class="wrap pb-16 max-w-4xl">
+  <div class="rounded-2xl bg-teal text-white p-6 md:p-8 flex flex-col md:flex-row md:items-center gap-6">
+    <div class="flex-1">
+      <p class="font-display font-bold text-xl">Behind on KRA returns?</p>
+      <p class="mt-2 text-white/85 text-sm">We file late and nil returns, apply for amnesty and penalty waivers, and keep your PIN compliant so you can get your Tax Compliance Certificate.</p>
+    </div>
+    <a href="{{ wa_link('Hi AlbaTech, I used your KRA penalty calculator, I need help clearing KRA penalties.') }}" class="btn-amber shrink-0" rel="noopener" data-track="wa_kra_penalty_tool">{{ icon.wa() }} Talk to us on WhatsApp</a>
+  </div>
+</section>
+{% include 'site/tools/_related.twig' %}
+{% endblock %}

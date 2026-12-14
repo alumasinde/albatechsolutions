@@ -247,3 +247,7 @@ Before going live:
 | Support agent | Inbox only |
 
 Permissions live in the `permissions` / `role_permissions` tables, so you can add roles without code changes.
+
+## Free tools: rates and listings (Admin → Tools & rates)
+
+The calculators under `/tools` read their rates from `config/*.php` (`paye-rates`, `paye-proposals`, `mpesa-rates`, `fuliza-rates`, `kra-penalties`, `energy-prices`, `website-cost`) and the Tools page listing from `config/tools.php`. Admin → **Tools & rates** edits any of these without touching code: a save stores an override in the `tool_data` table (run `php bin/migrate.php up` once), and "Reset to built-in values" goes back to the file. New PAYE rules (e.g. if the Zero-PAYE Bill passes) are added with "Add a new ruleset" and an effective date. Adding a brand-new calculator still needs code: a line in `config/tools.php`, a route, a `ToolController` action and its templates.

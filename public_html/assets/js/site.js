@@ -1,4 +1,4 @@
-/* AlbaTech site, ~2 KB, no dependencies */
+/* AlbaTech site, no dependencies */
 (() => {
   'use strict';
 
@@ -123,6 +123,20 @@
       queue();
     });
     payeForm.addEventListener('submit', e => { e.preventDefault(); recalc(); });
+  }
+
+  // EV calculator: switching vehicle swaps in that vehicle's typical figures.
+  const evForm = document.querySelector('[data-ev-form]');
+  if (evForm) {
+    const sel = evForm.querySelector('[data-ev-presets]');
+    let presets = {}; try { presets = JSON.parse(sel.dataset.evPresets || '{}'); } catch (e) {}
+    sel.addEventListener('change', () => {
+      const p = presets[sel.value];
+      if (!p) return;
+      evForm.elements.km_per_day.value = p.km_per_day;
+      evForm.elements.km_per_litre.value = p.km_per_litre;
+      evForm.elements.kwh_per_km.value = p.kwh_per_km;
+    });
   }
 
   // Generic GET-tool live recalc: any form[data-live-form] swaps its

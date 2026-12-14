@@ -68,6 +68,13 @@
   </div>
   {% endif %}
 
+  {% if proposal and proposal.gain > 0.5 %}
+  <a href="/tools/zero-paye-calculator?gross={{ result.gross|round }}" class="mt-5 block rounded-2xl border-2 border-amber bg-amber-50 p-4 hover:shadow transition">
+    <p class="text-sm font-bold">Zero-PAYE Bill: +{{ ui.m(proposal.gain) }} a month</p>
+    <p class="text-sm text-ink-600 mt-0.5">If the proposal to make pay up to KES 32,333 tax-free passes, this payslip would take home {{ ui.m(proposal.net) }}. Not law yet. See the full comparison →</p>
+  </a>
+  {% endif %}
+
   <p class="mt-4 text-xs text-ink-400">Rules: {{ rules.label }} (effective {{ rules.effective_from|date('j F Y') }}). Indicative only, your payslip may differ for overtime, arrears, relief claims or custom pension schemes.</p>
 {% else %}
   <div class="rounded-2xl border-2 border-dashed border-line p-10 text-center text-ink-400">

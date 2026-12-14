@@ -1,0 +1,21 @@
+{% extends 'admin/layout.twig' %}
+{% import 'admin/macros.twig' as ui %}
+{% block title %}Tools & rates{% endblock %}
+{% block content %}
+{{ ui.page_header('Tools & rates', 'Update the rates, prices and listings behind the free tools on the website. Changes go live as soon as you save.') }}
+<div class="card divide-y divide-line">
+  {% for r in rows %}
+  <a href="/admin/tools/{{ r.key }}" class="flex items-center gap-4 p-4 hover:bg-mist">
+    <div class="flex-1">
+      <p class="font-semibold">{{ r.title }}</p>
+      <p class="text-xs text-ink-500 mt-0.5">
+        {% if r.overridden %}Edited {{ r.meta.updated_at|date('j M Y, H:i') }}{% if r.meta.updated_by %} by {{ r.meta.updated_by }}{% endif %}{% else %}Built-in values · last changed {{ r.modified ? r.modified|date('j M Y') : '-' }}{% endif %}
+      </p>
+    </div>
+    {% if r.overridden %}<span class="text-xs font-semibold text-teal-700">Edited</span>{% endif %}
+    <span class="text-ink-300" aria-hidden="true">→</span>
+  </a>
+  {% endfor %}
+</div>
+<p class="mt-4 text-sm text-ink-500">Rates that change often: fuel prices (EPRA, every 14th), M-Pesa and Fuliza tariffs (when Safaricom announces), PAYE rules (Finance Acts, usually from 1 July), and the KRA amnesty dates.</p>
+{% endblock %}

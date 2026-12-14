@@ -1,0 +1,59 @@
+{% extends 'site/layout.twig' %}
+{% import 'site/partials/icons.twig' as icon %}
+{% block content %}
+{% include 'site/tools/_hero.twig' with {crumb: 'VAT calculator', slug: 'vat-calculator', h1: 'VAT Calculator Kenya: Add or Remove 16% VAT', intro: 'Add 16% VAT to a price or pull it out of a VAT-inclusive total. If your client is a withholding agent, see the 2% withholding VAT and withholding tax they will deduct, and the cash that will actually reach you.'} %}
+
+<section class="wrap py-10 md:py-14 grid lg:grid-cols-12 gap-10">
+  <div class="lg:col-span-5">
+    <form method="get" action="/tools/vat-calculator" data-live-form="[data-vat-result]" class="card p-5 space-y-4 lg:sticky lg:top-24">
+      <div class="grid grid-cols-2 gap-2 text-sm">
+        <label data-check-label class="rounded-xl border border-line p-2.5 cursor-pointer text-center font-semibold"><input type="radio" name="mode" value="add" class="sr-only" {{ mode == 'add' ? 'checked' }}>Add VAT</label>
+        <label data-check-label class="rounded-xl border border-line p-2.5 cursor-pointer text-center font-semibold"><input type="radio" name="mode" value="remove" class="sr-only" {{ mode == 'remove' ? 'checked' }}>Remove VAT</label>
+      </div>
+      <div>
+        <label for="vat-amount" class="field-label">Amount (KES)</label>
+        <input id="vat-amount" name="amount" type="text" inputmode="decimal" value="{{ amount ? amount|round(2) : '' }}" placeholder="e.g. 50000" class="field text-lg font-semibold">
+      </div>
+      <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="vatable" value="1" {{ vatable ? 'checked' }}> Charge VAT (I am VAT-registered)</label>
+      <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="wvat" value="1" {{ wvat ? 'checked' }}> Client withholds 2% VAT (government, large companies)</label>
+      <div>
+        <label for="vat-wht" class="field-label">Withholding income tax</label>
+        <select id="vat-wht" name="wht" class="field">
+          {% for key, t in whtTypes %}<option value="{{ key }}" {{ key == wht ? 'selected' }}>{{ t.label }}</option>{% endfor %}
+        </select>
+      </div>
+      <button class="btn-teal w-full py-3">Calculate</button>
+      <p class="text-xs text-ink-400 text-center">Resident rates. Free, nothing you type is stored.</p>
+    </form>
+  </div>
+  <div class="lg:col-span-7" data-vat-result aria-live="polite">
+    {% include 'site/tools/_vat_result.twig' %}
+  </div>
+</section>
+
+<section class="wrap pb-16 max-w-4xl prose-atk">
+  <h2>How to calculate VAT in Kenya</h2>
+  <p>The standard VAT rate is <strong>16%</strong>. To add it, multiply the price by 1.16. To remove it from a VAT-inclusive total, divide by 1.16: KES 11,600 ÷ 1.16 = KES 10,000 before VAT, so the VAT is KES 1,600.</p>
+  <h2>What is withholding VAT?</h2>
+  <p>Government bodies and KRA-appointed withholding agents keep <strong>2% of the taxable value</strong> (the amount before VAT) and pay it straight to KRA on your behalf. You still declare the full 16% in your VAT return and claim the 2% as a credit, so it is not an extra tax, but it does reduce the cash you receive on the invoice.</p>
+  <h2>Withholding tax rates (residents)</h2>
+  <table>
+    <tr><th>Payment</th><th>Rate</th></tr>
+    {% for k, w in whtTypes|filter((w, k) => k != 'none') %}<tr><td>{{ w.label|split(' (')|first }}</td><td>{{ (w.rate * 100)|round(1) }}%</td></tr>{% endfor %}
+  </table>
+  <p>Withholding tax is worked out on the amount before VAT. Keep the certificates from iTax: they offset your income tax at year end.</p>
+  <h2>Every VAT invoice must go through eTIMS</h2>
+  <p>Since 2024 KRA only accepts expenses and input VAT backed by an eTIMS invoice. If you are still writing invoices by hand or in Excel, you are losing deductions.</p>
+</section>
+
+<section class="wrap pb-16 max-w-4xl">
+  <div class="rounded-2xl bg-teal text-white p-6 md:p-8 flex flex-col md:flex-row md:items-center gap-6">
+    <div class="flex-1">
+      <p class="font-display font-bold text-xl">Need eTIMS invoicing or VAT filing?</p>
+      <p class="mt-2 text-white/85 text-sm">We register businesses on eTIMS, set up invoicing that calculates VAT for you, and file monthly VAT returns.</p>
+    </div>
+    <a href="{{ wa_link('Hi AlbaTech, I used your VAT calculator, I need help with eTIMS / VAT.') }}" class="btn-amber shrink-0" rel="noopener" data-track="wa_vat_tool">{{ icon.wa() }} Talk to us on WhatsApp</a>
+  </div>
+</section>
+{% include 'site/tools/_related.twig' %}
+{% endblock %}

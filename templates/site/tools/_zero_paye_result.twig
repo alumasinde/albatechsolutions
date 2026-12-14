@@ -1,0 +1,30 @@
+{% macro m(v) %}KES {{ v|number_format(2) }}{% endmacro %}
+{% import _self as ui %}
+{% if now and then %}
+  {% set gain = then.net - now.net %}
+  <div class="rounded-2xl bg-ink text-white p-5 mb-5">
+    <p class="text-sm uppercase tracking-widest font-bold text-white/60">Extra take-home if the Bill passes</p>
+    <p class="text-4xl font-bold mt-1 text-amber">+{{ ui.m(gain) }}<span class="text-lg text-white/70 font-semibold"> /month</span></p>
+    <p class="text-sm text-white/70 mt-1">That is {{ ui.m(gain * 12) }} a year on a gross of {{ ui.m(now.gross) }}.</p>
+  </div>
+  <div class="card overflow-hidden">
+    <table class="w-full text-sm">
+      <thead><tr class="text-left text-ink-500 text-xs uppercase tracking-wide border-b border-line"><th class="px-4 py-2"></th><th class="px-4 py-2 text-right">Today</th><th class="px-4 py-2 text-right">Proposed</th></tr></thead>
+      <tbody>
+        <tr class="border-b border-line"><td class="px-4 py-2.5 text-ink-600">NSSF + SHIF + Housing Levy</td><td class="px-4 py-2.5 text-right">{{ ui.m(now.nssf.total + now.shif + now.housing_levy) }}</td><td class="px-4 py-2.5 text-right">{{ ui.m(then.nssf.total + then.shif + then.housing_levy) }}</td></tr>
+        <tr class="border-b border-line"><td class="px-4 py-2.5 text-ink-600">Taxable pay</td><td class="px-4 py-2.5 text-right">{{ ui.m(now.taxable_pay) }}</td><td class="px-4 py-2.5 text-right">{{ ui.m(then.taxable_pay) }}</td></tr>
+        <tr class="border-b border-line"><td class="px-4 py-2.5 text-ink-600">Tax before relief</td><td class="px-4 py-2.5 text-right">{{ ui.m(now.tax_before_relief) }}</td><td class="px-4 py-2.5 text-right">{{ ui.m(then.tax_before_relief) }}</td></tr>
+        <tr class="border-b border-line"><td class="px-4 py-2.5 text-ink-600">Personal relief</td><td class="px-4 py-2.5 text-right">{{ ui.m(now.personal_relief) }}</td><td class="px-4 py-2.5 text-right">{{ ui.m(then.personal_relief) }}</td></tr>
+        <tr class="border-b border-line bg-mist"><td class="px-4 py-2.5 font-semibold">PAYE</td><td class="px-4 py-2.5 text-right font-semibold text-red-700">{{ ui.m(now.paye) }}</td><td class="px-4 py-2.5 text-right font-semibold text-teal-700">{{ ui.m(then.paye) }}</td></tr>
+        <tr><td class="px-4 py-3 font-bold">Net pay</td><td class="px-4 py-3 text-right font-bold">{{ ui.m(now.net) }}</td><td class="px-4 py-3 text-right font-bold text-teal-700">{{ ui.m(then.net) }}</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="mt-4 text-xs text-ink-400">Today: {{ current.label }} rules. Proposed: {{ proposal.label }}, {{ proposal.status }}. Indicative only.</p>
+  <p class="mt-2 text-sm"><a class="font-semibold text-teal-700 hover:underline" href="/tools/paye-calculator?gross={{ now.gross|round }}">Full payslip with pension, insurance and HELB →</a></p>
+{% else %}
+  <div class="rounded-2xl border-2 border-dashed border-line p-10 text-center text-ink-400">
+    <p class="text-lg font-semibold text-ink-500">Enter your gross salary</p>
+    <p class="text-sm mt-1">See today's payslip next to the proposed one.</p>
+  </div>
+{% endif %}

@@ -1,0 +1,70 @@
+{% extends 'site/layout.twig' %}
+{% import 'site/partials/icons.twig' as icon %}
+{% block content %}
+{% include 'site/tools/_hero.twig' with {crumb: 'EV vs petrol calculator', slug: 'ev-vs-petrol-calculator', h1: 'Electric vs Petrol: Running Cost Calculator for Kenya', intro: 'Thinking of an electric boda boda, car or van? Compare what you spend on petrol today with charging on Kenya Power\'s e-mobility tariff, per kilometre, per month and per year, and how fast a higher price pays back.'} %}
+
+<section class="wrap py-10 md:py-14 grid lg:grid-cols-12 gap-10">
+  <div class="lg:col-span-5">
+    <form method="get" action="/tools/ev-vs-petrol-calculator" data-live-form="[data-ev-result]" data-ev-form class="card p-5 space-y-4 lg:sticky lg:top-24">
+      <div>
+        <label for="ev-vehicle" class="field-label">Vehicle</label>
+        <select id="ev-vehicle" name="vehicle" class="field" data-ev-presets='{{ cfg.vehicles|json_encode|e('html_attr') }}'>
+          {% for key, v in cfg.vehicles %}<option value="{{ key }}" {{ key == vehicle ? 'selected' }}>{{ v.label }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div><label for="ev-km" class="field-label text-xs">Km per day</label><input id="ev-km" name="km_per_day" type="number" min="1" step="any" value="{{ inputs.km_per_day }}" class="field"></div>
+        <div><label for="ev-days" class="field-label text-xs">Working days / month</label><input id="ev-days" name="days" type="number" min="1" max="31" value="{{ inputs.days }}" class="field"></div>
+      </div>
+      <fieldset class="rounded-xl border border-line p-3">
+        <legend class="px-1 text-sm font-semibold">Petrol</legend>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label for="ev-fuel" class="field-label text-xs">Price / litre (KES)</label><input id="ev-fuel" name="fuel_price" type="number" min="1" step="any" value="{{ inputs.fuel_price }}" class="field"></div>
+          <div><label for="ev-kml" class="field-label text-xs">Km per litre</label><input id="ev-kml" name="km_per_litre" type="number" min="1" step="any" value="{{ inputs.km_per_litre }}" class="field"></div>
+        </div>
+      </fieldset>
+      <fieldset class="rounded-xl border border-line p-3">
+        <legend class="px-1 text-sm font-semibold">Electric</legend>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label for="ev-power" class="field-label text-xs">Price / kWh (KES)</label><input id="ev-power" name="power_price" type="number" min="1" step="any" value="{{ inputs.power_price }}" class="field" list="ev-power-list"></div>
+          <div><label for="ev-kwh" class="field-label text-xs">kWh per km</label><input id="ev-kwh" name="kwh_per_km" type="number" min="0.001" step="any" value="{{ inputs.kwh_per_km }}" class="field"></div>
+        </div>
+        <datalist id="ev-power-list">{% for p in cfg.power %}<option value="{{ p.price }}">{{ p.label }}</option>{% endfor %}</datalist>
+        <p class="mt-2 text-xs text-ink-500">{% for p in cfg.power %}{{ p.label }}: ~KES {{ p.price }}{{ not loop.last ? ' · ' }}{% endfor %}</p>
+      </fieldset>
+      <div><label for="ev-premium" class="field-label text-xs">Extra price of the electric one (KES, optional)</label><input id="ev-premium" name="premium" type="number" min="0" step="any" value="{{ inputs.premium ?: '' }}" placeholder="0" class="field"></div>
+      <button class="btn-teal w-full py-3">Compare</button>
+      <p class="text-xs text-ink-400 text-center">Petrol prefilled with EPRA Nairobi price for {{ cfg.fuel_period }}.</p>
+    </form>
+  </div>
+  <div class="lg:col-span-7" data-ev-result aria-live="polite">
+    {% include 'site/tools/_ev_result.twig' %}
+  </div>
+</section>
+
+<section class="wrap pb-16 max-w-4xl prose-atk">
+  <h2>Is an electric boda boda cheaper in Kenya?</h2>
+  {% set bb = cfg.vehicles.boda ?? null %}
+  {% if bb %}{% set litres = bb.km_per_day / bb.km_per_litre %}{% set kwh = bb.km_per_day * bb.kwh_per_km %}
+  <p>On running costs, almost always. A petrol boda doing {{ bb.km_per_day }} km a day at around {{ bb.km_per_litre }} km per litre burns {{ litres|round(1) }} litres, about KES {{ (cfg.petrol * litres)|round|number_format }} a day at today's pump price. An electric bike uses roughly {{ bb.kwh_per_km }} kWh per km, about {{ kwh|round(1) }} kWh for the same distance: KES {{ (kwh * cfg.power.home.price)|round|number_format }} on a home meter, or KES {{ (kwh * cfg.power.em_offpeak.price)|round|number_format }} on the off-peak e-mobility tariff.{% else %}<p>On running costs, usually yes.{% endif %} Battery-swap networks charge per swap instead, so put their price per kWh in the calculator to compare.</p>
+  <h2>Kenya Power's e-mobility tariff</h2>
+  <p>Kenya Power has a separate tariff for EV charging: an energy charge of <strong>KES {{ cfg.em_tariff.peak ?? 16 }} per kWh</strong> at peak times and <strong>KES {{ cfg.em_tariff.offpeak ?? 8 }} per kWh</strong> off-peak (weekdays 10pm to 6am, most of Saturday, and all day Sunday). Fuel, forex and inflation pass-through charges, levies and 16% VAT come on top, which is why the calculator's all-in defaults are higher. Since 1 July 2026 there is no longer a 15,000 kWh monthly cap on the tariff.</p>
+  <h2>What the calculator leaves out</h2>
+  <ul>
+    <li>Servicing: electric motors have far fewer moving parts, so maintenance is usually cheaper.</li>
+    <li>Battery replacement or swap subscriptions, if you own rather than lease the battery.</li>
+    <li>Resale value and financing costs.</li>
+  </ul>
+</section>
+
+<section class="wrap pb-16 max-w-4xl">
+  <div class="rounded-2xl bg-teal text-white p-6 md:p-8 flex flex-col md:flex-row md:items-center gap-6">
+    <div class="flex-1">
+      <p class="font-display font-bold text-xl">Running a fleet or a charging business?</p>
+      <p class="mt-2 text-white/85 text-sm">We build booking, rider and fleet management systems with M-Pesa payments for transport and e-mobility businesses.</p>
+    </div>
+    <a href="{{ wa_link('Hi AlbaTech, I used your EV vs petrol calculator, I want a fleet / booking system.') }}" class="btn-amber shrink-0" rel="noopener" data-track="wa_ev_tool">{{ icon.wa() }} Talk to us on WhatsApp</a>
+  </div>
+</section>
+{% include 'site/tools/_related.twig' %}
+{% endblock %}

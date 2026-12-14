@@ -57,6 +57,8 @@ final class View
         $twig->addFunction(new TwigFunction('picture', [self::class, 'picture'], ['is_safe' => ['html']]));
         $twig->addFunction(new TwigFunction('json_ld', static fn(array $data) => '<script type="application/ld+json">' . json_encode($data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) . '</script>', ['is_safe' => ['html']]));
         $twig->addFunction(new TwigFunction('can', [Auth::class, 'can']));
+        $twig->addFunction(new TwigFunction('tool_get', [\App\Tools\ToolDataForm::class, 'get']));
+        $twig->addFunction(new TwigFunction('tool_value', [\App\Tools\ToolDataForm::class, 'display']));
         $twig->addFunction(new TwigFunction('auth_user', [Auth::class, 'user']));
         $twig->addFunction(new TwigFunction('logo_mark', static fn(string $class = 'w-9 h-8', string $fill = '#078B9A') => '<svg class="' . htmlspecialchars($class) . '" viewBox="0 0 511 443" aria-hidden="true"><path fill="' . htmlspecialchars($fill) . '" fill-rule="evenodd" d="M255 0L511 443H383L319 332C284 392 209 443 129 443H0ZM255 221L192 332H319Z"/></svg>', ['is_safe' => ['html']]));
 

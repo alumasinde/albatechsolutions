@@ -1,0 +1,114 @@
+{% extends 'admin/layout.twig' %}
+{% import 'admin/macros.twig' as ui %}
+{% block title %}{{ schema.title }}{% endblock %}
+
+{% macro name(path) %}d{% for seg in path|split('.') %}{% if seg != '' %}[{{ seg }}]{% endif %}{% endfor %}{% endmacro %}
+
+{% macro cell(type, name, value, label) %}
+  {% set base = type|trim('?', 'right') %}
+  {% if base == 'bool' %}
+    <input type="checkbox" name="{{ name }}" value="1" class="w-4 h-4 accent-teal" {{ value ? 'checked' }} aria-label="{{ label }}">
+  {% elseif base starts with 'select:' %}
+    <select name="{{ name }}" class="field !py-1.5 text-sm" aria-label="{{ label }}">
+      {% for o in base[7:]|split('|') %}<option value="{{ o }}" {{ o == value ? 'selected' }}>{{ o }}</option>{% endfor %}
+    </select>
+  {% elseif base == 'longtext' %}
+    <textarea name="{{ name }}" rows="2" class="field !py-1.5 text-sm min-w-[16rem]" aria-label="{{ label }}">{{ tool_value(type, value) }}</textarea>
+  {% else %}
+    <div class="relative">
+      <input name="{{ name }}" value="{{ tool_value(type, value) }}" aria-label="{{ label }}"
+        type="{{ base == 'date' ? 'date' : 'text' }}" {% if base in ['number', 'percent', 'int'] %}inputmode="decimal"{% endif %}
+        class="field !py-1.5 text-sm {{ base in ['number', 'percent', 'int'] ? 'min-w-[6.5rem]' : 'min-w-[10rem]' }} {{ base == 'percent' ? 'pr-7' }}" {{ type ends with '?' or base == 'bool' ? '' : 'required' }}>
+      {% if base == 'percent' %}<span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-ink-400">%</span>{% endif %}
+    </div>
+  {% endif %}
+{% endmacro %}
+
+{% macro record(schema, data, prefix) %}
+  {% import _self as m %}
+  {% if schema.fields is defined %}
+  <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+    {% for path, def in schema.fields %}
+    <div>
+      <label class="field-label">{{ def[0] }}{% if def[1]|trim('?', 'right') == 'percent' %} (%){% endif %}</label>
+      {{ m.cell(def[1], m.name(prefix ~ path), tool_get(data, path), def[0]) }}
+      {% if def[2] is defined %}<p class="field-help">{{ def[2] }}</p>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% for path, def in schema.tables ?? {} %}
+    {% set rows = path == '' ? data : tool_get(data, path) %}
+    {% set mode = def[1] %}
+    <div class="mt-6">
+      <p class="font-semibold">{{ def[0] }}</p>
+      {% if def[3] is defined %}<p class="field-help">{{ def[3] }}</p>{% endif %}
+      <div class="mt-2 overflow-x-auto rounded-xl border border-line">
+        <table class="w-full text-sm">
+          <thead class="bg-mist text-left text-xs text-ink-500">
+            <tr>
+              {% if mode != 'list' %}<th class="px-2 py-2">Key</th>{% endif %}
+              {% for col, cdef in def[2] %}<th class="px-2 py-2 font-semibold">{{ cdef[0] }}{% if cdef[1]|trim('?', 'right') == 'percent' %} %{% endif %}</th>{% endfor %}
+              {% if mode != 'keyed' %}<th class="px-2 py-2">Remove</th>{% endif %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for rk, row in rows ?? [] %}
+            <tr class="border-t border-line align-top">
+              {% if mode != 'list' %}<td class="px-2 py-2 text-xs text-ink-500 font-mono whitespace-nowrap">{{ rk }}</td>{% endif %}
+              {% for col, cdef in def[2] %}<td class="px-2 py-1.5">{{ m.cell(cdef[1], m.name(prefix ~ path ~ (path == '' ? '' : '.') ~ rk ~ '.' ~ col), row[col] ?? null, cdef[0]) }}</td>{% endfor %}
+              {% if mode != 'keyed' %}<td class="px-2 py-2 text-center"><input type="checkbox" name="{{ m.name(prefix ~ path ~ (path == '' ? '' : '.') ~ rk ~ '._delete') }}" value="1" class="w-4 h-4 accent-red-600" aria-label="Remove row"></td>{% endif %}
+            </tr>
+            {% endfor %}
+            {% if mode != 'keyed' %}
+            <tr class="border-t border-line align-top bg-teal-50/40">
+              {% if mode != 'list' %}<td class="px-2 py-2 text-xs text-teal-700 font-semibold">New</td>{% endif %}
+              {% for col, cdef in def[2] %}<td class="px-2 py-1.5">{{ m.cell(cdef[1] ~ (cdef[1] ends with '?' ? '' : '?'), m.name(prefix ~ path ~ (path == '' ? '' : '.') ~ '_new.' ~ col), null, cdef[0]) }}</td>{% endfor %}
+              <td class="px-2 py-2 text-xs text-ink-400">add</td>
+            </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+      {% if mode != 'keyed' %}<p class="field-help">Fill the last row to add one; tick "Remove" to delete. Rows are sorted for you on save.</p>{% endif %}
+    </div>
+  {% endfor %}
+{% endmacro %}
+
+{% block content %}
+{% import _self as m %}
+<p class="text-sm mb-2"><a href="/admin/tools" class="text-teal-700 hover:underline">← Tools & rates</a></p>
+{{ ui.page_header(schema.title, schema.intro ?? '') }}
+<div class="flex flex-wrap items-center gap-3 mb-6 text-sm">
+  {% if schema.tool is defined %}<a href="/tools/{{ schema.tool }}" target="_blank" rel="noopener" class="btn-outline btn-sm">View the tool ↗</a>{% endif %}
+  <span class="text-ink-500">{% if overridden %}Edited {{ meta.updated_at|date('j M Y, H:i') }}{% if meta.updated_by %} by {{ meta.updated_by }}{% endif %}{% else %}Using the built-in values{% endif %}</span>
+</div>
+
+<form method="post" action="/admin/tools/{{ key }}" class="space-y-6">
+  {{ csrf_field() }}
+  {% if schema.repeat ?? false %}
+    {% for i, set in data %}
+    <section id="ruleset-{{ i }}" class="card p-5">
+      <div class="flex items-center justify-between gap-4 mb-4">
+        <h2 class="font-bold">{{ set.label ?? ('Ruleset ' ~ (i + 1)) }} <span class="text-ink-400 font-normal text-sm">from {{ set.effective_from ?? '?' }}</span></h2>
+        {% if data|length > 1 %}<label class="text-xs text-red-600 flex items-center gap-1.5"><input type="checkbox" name="d[{{ i }}][_delete]" value="1" class="accent-red-600"> Delete this ruleset</label>{% endif %}
+      </div>
+      {{ m.record(schema, set, i ~ '.') }}
+    </section>
+    {% endfor %}
+  {% else %}
+    <section class="card p-5">{{ m.record(schema, data, '') }}</section>
+  {% endif %}
+  <div class="sticky bottom-0 bg-white/95 backdrop-blur border-t border-line py-3 flex gap-3">
+    <button class="btn-teal">Save changes</button>
+    <a href="/admin/tools/{{ key }}" class="btn-outline">Discard</a>
+  </div>
+</form>
+
+{% if schema.repeat ?? false %}
+<form method="post" action="/admin/tools/paye-rates/add" class="mt-4">{{ csrf_field() }}<button class="btn-outline btn-sm">+ Add a new ruleset (copy of the latest)</button></form>
+{% endif %}
+{% if overridden %}
+<form method="post" action="/admin/tools/{{ key }}/reset" class="mt-6" data-confirm="Throw away all edits and go back to the built-in values?">{{ csrf_field() }}<button class="text-sm text-red-600 hover:underline">Reset to built-in values</button></form>
+{% endif %}
+{% endblock %}

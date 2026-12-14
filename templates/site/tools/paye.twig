@@ -1,5 +1,6 @@
 {% extends 'site/layout.twig' %}
 {% import 'site/partials/icons.twig' as icon %}
+{% import 'site/tools/_macros.twig' as t %}
 {% set months = {1:'January',2:'February',3:'March',4:'April',5:'May',6:'June',7:'July',8:'August',9:'September',10:'October',11:'November',12:'December'} %}
 {% block content %}
 <section class="bg-ink text-white">
@@ -7,7 +8,7 @@
     {% include 'site/partials/breadcrumbs.twig' with {crumbs: {'Home': '/', 'Free tools': '/tools', 'PAYE calculator': '/tools/paye-calculator'}} %}
     <p class="mt-6 text-sm font-bold uppercase tracking-widest text-amber">Free tool</p>
     <h1 class="mt-2 text-3xl md:text-[2.75rem] font-bold leading-tight">PAYE Calculator Kenya: Gross to Net Salary</h1>
-    <p class="mt-4 text-white/80 text-[17px]">What lands in your M-Pesa after NSSF, SHIF, Housing Levy and PAYE, including the February 2026 NSSF tier changes. Reverse it too: type the take-home you want, get the gross to negotiate.</p>
+    <p class="mt-4 text-white/80 text-[17px]">What lands in your M-Pesa after NSSF, SHIF, Housing Levy and PAYE, on the {{ now.label }} rules. Reverse it too: type the take-home you want, get the gross to negotiate.</p>
   </div>
 </section>
 
@@ -61,7 +62,7 @@
       </details>
 
       <button class="btn-teal w-full py-3">Calculate</button>
-      <p class="text-xs text-ink-400 text-center">Runs in your browser, nothing you type is sent or stored.</p>
+      <p class="text-xs text-ink-400 text-center">Free, no sign-up. Nothing you type is stored.</p>
     </form>
   </div>
 
@@ -71,32 +72,33 @@
 </section>
 
 <section class="wrap pb-16 max-w-4xl prose-atk">
-  <h2>How PAYE is calculated in Kenya (2026)</h2>
-  <p>Kenyan payroll follows a fixed order. Statutory deductions, <strong>NSSF</strong> (6% of pensionable pay, in two tiers), <strong>SHIF</strong> (2.75% of gross, minimum KES 300) and the <strong>Affordable Housing Levy</strong> (1.5% of gross), come off first. What's left is your taxable pay, which then goes through the PAYE bands below, minus a personal relief of KES 2,400 per month.</p>
+  <h2>How PAYE is calculated in Kenya ({{ now.effective_from|date('Y') }})</h2>
+  <p>Kenyan payroll follows a fixed order. Statutory deductions come off first: <strong>NSSF</strong> ({{ t.pct(now.nssf.employee_rate) }} of pensionable pay, in two tiers), <strong>SHIF</strong> ({{ t.pct(now.shif.employee_rate) }} of gross, minimum KES {{ now.shif.minimum_monthly|number_format }}) and the <strong>Affordable Housing Levy</strong> ({{ t.pct(now.housing_levy.employee_rate) }} of gross). What's left is your taxable pay, which goes through the PAYE bands below{% if now.paye.personal_relief_monthly > 0 %}, minus a personal relief of KES {{ now.paye.personal_relief_monthly|number_format }} per month{% endif %}.</p>
   <h2>PAYE bands: monthly taxable pay</h2>
   <table>
     <tr><th>Monthly taxable pay (KES)</th><th>Rate</th></tr>
-    <tr><td>First 24,000</td><td>10%</td></tr>
-    <tr><td>24,001 – 32,333</td><td>25%</td></tr>
-    <tr><td>32,334 – 500,000</td><td>30%</td></tr>
-    <tr><td>500,001 – 800,000</td><td>32.5%</td></tr>
-    <tr><td>Above 800,000</td><td>35%</td></tr>
+    {% for b in now.paye.bands %}<tr><td>{{ t.band_label(now.paye.bands, loop.index0) }}</td><td>{{ t.pct(b.rate) }}</td></tr>{% endfor %}
   </table>
-  <h2>What changed in February 2026</h2>
-  <p>The NSSF Act 2013 phase-in continues: from 1 February 2026 the Tier I ceiling rises to KES 9,000 and the Upper Earnings Limit to KES 108,000, so the maximum employee NSSF moves from KES 4,320 to <strong>KES 6,480</strong>. Employers match the same amounts, plus KES 50/month NITA.</p>
+  <p>These are the rules in force from {{ now.effective_from|date('j F Y') }} ({{ now.label }}).</p>
+  <h2>NSSF limits from {{ now.effective_from|date('F Y') }}</h2>
+  <p>Tier I covers pay up to <strong>KES {{ now.nssf.tier1_pay_ceiling|number_format }}</strong> and Tier II runs up to the Upper Earnings Limit of <strong>KES {{ now.nssf.upper_earnings_limit|number_format }}</strong>, so the most an employee pays is <strong>KES {{ (now.nssf.employee_rate * now.nssf.upper_earnings_limit)|number_format }}</strong> a month{% if previous and previous.nssf.upper_earnings_limit != now.nssf.upper_earnings_limit %}, up from KES {{ (previous.nssf.employee_rate * previous.nssf.upper_earnings_limit)|number_format }} before {{ now.effective_from|date('F Y') }}{% endif %}. Employers match it{% if now.nita.employer_monthly > 0 %}, plus KES {{ now.nita.employer_monthly|number_format }}/month NITA{% endif %}.</p>
   <h2>Worked example: KES 100,000 gross</h2>
   <ul>
-    <li>NSSF: 540 + 5,460 = <strong>6,000</strong> · SHIF: <strong>2,750</strong> · Housing Levy: <strong>1,500</strong></li>
-    <li>Taxable pay: 89,750 → tax 21,708.35 − 2,400 relief = PAYE <strong>19,308.35</strong></li>
-    <li><strong>Net pay: KES 70,441.65</strong>, and it costs the employer KES 107,550 in total.</li>
+    <li>NSSF: {{ example.nssf.tier1|number_format(2) }} + {{ example.nssf.tier2|number_format(2) }} = <strong>{{ example.nssf.total|number_format(2) }}</strong> · SHIF: <strong>{{ example.shif|number_format(2) }}</strong> · Housing Levy: <strong>{{ example.housing_levy|number_format(2) }}</strong></li>
+    <li>Taxable pay: {{ example.taxable_pay|number_format(2) }} → tax {{ example.tax_before_relief|number_format(2) }}{% if example.personal_relief > 0 %} − {{ example.personal_relief|number_format(2) }} relief{% endif %} = PAYE <strong>{{ example.paye|number_format(2) }}</strong></li>
+    <li><strong>Net pay: KES {{ example.net|number_format(2) }}</strong>, and it costs the employer KES {{ exampleEmployer.total_cost|number_format(2) }} in total.</li>
   </ul>
+  {% if zeroThreshold %}
+  <h2>Is PAYE changing?</h2>
+  <p>Possibly. Treasury has drafted a Bill that would make the first KES {{ zeroThreshold|number_format }} of monthly taxable pay tax-free. It is not law yet, so employers must keep using the bands above. Use our <a href="/tools/zero-paye-calculator">Zero-PAYE calculator</a> to see what it would mean for your pay.</p>
+  {% endif %}
   <h2>Common questions</h2>
   <h3>Is NSSF deducted before PAYE?</h3>
   <p>Yes, NSSF, SHIF and the Housing Levy are all allowable deductions: they reduce your taxable pay before the PAYE bands apply.</p>
   <h3>What's the minimum SHIF contribution?</h3>
-  <p>KES 300 per month, even if 2.75% of your pay comes to less.</p>
+  <p>KES {{ now.shif.minimum_monthly|number_format }} per month, even if {{ t.pct(now.shif.employee_rate) }} of your pay comes to less.</p>
   <h3>Does a pension contribution reduce my tax?</h3>
-  <p>Yes, registered pension/provident contributions up to KES 30,000 a month come off your taxable pay, and there's a further 15% relief on qualifying insurance premiums (max KES 5,000/month relief).</p>
+  <p>Yes, registered pension/provident contributions up to KES {{ now.reliefs.pension_cap_monthly|number_format }} a month come off your taxable pay, and there's a further {{ t.pct(now.reliefs.insurance_relief_rate) }} relief on qualifying insurance premiums (max KES {{ now.reliefs.insurance_relief_cap_monthly|number_format }}/month relief).</p>
 </section>
 
 <section class="wrap pb-16 max-w-4xl">
@@ -108,4 +110,5 @@
     <a href="{{ wa_link('Hi AlbaTech, I used your PAYE calculator, I need help with payroll/KRA filings.') }}" class="btn-amber shrink-0" rel="noopener" data-track="wa_paye_tool">{{ icon.wa() }} Talk to us on WhatsApp</a>
   </div>
 </section>
+{% include 'site/tools/_related.twig' %}
 {% endblock %}

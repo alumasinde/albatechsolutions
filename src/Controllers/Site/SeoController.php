@@ -23,14 +23,13 @@ final class SeoController extends Controller
             ['/kra-services', null, '0.9'],
             ['/work', null, '0.7'],
             ['/guides', null, '0.7'],
-            ['/tools', null, '0.7'],
-            ['/tools/paye-calculator', null, '0.8'],
-            ['/tools/mpesa-charges', null, '0.8'],
-            ['/tools/website-cost-calculator', null, '0.8'],
-            ['/tools/whatsapp-link-generator', null, '0.8'],
+            ['/tools', null, '0.8'],
             ['/about', null, '0.5'],
             ['/contact', null, '0.6'],
         ];
+        foreach (array_keys(ToolController::registry()) as $slug) {
+            $urls[] = ['/tools/' . $slug, self::toolModified($slug), '0.8'];
+        }
         foreach ((new ServiceRepository())->sitemapRows() as $r) {
             $urls[] = ['/services/' . $r['slug'], $r['updated_at'], '0.8'];
         }
@@ -41,6 +40,21 @@ final class SeoController extends Controller
             $urls[] = ['/guides/' . $r['slug'], $r['updated_at'], '0.7'];
         }
         return $urls;
+    }
+
+    /**
+     * A tool's lastmod is when its rate file last changed, so search engines
+     * recrawl a calculator after its rates are updated.
+     */
+    private static function toolModified(string $slug): ?string
+    {
+        $keys = [
+            'paye-calculator' => 'paye-rates', 'zero-paye-calculator' => 'paye-proposals',
+            'mpesa-charges' => 'mpesa-rates', 'fuliza-calculator' => 'fuliza-rates',
+            'kra-penalty-calculator' => 'kra-penalties', 'ev-vs-petrol-calculator' => 'energy-prices',
+            'website-cost-calculator' => 'website-cost',
+        ];
+        return \App\Tools\ToolData::modified($keys[$slug] ?? 'tools');
     }
 
     /** Path-only variant for IndexNow submissions. */
@@ -109,6 +123,11 @@ final class SeoController extends Controller
             foreach ($guides as $r) {
                 $lines[] = '- [' . $r['title'] . '](' . $base . '/guides/' . $r['slug'] . ')';
             }
+        }
+        $lines[] = '';
+        $lines[] = '## Free tools';
+        foreach (ToolController::registry() as $slug => $t) {
+            $lines[] = '- [' . $t['name'] . '](' . $base . '/tools/' . $slug . '): ' . $t['blurb'];
         }
         $lines[] = '';
         $lines[] = '## Pages';

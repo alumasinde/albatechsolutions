@@ -1,0 +1,15 @@
+{% if related is defined and related %}
+<section class="wrap pb-16 max-w-5xl" aria-labelledby="related-tools">
+  <h2 id="related-tools" class="text-xl font-bold">More free tools</h2>
+  <div class="mt-4 grid sm:grid-cols-3 gap-4">
+    {% for t in related %}
+    <a href="/tools/{{ t.slug }}" class="card p-5 block hover:shadow-lg hover:-translate-y-0.5 transition">
+      <p class="font-bold">{{ t.name }}</p>
+      <p class="mt-1 text-sm text-ink-500">{{ t.blurb }}</p>
+      <span class="mt-2 inline-block text-sm font-semibold text-teal-700">{{ t.cta }} →</span>
+    </a>
+    {% endfor %}
+  </div>
+  <p class="mt-4 text-sm"><a href="/tools" class="font-semibold text-teal-700 hover:underline">See all free tools →</a></p>
+</section>
+{% endif %}

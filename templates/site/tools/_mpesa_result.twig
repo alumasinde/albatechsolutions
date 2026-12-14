@@ -6,7 +6,7 @@
   <div class="bg-ink text-white px-5 py-4">
     <p class="text-xs font-bold uppercase tracking-widest text-amber">For {{ ui.m(result.amount) }}</p>
     <p class="mt-1 font-display text-3xl font-bold">{% if result.send is not null %}{{ ui.m(result.send) }} to send{% else %}-{% endif %}</p>
-    <p class="text-sm text-white/70">per transaction, to any mobile money network</p>
+    <p class="text-sm text-white/70">{{ result.over_limit ? 'for the first KES 250,000 transaction' : 'to any registered mobile money user' }}{% if result.send is not null and result.amount > 0 and result.send > 0 %} · {{ (result.send / min(result.amount, 250000) * 100)|round(2) }}% of the amount{% endif %}</p>
   </div>
   <table class="w-full text-sm">
     <tbody>
@@ -24,8 +24,14 @@
       </tr>
       <tr>
         <td class="px-4 py-3 text-ink-600">Total cost to receive cash (send + agent)</td>
-        <td class="px-4 py-3 text-right font-bold text-teal-700">{{ result.send is not null and result.withdraw is not null ? ui.m(result.send * result.transactions_needed + result.withdraw * result.transactions_needed) : '-' }}</td>
+        <td class="px-4 py-3 text-right font-bold text-teal-700">{{ result.send_total is not null and result.withdraw_total is not null ? ui.m(result.send_total + result.withdraw_total) : '-' }}</td>
       </tr>
+      {% if result.over_limit %}
+      <tr class="border-t border-line">
+        <td class="px-4 py-3 text-ink-600">Total send fees ({{ result.transactions_needed }} transactions)</td>
+        <td class="px-4 py-3 text-right font-semibold">{{ result.send_total is not null ? ui.m(result.send_total) : '-' }}</td>
+      </tr>
+      {% endif %}
     </tbody>
   </table>
   {% if result.note %}<p class="px-4 py-3 text-xs bg-mist text-ink-600 border-t border-line">{{ result.note }}</p>{% endif %}

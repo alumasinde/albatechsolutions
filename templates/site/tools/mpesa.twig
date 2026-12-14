@@ -6,7 +6,7 @@
     {% include 'site/partials/breadcrumbs.twig' with {crumbs: {'Home': '/', 'Free tools': '/tools', 'M-Pesa charges': '/tools/mpesa-charges'}} %}
     <p class="mt-6 text-sm font-bold uppercase tracking-widest text-amber">Free tool</p>
     <h1 class="mt-2 text-3xl md:text-[2.75rem] font-bold leading-tight">M-Pesa Charges Calculator: Send &amp; Withdrawal Fees</h1>
-    <p class="mt-4 text-white/80 text-[17px]">Type an amount, see the exact fee, to send to any mobile money network, withdraw at an agent, or pull cash from an ATM. Current Safaricom tariffs.</p>
+    <p class="mt-4 text-white/80 text-[17px]">Type an amount and see the exact fee to send it, withdraw it at an agent, or take it out at an ATM. Current Safaricom tariffs.</p>
   </div>
 </section>
 
@@ -45,16 +45,18 @@
   </table>
   <h2>Limits to know</h2>
   <ul>
-    <li>Maximum per transaction: <strong>KES 250,000</strong>, larger amounts need multiple transactions (fees apply per transaction).</li>
-    <li>Daily limit: <strong>KES 500,000</strong> · maximum account balance: KES 500,000.</li>
-    <li>Minimum agent withdrawal: <strong>KES 50</strong> · minimum ATM withdrawal: KES 200.</li>
-    <li>Sending KES 1–100 is <strong>free</strong> to any registered mobile money user.</li>
+    <li>Maximum per transaction: <strong>KES {{ limits.max|number_format }}</strong>. Larger amounts need several transactions, each charged separately.</li>
+    <li>Daily limit: <strong>KES {{ limits.daily|number_format }}</strong>.</li>
+    <li>Minimum agent withdrawal: <strong>KES {{ limits.min_withdrawal|number_format }}</strong>{% if limits.atm_min %} · ATM withdrawals: KES {{ limits.atm_min|number_format }} to {{ limits.atm_max|number_format }}{% endif %}.</li>
+    {% if limits.free_up_to > 0 %}<li>Sending up to KES {{ limits.free_up_to|number_format }} is <strong>free</strong> to any registered mobile money user.</li>{% endif %}
   </ul>
   <h2>Common questions</h2>
   <h3>Is it cheaper to send or withdraw?</h3>
-  <p>Almost always cheaper to send. For example KES 5,000 costs KES 57 to send but KES 69 to withdraw, so paying by M-Pesa directly beats withdrawing cash.</p>
+  <p>Almost always cheaper to send. For example KES 5,000 costs KES {{ example.send }} to send but KES {{ example.withdraw }} to withdraw, so paying by M-Pesa directly beats withdrawing cash.</p>
+  <h3>How do I avoid M-Pesa withdrawal fees?</h3>
+  <p>Pay directly instead of cashing out: Buy Goods and most Paybills cost the customer nothing, while withdrawing KES 5,000 at an agent costs KES {{ example.withdraw }}. If you must withdraw, one larger withdrawal is cheaper than several small ones because fees are banded.</p>
   <h3>Do till and paybill payments cost the same?</h3>
-  <p>Customer-facing till (Buy Goods) payments are free for the customer, the merchant pays. Paybill charges depend on the business's tariff.</p>
+  <p>Buy Goods (till) payments are free for the customer; the merchant pays. Since 7 August 2026 merchants pay nothing on collections up to KES 500, then 0.55% capped at KES 200. Paybill charges depend on the business's tariff.</p>
 </section>
 
 <section class="wrap pb-16 max-w-4xl">
@@ -66,4 +68,5 @@
     <a href="{{ wa_link('Hi AlbaTech, I used your M-Pesa charges tool, I want a shop with M-Pesa checkout.') }}" class="btn-amber shrink-0" rel="noopener" data-track="wa_mpesa_tool">{{ icon.wa() }} Talk to us on WhatsApp</a>
   </div>
 </section>
+{% include 'site/tools/_related.twig' %}
 {% endblock %}

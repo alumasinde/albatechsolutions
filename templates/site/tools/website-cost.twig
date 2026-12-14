@@ -49,8 +49,8 @@
 </section>
 
 <section class="wrap pb-16 max-w-4xl prose-atk">
-  <h2>What websites cost in Kenya (2026)</h2>
-  <p>Kenyan website prices range from under KES 20,000 for a single landing page to KES 80,000+ for booking systems and custom software. The gap isn't random, it tracks how much functionality sits behind the design: a page that takes M-Pesa payments, manages bookings or syncs stock costs more than one that displays information.</p>
+  <h2>What websites cost in Kenya ({{ 'now'|date('Y') }})</h2>
+  <p>Our website prices start at KES {{ priceMin|number_format }} for a single landing page and go to KES {{ priceMax|number_format }}+ for booking systems and custom software. The gap isn't random, it tracks how much functionality sits behind the design: a page that takes M-Pesa payments, manages bookings or syncs stock costs more than one that displays information.</p>
   <h2>What drives the price</h2>
   <ul>
     <li><strong>Pages and content</strong>, more pages, copywriting and product photos mean more work.</li>
@@ -59,7 +59,7 @@
     <li><strong>SEO and speed</strong>, proper local SEO setup and performance work so you're actually found on Google.</li>
   </ul>
   <h2>One-off vs ongoing costs</h2>
-  <p>The build is one-off. Recurring costs are domain + hosting (typically KES 6,500/year for a .co.ke), and an optional care plan if you want updates, backups and support handled for you.</p>
+  <p>The build is one-off. Recurring costs are domain + hosting{% if addons.domain is defined %} (KES {{ addons.domain.price|number_format }} {{ addons.domain.suffix }} for a .co.ke with us){% endif %}, and an optional care plan if you want updates, backups and support handled for you.</p>
   <h2>Common questions</h2>
   <h3>Why do some quotes come in at KES 5,000?</h3>
   <p>Rock-bottom quotes usually mean a template reskin with no SEO, no M-Pesa integration, slow shared hosting, and a site you'll pay to fix later. Ask what's included.</p>
@@ -76,4 +76,5 @@
     <a href="{{ wa_link('Hi AlbaTech, I used your website cost calculator, I want an exact quote.') }}" class="btn-amber shrink-0" rel="noopener" data-track="wa_cost_tool">{{ icon.wa() }} Talk to us on WhatsApp</a>
   </div>
 </section>
+{% include 'site/tools/_related.twig' %}
 {% endblock %}

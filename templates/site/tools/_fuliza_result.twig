@@ -1,0 +1,36 @@
+{% macro m(v) %}KES {{ v|number_format(2) }}{% endmacro %}
+{% import _self as ui %}
+{% if result %}
+  <div class="rounded-2xl bg-ink text-white p-5 mb-5">
+    <p class="text-sm uppercase tracking-widest font-bold text-white/60">Cost of KES {{ result.amount|number_format }} for {{ result.days }} day{{ result.days == 1 ? '' : 's' }}</p>
+    <p class="text-4xl font-bold mt-1 text-amber">{{ ui.m(result.total_cost) }}</p>
+    <p class="text-sm text-white/70 mt-1">You repay {{ ui.m(result.repay) }} · {{ result.cost_pct|round(2) }}% of the amount · about <strong class="text-white">{{ result.apr|round(0)|number_format }}% a year</strong></p>
+  </div>
+  <div class="card overflow-hidden">
+    <table class="w-full text-sm"><tbody>
+      <tr class="border-b border-line"><td class="px-4 py-2.5 text-ink-600">Access fee (1%, once)</td><td class="px-4 py-2.5 text-right">{{ ui.m(result.access_fee) }}</td></tr>
+      <tr class="border-b border-line"><td class="px-4 py-2.5 text-ink-600">Daily fee: {{ ui.m(result.daily_fee) }} × {{ result.charged_days }} day{{ result.charged_days == 1 ? '' : 's' }}{% if result.free_days > 0 %} ({{ result.free_days }} free days){% endif %}</td><td class="px-4 py-2.5 text-right">{{ ui.m(result.daily_total) }}</td></tr>
+      <tr class="border-b border-line"><td class="px-4 py-2.5 text-ink-600">Excise duty</td><td class="px-4 py-2.5 text-right">{{ ui.m(result.excise) }}</td></tr>
+      <tr class="bg-mist"><td class="px-4 py-3 font-bold">Total cost</td><td class="px-4 py-3 text-right font-bold text-red-700">{{ ui.m(result.total_cost) }}</td></tr>
+    </tbody></table>
+  </div>
+  {% if schedule %}
+  <div class="mt-5 card overflow-hidden">
+    <p class="px-4 pt-4 font-bold text-sm uppercase tracking-wide text-ink-500">Same amount, repaid after…</p>
+    <table class="w-full text-sm mt-2">
+      <thead><tr class="text-left text-ink-500 text-xs uppercase tracking-wide border-b border-line"><th class="px-4 py-2">Days</th><th class="px-4 py-2 text-right">Cost</th><th class="px-4 py-2 text-right">Yearly rate</th></tr></thead>
+      <tbody>
+        {% for s in schedule %}
+        <tr class="border-b border-line last:border-0 {{ s.days == result.days ? 'bg-teal-50' }}"><td class="px-4 py-2">{{ s.days }}</td><td class="px-4 py-2 text-right">{{ ui.m(s.total_cost) }}</td><td class="px-4 py-2 text-right">{{ s.apr|round(0)|number_format }}%</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+  <p class="mt-4 text-xs text-ink-400">Safaricom Fuliza tariff, checked {{ config.checked_on|date('j F Y') }}. Assumes the balance is not partly repaid. Indicative only, your M-Pesa statement is final.</p>
+{% else %}
+  <div class="rounded-2xl border-2 border-dashed border-line p-10 text-center text-ink-400">
+    <p class="text-lg font-semibold text-ink-500">Enter the amount you Fuliza</p>
+    <p class="text-sm mt-1">See the access fee, daily charges and true yearly cost.</p>
+  </div>
+{% endif %}

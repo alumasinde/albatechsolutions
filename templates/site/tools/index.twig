@@ -1,37 +1,32 @@
 {% extends 'site/layout.twig' %}
+{% set groups = {tax: 'Tax, payroll & KRA', money: 'M-Pesa, loans & running costs', education: 'Education', business: 'For your business online'} %}
 {% block content %}
 <section class="bg-ink text-white">
   <div class="wrap py-12 md:py-16 max-w-4xl">
     {% include 'site/partials/breadcrumbs.twig' with {crumbs: {'Home': '/', 'Free tools': '/tools'}} %}
     <p class="mt-6 text-sm font-bold uppercase tracking-widest text-amber">Free tools</p>
-    <h1 class="mt-2 text-3xl md:text-[2.75rem] font-bold leading-tight">Free tools for Kenyan businesses</h1>
-    <p class="mt-4 text-white/80 text-[17px]">Calculators and helpers we built and use ourselves, no sign-up, no email wall, nothing you type leaves your browser.</p>
+    <h1 class="mt-2 text-3xl md:text-[2.75rem] font-bold leading-tight">Free calculators for Kenya</h1>
+    <p class="mt-4 text-white/80 text-[17px]">Payslips, KRA penalties, M-Pesa and Fuliza fees, VAT, KUCCPS points and more, built on current Kenyan rates. No sign-up, no email wall, and nothing you type is stored.</p>
   </div>
 </section>
-<section class="wrap py-14 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-  <a href="/tools/paye-calculator" class="card p-6 block hover:shadow-lg hover:-translate-y-0.5 transition">
-    <span class="grid place-items-center w-12 h-12 rounded-xl bg-teal-50 text-teal text-xl font-bold">%</span>
-    <p class="mt-4 font-bold text-lg">PAYE Calculator</p>
-    <p class="mt-1 text-sm text-ink-500">Gross salary → net pay (or the reverse), with NSSF, SHIF, Housing Levy and 2026 PAYE bands.</p>
-    <span class="mt-3 inline-block text-sm font-semibold text-teal-700">Open the calculator →</span>
-  </a>
-  <a href="/tools/mpesa-charges" class="card p-6 block hover:shadow-lg hover:-translate-y-0.5 transition">
-    <span class="grid place-items-center w-12 h-12 rounded-xl bg-teal-50 text-teal text-xl font-bold">⇄</span>
-    <p class="mt-4 font-bold text-lg">M-Pesa Charges</p>
-    <p class="mt-1 text-sm text-ink-500">Exact send, agent withdrawal and ATM fees for any amount, current Safaricom tariffs.</p>
-    <span class="mt-3 inline-block text-sm font-semibold text-teal-700">Check a fee →</span>
-  </a>
-  <a href="/tools/website-cost-calculator" class="card p-6 block hover:shadow-lg hover:-translate-y-0.5 transition">
-    <span class="grid place-items-center w-12 h-12 rounded-xl bg-teal-50 text-teal text-xl font-bold">KES</span>
-    <p class="mt-4 font-bold text-lg">Website Cost Calculator</p>
-    <p class="mt-1 text-sm text-ink-500">What a website actually costs in Kenya, pick a type and extras for an instant honest estimate.</p>
-    <span class="mt-3 inline-block text-sm font-semibold text-teal-700">Get an estimate →</span>
-  </a>
-  <a href="/tools/whatsapp-link-generator" class="card p-6 block hover:shadow-lg hover:-translate-y-0.5 transition">
-    <span class="grid place-items-center w-12 h-12 rounded-xl bg-teal-50 text-teal text-xl font-bold">✆</span>
-    <p class="mt-4 font-bold text-lg">WhatsApp Link Generator</p>
-    <p class="mt-1 text-sm text-ink-500">Click-to-chat wa.me link with a prefilled message, plus a downloadable QR code.</p>
-    <span class="mt-3 inline-block text-sm font-semibold text-teal-700">Generate a link →</span>
-  </a>
-</section>
+{% for key, heading in groups %}
+  {% set inGroup = tools|filter(t => t.group == key) %}
+  {% if inGroup %}
+  <section class="wrap {{ loop.first ? 'pt-14' : 'pt-4' }} pb-6">
+    <h2 class="text-xl font-bold">{{ heading }}</h2>
+    <div class="mt-4 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      {% for slug, t in inGroup %}
+      <a href="/tools/{{ slug }}" class="card p-6 block hover:shadow-lg hover:-translate-y-0.5 transition relative">
+        {% if t.new ?? false %}<span class="absolute top-4 right-4 rounded-full bg-amber text-ink text-[11px] font-bold uppercase tracking-wide px-2 py-0.5">New</span>{% endif %}
+        <span class="grid place-items-center w-12 h-12 rounded-xl bg-teal-50 text-teal text-lg font-bold" aria-hidden="true">{{ t.icon }}</span>
+        <p class="mt-4 font-bold text-lg">{{ t.name }}</p>
+        <p class="mt-1 text-sm text-ink-500">{{ t.blurb }}</p>
+        <span class="mt-3 inline-block text-sm font-semibold text-teal-700">{{ t.cta }} →</span>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+{% endfor %}
+<div class="pb-10"></div>
 {% endblock %}

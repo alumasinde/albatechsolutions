@@ -1,0 +1,47 @@
+{% macro m(v) %}KES {{ v|number_format(2) }}{% endmacro %}
+{% import _self as ui %}
+{% if result %}
+  {% if result.months == 0 %}
+    <div class="rounded-2xl bg-teal text-white p-5">
+      <p class="text-sm uppercase tracking-widest font-bold text-white/70">On time</p>
+      <p class="text-2xl font-bold mt-1">No penalty or interest</p>
+      <p class="text-sm text-white/80 mt-1">Paid on or before the due date. You owe just the tax: {{ ui.m(result.tax) }}.</p>
+    </div>
+  {% else %}
+  <div class="rounded-2xl bg-ink text-white p-5 mb-5">
+    <p class="text-sm uppercase tracking-widest font-bold text-white/60">Penalties + interest</p>
+    <p class="text-4xl font-bold mt-1 text-amber">{{ ui.m(result.penalties_total) }}</p>
+    <p class="text-sm text-white/70 mt-1">{{ result.months }} month{{ result.months == 1 ? '' : 's' }} late ({{ result.days }} days) · total to clear {{ ui.m(result.total) }}</p>
+  </div>
+  <div class="card overflow-hidden">
+    <table class="w-full text-sm"><tbody>
+      <tr class="border-b border-line"><td class="px-4 py-2.5 text-ink-600">Principal tax</td><td class="px-4 py-2.5 text-right font-semibold">{{ ui.m(result.tax) }}</td></tr>
+      <tr class="border-b border-line"><td class="px-4 py-2.5 text-ink-600">Late filing penalty{% if not result.filed_late %} (return filed on time){% endif %}</td><td class="px-4 py-2.5 text-right text-red-700">{{ ui.m(result.filing_penalty) }}</td></tr>
+      <tr class="border-b border-line"><td class="px-4 py-2.5 text-ink-600">Late payment penalty (5%)</td><td class="px-4 py-2.5 text-right text-red-700">{{ ui.m(result.payment_penalty) }}</td></tr>
+      <tr class="border-b border-line"><td class="px-4 py-2.5 text-ink-600">Interest (1% × {{ result.months }} month{{ result.months == 1 ? '' : 's' }})</td><td class="px-4 py-2.5 text-right text-red-700">{{ ui.m(result.interest) }}</td></tr>
+      <tr class="bg-mist"><td class="px-4 py-3 font-bold">Total</td><td class="px-4 py-3 text-right font-bold">{{ ui.m(result.total) }}</td></tr>
+    </tbody></table>
+  </div>
+  {% if result.amnesty_eligible %}
+    <div class="mt-5 rounded-2xl border-2 border-teal bg-teal-50 p-4">
+      <p class="font-bold text-teal-800">Amnesty: save {{ ui.m(result.amnesty_saving) }}</p>
+      {% if result.tax > 0 %}
+      <p class="text-sm text-ink-600 mt-1">This period ends before 31 December 2025, so if you pay the {{ ui.m(result.tax) }} principal by {{ result.amnesty_pay_by|date('j F Y') }}, KRA waives all {{ ui.m(result.penalties_total) }} in penalties and interest. Apply for the waiver on iTax after you pay.</p>
+      {% else %}
+      <p class="text-sm text-ink-600 mt-1">There is no tax to pay for this period, so the {{ ui.m(result.penalties_total) }} late filing penalty falls under the amnesty. File the return and apply for the waiver on iTax by {{ result.amnesty_pay_by|date('j F Y') }}.</p>
+      {% endif %}
+    </div>
+  {% elseif result.amnesty_period_covered and result.amnesty_open %}
+    <div class="mt-5 rounded-2xl border-2 border-amber bg-amber-50 p-4">
+      <p class="font-bold">Pay by {{ result.amnesty_pay_by|date('j F Y') }} to use the amnesty</p>
+      <p class="text-sm text-ink-600 mt-1">This period qualifies, but the payment date you entered is after the amnesty deadline. Paying the principal by {{ result.amnesty_pay_by|date('j F') }} would waive the {{ ui.m(result.penalties_total) }} above.</p>
+    </div>
+  {% endif %}
+  {% endif %}
+  <p class="mt-4 text-xs text-ink-400">Based on the Tax Procedures Act penalties published by KRA. Indicative only: iTax may differ for partial payments, objections or waivers already granted.</p>
+{% else %}
+  <div class="rounded-2xl border-2 border-dashed border-line p-10 text-center text-ink-400">
+    <p class="text-lg font-semibold text-ink-500">Pick the tax and enter the due date</p>
+    <p class="text-sm mt-1">Penalties, interest and any amnesty saving appear here.</p>
+  </div>
+{% endif %}

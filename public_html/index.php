@@ -77,12 +77,12 @@ set_exception_handler(static function (Throwable $e) {
 $isWebhook = str_starts_with($request->path(), '/webhooks/');
 
 // Serve cached public pages before the session/DB/render stack spins up.
-$pageCacheable = \App\Core\PageCache::cacheable($request->method(), $request->path());
+$pageCacheable = \App\Core\PageCache::cacheable($request->method(), $request->path(), (string) ($_SERVER['QUERY_STRING'] ?? ''));
 $pageCacheKey = \App\Core\PageCache::keyFor($request->path(), (string) ($_SERVER['QUERY_STRING'] ?? ''));
 if ($pageCacheable && ($cached = \App\Core\PageCache::get($pageCacheKey)) !== null) {
     header('Content-Type: text/html; charset=utf-8');
     header('X-Page-Cache: hit');
-    echo $cached;
+    echo \App\Core\PageCache::withToken($cached);
     exit;
 }
 
@@ -102,7 +102,7 @@ if ($request->method() === 'POST' && !$isWebhook) {
         \App\Core\PageCache::flush();
         // Content mutations: tell IndexNow engines (Bing/Yandex/Naver and
         // the AI search tools that feed off them) to recrawl now.
-        if (preg_match('#^/admin/(services|guides|work|pages|settings|redirects)#', $request->path())) {
+        if (preg_match('#^/admin/(services|guides|work|pages|settings|redirects|tools)#', $request->path())) {
             \App\Services\IndexNow::submitAll();
         }
     }

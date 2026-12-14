@@ -1,0 +1,40 @@
+{% macro m(v, d = 0) %}KES {{ v|number_format(d) }}{% endmacro %}
+{% import _self as ui %}
+{% if result %}
+  {% if result.saving_month > 0 %}
+  <div class="rounded-2xl bg-ink text-white p-5 mb-5">
+    <p class="text-sm uppercase tracking-widest font-bold text-white/60">Electric saves you</p>
+    <p class="text-4xl font-bold mt-1 text-amber">{{ ui.m(result.saving_month) }}<span class="text-lg text-white/70 font-semibold"> /month</span></p>
+    <p class="text-sm text-white/70 mt-1">{{ ui.m(result.saving_year) }} a year · {{ result.saving_pct|round }}% less than petrol over {{ result.km_month|number_format }} km a month</p>
+  </div>
+  {% else %}
+  <div class="rounded-2xl bg-ink text-white p-5 mb-5">
+    <p class="text-sm uppercase tracking-widest font-bold text-white/60">Petrol is cheaper here</p>
+    <p class="text-3xl font-bold mt-1 text-amber">{{ ui.m(-result.saving_month) }} /month less</p>
+    <p class="text-sm text-white/70 mt-1">At this electricity price, petrol would need to cost under KES {{ result.breakeven_fuel_price|number_format(2) }}/litre for electric to win.</p>
+  </div>
+  {% endif %}
+  <div class="card overflow-hidden">
+    <table class="w-full text-sm">
+      <thead><tr class="text-left text-ink-500 text-xs uppercase tracking-wide border-b border-line"><th class="px-4 py-2"></th><th class="px-4 py-2 text-right">Petrol</th><th class="px-4 py-2 text-right">Electric</th></tr></thead>
+      <tbody>
+        <tr class="border-b border-line"><td class="px-4 py-2.5 text-ink-600">Cost per km</td><td class="px-4 py-2.5 text-right">{{ ui.m(result.fuel_per_km, 2) }}</td><td class="px-4 py-2.5 text-right">{{ ui.m(result.power_per_km, 2) }}</td></tr>
+        <tr class="border-b border-line"><td class="px-4 py-2.5 text-ink-600">Per day</td><td class="px-4 py-2.5 text-right">{{ ui.m(result.fuel_day) }}</td><td class="px-4 py-2.5 text-right">{{ ui.m(result.power_day) }}</td></tr>
+        <tr class="border-b border-line"><td class="px-4 py-2.5 text-ink-600">Energy per month</td><td class="px-4 py-2.5 text-right">{{ result.litres_month|number_format(1) }} litres</td><td class="px-4 py-2.5 text-right">{{ result.kwh_month|number_format(1) }} kWh</td></tr>
+        <tr class="bg-mist"><td class="px-4 py-3 font-bold">Per month</td><td class="px-4 py-3 text-right font-bold">{{ ui.m(result.fuel_month) }}</td><td class="px-4 py-3 text-right font-bold text-teal-700">{{ ui.m(result.power_month) }}</td></tr>
+      </tbody>
+    </table>
+  </div>
+  {% if result.payback_months %}
+  <div class="mt-5 rounded-2xl border-2 border-teal bg-teal-50 p-4">
+    <p class="font-bold text-teal-800">Pays back in {{ result.payback_months < 1 ? 'under a month' : (result.payback_months|round(1) ~ ' months') }}</p>
+    <p class="text-sm text-ink-600 mt-1">The extra {{ ui.m(result.premium) }} is covered by fuel savings{% if result.payback_months >= 12 %} in about {{ (result.payback_months / 12)|round(1) }} years{% endif %}. After that, the savings are yours.</p>
+  </div>
+  {% endif %}
+  <p class="mt-4 text-xs text-ink-400">Energy cost only. Electricity defaults are estimates of the all-in price per kWh including pass-through charges and VAT; check your Kenya Power bill or battery-swap price and edit them.</p>
+{% else %}
+  <div class="rounded-2xl border-2 border-dashed border-line p-10 text-center text-ink-400">
+    <p class="text-lg font-semibold text-ink-500">Fill in the numbers on the left</p>
+    <p class="text-sm mt-1">Every field needs a value above zero.</p>
+  </div>
+{% endif %}
