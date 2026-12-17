@@ -17,7 +17,7 @@ final class ContactController extends Controller
         'Redesigning my website',
         'An online shop',
         'A booking / rental / POS system',
-        'KRA, eTIMS or eCitizen',
+        'KRA or eTIMS',
         'Business registration',
         'Launch Kit (new business)',
         'Something else',

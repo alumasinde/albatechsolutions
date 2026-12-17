@@ -15,7 +15,7 @@ use App\Core\Log;
 final class ToolData
 {
     /** Keys that can be overridden, each backed by config/<key>.php. */
-    public const KEYS = ['tools', 'paye-rates', 'paye-proposals', 'mpesa-rates', 'fuliza-rates', 'kra-penalties', 'energy-prices', 'website-cost'];
+    public const KEYS = ['tools', 'kra-penalties', 'website-cost'];
 
     /** @var array<string,array> */
     private static array $cache = [];

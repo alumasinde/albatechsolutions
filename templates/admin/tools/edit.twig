@@ -105,9 +105,6 @@
   </div>
 </form>
 
-{% if schema.repeat ?? false %}
-<form method="post" action="/admin/tools/paye-rates/add" class="mt-4">{{ csrf_field() }}<button class="btn-outline btn-sm">+ Add a new ruleset (copy of the latest)</button></form>
-{% endif %}
 {% if overridden %}
 <form method="post" action="/admin/tools/{{ key }}/reset" class="mt-6" data-confirm="Throw away all edits and go back to the built-in values?">{{ csrf_field() }}<button class="text-sm text-red-600 hover:underline">Reset to built-in values</button></form>
 {% endif %}

@@ -100,11 +100,6 @@ return [
         ['What do I need to register for a KRA PIN?', 'Your national ID details, an email address you can open, your phone number and, if you are employed, your employer\'s KRA PIN.'],
         ['I lost my KRA PIN certificate. Can you get it back?', 'Yes. We retrieve your PIN, reprint the certificate and reset your iTax password or email if needed.'],
     ],
-    'ecitizen-services' => [
-        ['How much does a certificate of good conduct cost?', 'The government fee shown on eCitizen is KES 1,050. Our small service fee is added and shown before you pay.'],
-        ['Do I still need to give fingerprints?', 'Yes. Fingerprints for a certificate of good conduct are taken in person at a DCI office or Huduma Centre, or abroad for Kenyans in the diaspora. We prepare everything so that visit is quick.'],
-        ['Can you help if my eCitizen account is locked?', 'Yes. We help recover accounts tied to old phone numbers or emails and sort out payments that did not reflect.'],
-    ],
     'business-name-registration-kenya' => [
         ['How long does business name registration take?', 'Usually two to five working days, depending on name approval by BRS.'],
         ['Do I need to visit an office?', 'No. Everything is done online through eCitizen and your certificate is sent to you by email and WhatsApp.'],

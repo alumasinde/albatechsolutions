@@ -21,7 +21,7 @@
       <p class="mt-4 text-white/80 text-[17px] leading-relaxed max-w-xl">{{ s.summary }}</p>
       <div class="mt-8 flex flex-col sm:flex-row gap-3">
         <a href="{{ wa_link(s.wa_message ?: 'Hi AlbaTech, I am interested in ' ~ s.name) }}" class="btn-amber px-6 py-4" data-track="wa_service_{{ s.slug }}" rel="noopener">{{ icon.wa() }} {{ s.cta_label ?: 'Ask on WhatsApp' }}</a>
-        <a href="/contact?topic={{ s.category == 'compliance' ? 'KRA, eTIMS or eCitizen'|url_encode : 'Something else'|url_encode }}" class="btn-ghost-light px-6 py-4">Request a call back</a>
+        <a href="/contact?topic={{ s.category == 'compliance' ? 'KRA or eTIMS'|url_encode : 'Something else'|url_encode }}" class="btn-ghost-light px-6 py-4">Request a call back</a>
       </div>
       <p class="mt-5 text-sm text-white/70">Based in {{ settings.address_locality }} · Serving clients across {{ settings.service_area }} on WhatsApp, phone and email</p>
     </div>

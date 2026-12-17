@@ -29,16 +29,10 @@ $router->get('/guides/{slug}', [Site\GuideController::class, 'show']);
 $router->get('/contact', [Site\ContactController::class, 'show']);
 $router->post('/contact', [Site\ContactController::class, 'submit']);
 $router->get('/tools', [Site\ToolController::class, 'index']);
-$router->get('/tools/paye-calculator', [Site\ToolController::class, 'paye']);
-$router->get('/tools/mpesa-charges', [Site\ToolController::class, 'mpesa']);
 $router->get('/tools/website-cost-calculator', [Site\ToolController::class, 'websiteCost']);
 $router->get('/tools/whatsapp-link-generator', [Site\ToolController::class, 'whatsappLink']);
-$router->get('/tools/zero-paye-calculator', [Site\ToolController::class, 'zeroPaye']);
 $router->get('/tools/kra-penalty-calculator', [Site\ToolController::class, 'kraPenalty']);
 $router->get('/tools/vat-calculator', [Site\ToolController::class, 'vat']);
-$router->get('/tools/fuliza-calculator', [Site\ToolController::class, 'fuliza']);
-$router->get('/tools/kuccps-cluster-points-calculator', [Site\ToolController::class, 'kuccps']);
-$router->get('/tools/ev-vs-petrol-calculator', [Site\ToolController::class, 'evVsPetrol']);
 $router->get('/sitemap.xml', [Site\SeoController::class, 'sitemap']);
 $router->get('/robots.txt', [Site\SeoController::class, 'robots']);
 $router->get('/' . \App\Services\IndexNow::key() . '.txt', [Site\SeoController::class, 'indexNowKey']);
@@ -103,7 +97,6 @@ $router->post('/admin/faqs/{id}', [Admin\FaqAdminController::class, 'update'], $
 $router->post('/admin/faqs/{id}/delete', [Admin\FaqAdminController::class, 'destroy'], $auth);
 
 $router->get('/admin/tools', [Admin\ToolDataController::class, 'index'], $auth);
-$router->post('/admin/tools/paye-rates/add', [Admin\ToolDataController::class, 'addRuleset'], $auth);
 $router->get('/admin/tools/{key}', [Admin\ToolDataController::class, 'edit'], $auth);
 $router->post('/admin/tools/{key}', [Admin\ToolDataController::class, 'update'], $auth);
 $router->post('/admin/tools/{key}/reset', [Admin\ToolDataController::class, 'reset'], $auth);

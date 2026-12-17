@@ -107,6 +107,16 @@ if ($fixed) {
 // Website Maintenance). Only rows still holding the original seed text are touched.
 $db->prepare("UPDATE services SET name = 'Website Rescue & Redesign', tagline = 'Slow, broken or outdated?' WHERE slug = 'website-redesign-kenya' AND name = 'Website Redesign & Speed Fix'")->execute();
 $db->prepare("UPDATE services SET h1 = 'Website Redesign in Kenya: Rescue a Slow, Broken or Outdated Site' WHERE slug = 'website-redesign-kenya' AND h1 = 'Website Redesign in Kenya: Faster, Found on Google, Bringing Enquiries'")->execute();
+// Drop links to the removed eCitizen page and M-Pesa calculator from seeded page copy
+// (exact sentences only, so hand edits are left alone).
+$db->prepare("UPDATE services SET body = REPLACE(body, ?, ?) WHERE slug = ?")->execute([
+    ', or check what your customers pay to send money with the <a href="/tools/mpesa-charges">M-Pesa charges calculator</a>.', '.', 'ecommerce-website-kenya',
+]);
+$db->prepare("UPDATE services SET body = REPLACE(body, ?, '') WHERE slug = ?")->execute([
+    ' Many roles also ask for a certificate of good conduct, which our <a href="/services/ecitizen-services">eCitizen services</a> team can apply for.', 'cv-writing',
+]);
+// eCitizen help is no longer offered (Albert, 2026-12-17); its URL redirects to /kra-services.
+$db->prepare("UPDATE services SET deleted_at = NOW() WHERE slug = 'ecitizen-services' AND deleted_at IS NULL")->execute();
 $db->prepare("UPDATE services SET deleted_at = NOW() WHERE slug = 'addon-care-plan' AND deleted_at IS NULL AND summary = 'Hosting, backups, updates and small changes every month.'")->execute();
 
 // ---- FAQs (only for services that have none yet) ----
@@ -205,8 +215,24 @@ foreach ([
     '/services/computer-repair' => ['/services', '/it-support'],
     '/services/networking' => ['/services', '/it-support'],
     '/services/wifi-networking' => ['/services', '/it-support'],
+    '/services/ecitizen-application-assistance' => ['/services/ecitizen-services', '/kra-services'],
+    '/services/ntsa-services' => ['/services/ecitizen-services', '/kra-services'],
+    '/services/ntsa-smart-dl-assistance' => ['/services/ecitizen-services', '/kra-services'],
+    '/services/sha-registration' => ['/services/ecitizen-services', '/kra-services'],
+    '/services/sha-registration-help-in-kenya' => ['/services/ecitizen-services', '/kra-services'],
+    '/blog/how-to-apply-for-a-kenyan-passport-in-2026' => ['/guides/how-to-apply-for-a-passport-in-kenya', '/guides'],
+    '/guides/how-to-apply-for-a-passport-in-kenya' => ['/services/ecitizen-services', '/guides'],
 ] as $from => [$oldTo, $newTo]) {
     $retargeted += $redirects->retarget($from, $oldTo, $newTo);
+}
+// Any redirect (seeded or added in the admin) that ends on a page removed in the
+// 2026-12 redesign now goes straight to that page's new home, with no second hop.
+foreach (require BASE_PATH . '/database/seeds/redirects.php' as $from => $to) {
+    if (in_array($from, ['/services/ecitizen-services', '/tools/paye-calculator', '/tools/mpesa-charges', '/tools/zero-paye-calculator', '/tools/fuliza-calculator', '/tools/ev-vs-petrol-calculator', '/tools/kuccps-cluster-points-calculator'], true)) {
+        $q = $db->prepare('UPDATE redirects SET to_path = ? WHERE to_path = ? AND from_path <> ?');
+        $q->execute([$to, $from, $from]);
+        $retargeted += $q->rowCount();
+    }
 }
 echo "Redirects: $addedR added, $retargeted retargeted\n";
 

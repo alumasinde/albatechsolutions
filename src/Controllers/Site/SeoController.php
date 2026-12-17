@@ -82,9 +82,7 @@ final class SeoController extends Controller
     private static function toolModified(string $slug): ?string
     {
         $keys = [
-            'paye-calculator' => 'paye-rates', 'zero-paye-calculator' => 'paye-proposals',
-            'mpesa-charges' => 'mpesa-rates', 'fuliza-calculator' => 'fuliza-rates',
-            'kra-penalty-calculator' => 'kra-penalties', 'ev-vs-petrol-calculator' => 'energy-prices',
+            'kra-penalty-calculator' => 'kra-penalties',
             'website-cost-calculator' => 'website-cost',
         ];
         return \App\Tools\ToolData::modified($keys[$slug] ?? 'tools');

@@ -1,12 +1,13 @@
 {% extends 'site/layout.twig' %}
-{% set groups = {tax: 'Tax, payroll & KRA', money: 'M-Pesa, loans & running costs', education: 'Education', business: 'For your business online'} %}
+{% set groups = {tax: 'KRA, VAT & tax', business: 'For your business online'} %}
 {% block content %}
 <section class="bg-ink text-white">
   <div class="wrap py-12 md:py-16 max-w-4xl">
     {% include 'site/partials/breadcrumbs.twig' with {crumbs: {'Home': '/', 'Free tools': '/tools'}} %}
     <p class="mt-6 text-sm font-bold uppercase tracking-widest text-amber">Free tools</p>
-    <h1 class="mt-2 text-3xl md:text-[2.75rem] font-bold leading-tight">Free calculators for Kenya</h1>
-    <p class="mt-4 text-white/80 text-[17px]">Payslips, KRA penalties, M-Pesa and Fuliza fees, VAT, KUCCPS points and more, built on current Kenyan rates. No sign-up, no email wall, and nothing you type is stored.</p>
+    <h1 class="mt-2 text-3xl md:text-[2.75rem] font-bold leading-tight">Free tools for Kenyan businesses</h1>
+    <p class="mt-4 text-white/80 text-[17px]">KRA penalties, VAT on an invoice, what a website should cost and a WhatsApp chat link for your shop, built on current Kenyan rates. No sign-up, no email wall, and nothing you type is stored.</p>
+    <p class="mt-3 text-white/60 text-sm">Looking for the PAYE, M-Pesa or Fuliza calculators? They now live on <a href="https://budget254.co.ke/tools" class="underline hover:text-white" rel="noopener">Budget254</a>.</p>
   </div>
 </section>
 {% for key, heading in groups %}

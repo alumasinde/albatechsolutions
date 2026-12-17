@@ -21,7 +21,7 @@
   <div>
     <label for="f-topic" class="field-label">I need help with</label>
     <select id="f-topic" name="topic" class="field text-[16px] py-3">
-      {% for t in topics|default(['A new website','Redesigning my website','An online shop','A booking / rental / POS system','KRA, eTIMS or eCitizen','Business registration','Launch Kit (new business)','Something else']) %}
+      {% for t in topics|default(['A new website','Redesigning my website','An online shop','A booking / rental / POS system','KRA or eTIMS','Business registration','Launch Kit (new business)','Something else']) %}
         <option {{ (old.topic ?? preset|default('')) == t ? 'selected' : '' }}>{{ t }}</option>
       {% endfor %}
     </select>

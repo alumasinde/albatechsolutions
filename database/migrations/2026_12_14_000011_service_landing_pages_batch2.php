@@ -6,7 +6,8 @@ use App\Services\ServicePageUpgrade;
 
 /**
  * Landing-page upgrade, batch 2: rental management system, business name
- * registration, eCitizen services and ecommerce website.
+ * registration and ecommerce website (the eCitizen services page was
+ * removed later, in the 2026-12 redesign).
  *
  * Same rules as 000010: copy from database/seeds/service_pages.php replaces a
  * field only while it still holds the original seed text, new columns are only
@@ -28,9 +29,6 @@ return new class extends Migration {
             'meta_title' => ['3828acbc53c7df149837f43b7fde6b8f'],
             'meta_description' => ['111d6a5ccbc296b7c34734b06b9de751'],
             'features' => ['f94e19ccff6585951f53a54174cc0140'],
-        ],
-        'ecitizen-services' => [
-            'body' => ['38d2c3b387378231ecd0613513f3e955'],
         ],
         'ecommerce-website-kenya' => [
             'body' => ['f91adb1c7ba74477367758fde9908c7c'],

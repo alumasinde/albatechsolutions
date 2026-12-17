@@ -280,32 +280,6 @@ HTML,
 HTML,
     ],
 
-    'ecitizen-services' => [
-        'h1' => 'eCitizen Services Help: Good Conduct, SHA, NTSA and More, Done for You',
-        'steps' => "Tell us the service: Send the application you need and your details on WhatsApp.\nWe confirm the cost: Our small service fee plus any government fee, shown before you pay.\nWe apply for you: We complete the application on eCitizen or the right portal, correctly the first time.\nGet your confirmation: We send the receipt, certificate or next steps, such as where to give fingerprints.",
-        'requirements' => "Your national ID number and date of birth\nAccess to the phone number and email on your eCitizen account\nThe documents the service asks for (we tell you exactly which)\nFor good conduct: time to visit a DCI office or Huduma Centre for fingerprints",
-        'body' => <<<'HTML'
-<p>Our <strong>eCitizen services</strong> help covers the government applications people most often get stuck on. Send your details on WhatsApp, pay a small fee by M-Pesa, and we complete the application on eCitizen and send you the confirmation, usually the same day. We are based in Nairobi and help clients across Kenya and in the diaspora.</p>
-<h2>Applications we handle</h2>
-<ul>
-<li><strong>Certificate of good conduct</strong> (police clearance certificate) from the DCI</li>
-<li><strong>SHA registration</strong>, adding dependants and updating your details</li>
-<li><strong>NTSA services</strong>: driving licence renewal, logbook transfer and vehicle searches</li>
-<li><strong>HELB</strong> applications and loan statements</li>
-<li><strong>eCitizen account problems</strong>: locked accounts, lost passwords and changed phone numbers</li>
-</ul>
-<h2>Certificate of good conduct</h2>
-<p>The application and payment happen on eCitizen. The government fee shown on eCitizen is KES 1,050. After paying, you still visit a DCI office or Huduma Centre in person to have your fingerprints taken, because nobody can do that part for you. We fill the application correctly, print your form and tell you where to go.</p>
-<h2>Help for Kenyans abroad</h2>
-<p>Many eCitizen services can be done from outside Kenya. For a certificate of good conduct, the DCI lets Kenyans in the diaspora apply on eCitizen and have their fingerprints taken abroad, which are then sent to Kenya through official channels. We handle the online part, tell you exactly what to take to the embassy or police station, and follow up until the certificate is ready to download.</p>
-<h2>Why people ask for help</h2>
-<p>eCitizen is quick when everything goes right. When it does not, a payment that does not reflect, an account tied to an old phone number or a form rejected for a small mistake can cost days. We know where these applications go wrong and fix them before they do.</p>
-<h2>Your details stay private</h2>
-<p>We use your details only for the application you asked for. We recommend changing your eCitizen password once we finish.</p>
-<p>Need a KRA service instead? See <a href="/services/kra-pin-registration">KRA PIN registration</a> and <a href="/services/kra-returns-filing">KRA returns filing</a>.</p>
-<p><em>Government fees, where they apply, are paid at cost. AlbaTech Solutions is an independent service provider, not a government office.</em></p>
-HTML,
-    ],
 
     'ecommerce-website-kenya' => [
         'h1' => 'Ecommerce Website in Kenya with M-Pesa Checkout',
@@ -330,7 +304,7 @@ HTML,
 <h2>Your own shop, not a marketplace</h2>
 <p>On a marketplace your product sits next to a competitor's, and the platform owns the customer. On your own shop you set the prices, keep the customer details and the whole sale, and build a brand people come back to.</p>
 <h2>Ecommerce website price in Kenya</h2>
-<p>Online shops start at KES 65,000 and most launch in two to three weeks, depending on how many products need loading. Get an instant estimate with our free <a href="/tools/website-cost-calculator">website cost calculator</a>, or check what your customers pay to send money with the <a href="/tools/mpesa-charges">M-Pesa charges calculator</a>. Only need a brochure site? See <a href="/services/website-design-kenya">website design in Kenya</a>.</p>
+<p>Online shops start at KES 65,000 and most launch in two to three weeks, depending on how many products need loading. Get an instant estimate with our free <a href="/tools/website-cost-calculator">website cost calculator</a>. Only need a brochure site? See <a href="/services/website-design-kenya">website design in Kenya</a>.</p>
 HTML,
     ],
 
@@ -481,7 +455,7 @@ HTML,
 <h2>How long it takes</h2>
 <p>Most CVs are delivered within one to two working days. Applying to a deadline? Tell us the closing date when you send your details and we will prioritise it. Once you have your CV, we can tailor a version for each new role you apply for at a small fee.</p>
 <h2>Who it is for</h2>
-<p>Fresh graduates writing their first CV, professionals moving up or changing industries, and anyone applying abroad who needs a CV in the format international recruiters expect. Many roles also ask for a certificate of good conduct, which our <a href="/services/ecitizen-services">eCitizen services</a> team can apply for. Starting a side business instead? See our <a href="/services/start-a-business-in-kenya">Launch Kit</a>.</p>
+<p>Fresh graduates writing their first CV, professionals moving up or changing industries, and anyone applying abroad who needs a CV in the format international recruiters expect. Starting a side business instead? See our <a href="/services/start-a-business-in-kenya">Launch Kit</a>.</p>
 HTML,
     ],
 

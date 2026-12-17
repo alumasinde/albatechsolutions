@@ -8,7 +8,6 @@ use App\Core\Auth;
 use App\Core\Response;
 use App\Core\Session;
 use App\Services\Audit;
-use App\Tools\Paye\RateSet;
 use App\Tools\ToolData;
 use App\Tools\ToolDataForm;
 
@@ -66,24 +65,6 @@ final class ToolDataController extends Controller
         $this->redirect('/admin/tools/' . $key);
     }
 
-    /** PAYE: copy the latest ruleset so a new rate change only needs the differences. */
-    public function addRuleset(): void
-    {
-        $this->authorize('content.manage');
-        $sets = array_values(ToolData::get('paye-rates'));
-        $copy = end($sets);
-        $next = (new \DateTimeImmutable('first day of next month'))->format('Y-m-d');
-        $copy['id'] = 'ke-' . substr($next, 0, 7) . '-new';
-        $copy['label'] = 'New ruleset (edit me)';
-        $copy['effective_from'] = max($next, date('Y-m-d', strtotime($copy['effective_from'] . ' +1 month')));
-        $copy['verified_on'] = date('Y-m-d');
-        $sets[] = $copy;
-        ToolData::save('paye-rates', $sets, (string) (Auth::user()['name'] ?? ''));
-        Audit::log('tools.paye_ruleset_added', $copy['effective_from']);
-        $this->flash('success', 'New ruleset added at the bottom, starting ' . $copy['effective_from'] . '. Set its date and rates, then save.');
-        $this->redirect('/admin/tools/paye-rates#ruleset-' . (count($sets) - 1));
-    }
-
     public function reset(string $key): void
     {
         $this->authorize('content.manage');
@@ -111,55 +92,8 @@ final class ToolDataController extends Controller
     private function check(string $key, array $data): array
     {
         $errors = [];
-        $bandCheck = function (array $rows, string $label) use (&$errors): void {
-            $prevMax = null;
-            foreach ($rows as $i => $r) {
-                if (($r[0] ?? 0) > ($r[1] ?? 0)) {
-                    $errors["band.$label.$i"] = "$label row " . ($i + 1) . ': "From" is above "To".';
-                }
-                if ($prevMax !== null && ($r[0] ?? 0) <= $prevMax) {
-                    $errors["overlap.$label.$i"] = "$label row " . ($i + 1) . ' overlaps the row above.';
-                }
-                $prevMax = $r[1] ?? null;
-            }
-        };
-        $payeBands = function (array $bands, string $label) use (&$errors): void {
-            $tops = array_keys(array_filter($bands, static fn ($b) => $b['up_to'] === null));
-            if (count($tops) !== 1 || end($tops) !== count($bands) - 1) {
-                $errors["paye.$label"] = "$label: leave \"Up to\" blank on exactly one band, the top one.";
-            }
-        };
 
         switch ($key) {
-            case 'mpesa-rates':
-                $bandCheck($data['bands'] ?? [], 'M-Pesa fees');
-                $bandCheck($data['atm'] ?? [], 'ATM fees');
-                break;
-            case 'fuliza-rates':
-                $bandCheck($data['daily'] ?? [], 'Daily fee');
-                break;
-            case 'paye-proposals':
-                $payeBands($data['zero-paye']['paye']['bands'] ?? [], 'Proposed bands');
-                break;
-            case 'paye-rates':
-                $ids = $dates = [];
-                foreach ($data as $i => $set) {
-                    $payeBands($set['paye']['bands'] ?? [], 'Ruleset ' . ($set['label'] ?? $i) . ' bands');
-                    $ids[] = $set['id'] ?? '';
-                    $dates[] = $set['effective_from'] ?? '';
-                }
-                if (count(array_unique($ids)) !== count($ids)) {
-                    $errors['paye.ids'] = 'Each ruleset needs its own ID.';
-                }
-                if (count(array_unique($dates)) !== count($dates)) {
-                    $errors['paye.dates'] = 'Two rulesets start on the same date.';
-                }
-                try {
-                    new RateSet(array_values($data));
-                } catch (\Throwable $e) {
-                    $errors['paye.shape'] = $e->getMessage();
-                }
-                break;
             case 'kra-penalties':
                 foreach ($data['types'] ?? [] as $t) {
                     if (($t['filing_per_month'] ?? null) === null && (($t['filing_rate'] ?? null) === null || ($t['filing_min'] ?? null) === null)) {
