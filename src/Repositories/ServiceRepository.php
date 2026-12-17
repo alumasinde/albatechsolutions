@@ -64,6 +64,19 @@ final class ServiceRepository extends Repository
         return $this->many("SELECT slug, name AS title, updated_at FROM services WHERE is_published = 1 AND category <> 'addon' AND deleted_at IS NULL ORDER BY sort_order");
     }
 
+    /**
+     * Newest updated_at of the published services in each category, keyed by
+     * category. The sitemap uses it as the lastmod of the hub pages that list them.
+     */
+    public function lastModifiedByCategory(): array
+    {
+        $out = [];
+        foreach ($this->many('SELECT category, MAX(updated_at) AS updated_at FROM services WHERE is_published = 1 AND deleted_at IS NULL GROUP BY category') as $r) {
+            $out[$r['category']] = $r['updated_at'];
+        }
+        return $out;
+    }
+
     public function countPublished(): int
     {
         return (int) $this->scalar('SELECT COUNT(*) FROM services WHERE is_published = 1 AND deleted_at IS NULL');

@@ -15,31 +15,52 @@ final class SeoController extends Controller
     /** Every public path the sitemap lists — shared with IndexNow. */
     public static function urlRows(): array
     {
-        $urls = [
-            ['/', null, '1.0'],
-            ['/services', null, '0.9'],
-            ['/website-design', null, '0.9'],
-            ['/business-systems', null, '0.9'],
-            ['/kra-services', null, '0.9'],
-            ['/work', null, '0.7'],
-            ['/guides', null, '0.7'],
-            ['/tools', null, '0.8'],
+        $tools = $services = $projects = $guides = [];
+        foreach (array_keys(ToolController::registry()) as $slug) {
+            $tools[] = ['/tools/' . $slug, self::toolModified($slug), '0.8'];
+        }
+        $serviceRepo = new ServiceRepository();
+        foreach ($serviceRepo->sitemapRows() as $r) {
+            $services[] = ['/services/' . $r['slug'], $r['updated_at'], '0.8'];
+        }
+        foreach ((new ProjectRepository())->sitemapRows() as $r) {
+            $projects[] = ['/work/' . $r['slug'], $r['updated_at'], '0.6'];
+        }
+        foreach ((new GuideRepository())->sitemapRows() as $r) {
+            $guides[] = ['/guides/' . $r['slug'], $r['updated_at'], '0.7'];
+        }
+
+        // Hub pages list other content, so each one's lastmod is the newest
+        // date of what it shows. Without it Google can't tell they changed.
+        $byCategory = $serviceRepo->lastModifiedByCategory();
+        $allServices = self::newest(array_values($byCategory));
+        $allProjects = self::newest(array_column($projects, 1));
+
+        $hubs = [
+            ['/', self::newest([$allServices, $allProjects]), '1.0'],
+            ['/services', $allServices, '0.9'],
+            ['/website-design', $byCategory['website'] ?? null, '0.9'],
+            ['/business-systems', $byCategory['system'] ?? null, '0.9'],
+            ['/kra-services', $byCategory['compliance'] ?? null, '0.9'],
+            ['/work', $allProjects, '0.7'],
+            ['/guides', self::newest(array_column($guides, 1)), '0.7'],
+            ['/tools', self::newest(array_column($tools, 1)), '0.8'],
             ['/about', null, '0.5'],
             ['/contact', null, '0.6'],
         ];
-        foreach (array_keys(ToolController::registry()) as $slug) {
-            $urls[] = ['/tools/' . $slug, self::toolModified($slug), '0.8'];
+        return array_merge($hubs, $tools, $services, $projects, $guides);
+    }
+
+    /** The latest of a list of dates (any strtotime() format), or null if there are none. */
+    private static function newest(array $dates): ?string
+    {
+        $best = null;
+        foreach ($dates as $d) {
+            if ($d && ($best === null || strtotime((string) $d) > strtotime($best))) {
+                $best = (string) $d;
+            }
         }
-        foreach ((new ServiceRepository())->sitemapRows() as $r) {
-            $urls[] = ['/services/' . $r['slug'], $r['updated_at'], '0.8'];
-        }
-        foreach ((new ProjectRepository())->sitemapRows() as $r) {
-            $urls[] = ['/work/' . $r['slug'], $r['updated_at'], '0.6'];
-        }
-        foreach ((new GuideRepository())->sitemapRows() as $r) {
-            $urls[] = ['/guides/' . $r['slug'], $r['updated_at'], '0.7'];
-        }
-        return $urls;
+        return $best;
     }
 
     /**
