@@ -106,6 +106,7 @@ if ($fixed) {
 // 2026-12 redesign: rename seeded services and retire the care plan add-on (folded into
 // Website Maintenance). Only rows still holding the original seed text are touched.
 $db->prepare("UPDATE services SET name = 'Website Rescue & Redesign', tagline = 'Slow, broken or outdated?' WHERE slug = 'website-redesign-kenya' AND name = 'Website Redesign & Speed Fix'")->execute();
+$db->prepare("UPDATE services SET h1 = 'Website Redesign in Kenya: Rescue a Slow, Broken or Outdated Site' WHERE slug = 'website-redesign-kenya' AND h1 = 'Website Redesign in Kenya: Faster, Found on Google, Bringing Enquiries'")->execute();
 $db->prepare("UPDATE services SET deleted_at = NOW() WHERE slug = 'addon-care-plan' AND deleted_at IS NULL AND summary = 'Hosting, backups, updates and small changes every month.'")->execute();
 
 // ---- FAQs (only for services that have none yet) ----
