@@ -1,31 +1,57 @@
 {% extends 'site/layout.twig' %}
+{% import 'site/partials/icons.twig' as icon %}
 {% block content %}
-<section class="bg-ink text-white">
-  <div class="wrap py-12 md:py-16">
+<section class="relative overflow-hidden bg-ink text-white">
+  <div class="hero-glow" aria-hidden="true"></div>
+  <div class="relative wrap py-12 md:py-20">
     {% include 'site/partials/breadcrumbs.twig' with {crumbs: {'Home': '/', 'About': '/about'}} %}
-    <h1 class="mt-4 text-3xl md:text-5xl font-bold max-w-3xl">One accountable team for your website, systems and compliance</h1>
+    <p class="mt-6 text-sm font-bold uppercase tracking-widest text-amber">About {{ settings.site_name }}</p>
+    <h1 class="mt-2 text-3xl md:text-5xl font-bold max-w-3xl leading-tight">We fix business technology, and we build it too</h1>
+    <p class="mt-4 text-white/75 text-[17px] max-w-2xl leading-relaxed">{{ settings.site_name }} is a {{ settings.address_locality }}-based IT support and software team. The same people who keep your technology running also build the systems you run on.</p>
   </div>
 </section>
+
 <section class="wrap py-14 md:py-20 grid lg:grid-cols-12 gap-12">
   <div class="lg:col-span-8 prose-atk">
-    <p>{{ settings.site_name }} is a {{ settings.address_locality }}-based technology and business services company. We help Kenyan SMEs, landlords and new businesses get online, automate their day-to-day work and stay compliant, without juggling a web designer, a developer and a cyber.</p>
+    <h2>Support and development in one team</h2>
+    <p>Our systems are shaped by hands-on hospitality and business IT experience: point of sale that has to keep running, shift reports that balance, night audits that make sense, and admin screens your staff can actually use.</p>
+    <p>That is why we both support technology and build it. We build booking, rent and POS systems with M-Pesa and WhatsApp built in, and websites that bring enquiries instead of sitting still, and we stay around to look after them.</p>
+
+    <h2>Why that matters to you</h2>
+    <ul>
+      <li>The people who support your IT also know how your systems were built, so problems get fixed rather than passed around.</li>
+      <li>What we build is made to be looked after: backups, simple admin screens and records of who did what.</li>
+      <li>We explain things in plain words and tell you what to fix first, even when the answer is "nothing yet".</li>
+    </ul>
+
+    <h2>What we do</h2>
+    <p><a href="/it-support">IT support</a> for small businesses, including website maintenance, business email, data backup and IT health checks. <a href="/business-systems">Business systems</a> for bookings, rent, POS, WhatsApp and helpdesk work. <a href="/website-design">Websites</a> and online shops, and the rescue of old ones. And <a href="/kra-services">KRA and eTIMS</a> help for a fixed fee.</p>
+
     <h2>What we believe</h2>
     <ul>
-      <li>Prices should be clear before work starts, in KES, in writing.</li>
-      <li>Software should fit how Kenyan businesses already work: phones, M-Pesa and WhatsApp.</li>
-      <li>You should own your domain, your content and your data.</li>
+      <li>Prices and quotes should be clear before work starts, in KES, in writing.</li>
+      <li>Technology should fit how Kenyan businesses already work: phones, M-Pesa and WhatsApp.</li>
+      <li>You should own your domain, your content and your data, and have every login.</li>
       <li>Support means a real person who answers on WhatsApp.</li>
     </ul>
-    <h2>What we do</h2>
-    <p>We design fast, search-friendly websites; build booking, rental management and POS systems with M-Pesa STK Push and WhatsApp alerts; and handle KRA returns, eTIMS, KRA PINs, business registration and eCitizen applications for a fixed fee.</p>
-    <h2>Experience that shows up in the work</h2>
-    <p>Our systems are shaped by hands-on hospitality and business IT experience, shift reports that balance, night audits that make sense, and admin screens your staff can actually use.</p>
   </div>
-  <aside class="lg:col-span-4">
+  <aside class="lg:col-span-4 space-y-6">
+    {% if settings.founder_name %}
+      <div class="card p-6">
+        <p class="text-sm text-ink-500">Founded by</p>
+        <p class="font-display font-bold text-xl">{{ settings.founder_name }}</p>
+        <p class="mt-1 text-sm text-ink-500">IT support and software development</p>
+      </div>
+    {% endif %}
+    <div class="card p-6 text-sm space-y-3">
+      <p class="flex gap-3">{{ icon.svc('map-pin', 'w-5 h-5 text-teal shrink-0') }}<span>Based in {{ settings.address_locality }}, working with businesses across {{ settings.service_area }}</span></p>
+      <p class="flex gap-3">{{ icon.svc('calendar', 'w-5 h-5 text-teal shrink-0') }}<span>{{ settings.business_hours }}</span></p>
+    </div>
     <div class="rounded-2xl bg-teal text-white p-6">
       <p class="font-display font-bold text-xl">Work with us</p>
-      <a href="{{ wa_link('Hi AlbaTech, I would like to work with you on: ') }}" class="mt-4 btn-amber w-full" rel="noopener" data-track="wa_about">Start on WhatsApp</a>
-      <a href="/services" class="mt-2 btn-ghost-light w-full btn-sm">See services & prices</a>
+      <p class="mt-1 text-white/80 text-sm">Not sure where to start? An IT health check tells you what to fix first.</p>
+      <a href="{{ wa_link('Hi AlbaTech, I would like to work with you on: ') }}" class="mt-4 btn-amber w-full" rel="noopener" data-track="wa_about">{{ icon.wa() }} Start on WhatsApp</a>
+      <a href="/services/it-health-check" class="mt-2 btn-ghost-light w-full btn-sm">About the IT health check</a>
     </div>
   </aside>
 </section>

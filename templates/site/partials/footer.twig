@@ -1,41 +1,66 @@
 {% import 'site/partials/icons.twig' as icon %}
 <footer class="bg-ink text-white/70 text-sm">
-  <div class="wrap py-14 grid gap-10 md:grid-cols-12">
-    <div class="md:col-span-4">
+  <div class="wrap py-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-12">
+    <div class="sm:col-span-2 lg:col-span-4">
       {% include 'site/partials/brand.twig' with {dark: true} %}
       <p class="mt-4 max-w-xs">{{ settings.tagline }}. {{ settings.address_locality }}-based, serving all of {{ settings.service_area }}.</p>
-      <div class="mt-5 flex gap-3">
-        {% for key, label in {facebook_url: 'Facebook', instagram_url: 'Instagram', x_url: 'X', linkedin_url: 'LinkedIn', tiktok_url: 'TikTok', youtube_url: 'YouTube'} %}
+      <div class="mt-5 flex flex-wrap gap-3">
+        {% for key, label in {facebook_url: 'Facebook', instagram_url: 'Instagram', x_url: 'X', linkedin_url: 'LinkedIn', tiktok_url: 'TikTok', youtube_url: 'YouTube', gbp_url: 'Google'} %}
           {% if attribute(settings, key) %}<a href="{{ attribute(settings, key) }}" class="underline underline-offset-2 hover:text-white" rel="noopener">{{ label }}</a>{% endif %}
         {% endfor %}
       </div>
     </div>
-    <div class="md:col-span-3">
-      <h2 class="font-bold text-white text-base">Websites & systems</h2>
+    <div class="lg:col-span-2">
+      <h2 class="font-bold text-white text-base"><a href="/it-support" class="hover:underline">IT support</a></h2>
+      <ul class="mt-3 space-y-2">
+        <li><a href="/services/it-health-check" class="hover:text-white">IT health check</a></li>
+        <li><a href="/services/website-maintenance-kenya" class="hover:text-white">Website maintenance</a></li>
+        <li><a href="/services/business-email-setup-kenya" class="hover:text-white">Business email setup</a></li>
+        <li><a href="/services/data-backup-nairobi" class="hover:text-white">Data backup</a></li>
+      </ul>
+      <h2 class="mt-6 font-bold text-white text-base"><a href="/business-systems" class="hover:underline">Business systems</a></h2>
+      <ul class="mt-3 space-y-2">
+        <li><a href="/services/pos-system-kenya" class="hover:text-white">POS system</a></li>
+        <li><a href="/services/rental-management-system-kenya" class="hover:text-white">Rental management</a></li>
+        <li><a href="/services/booking-system-kenya" class="hover:text-white">Booking system</a></li>
+        <li><a href="/services/whatsapp-business-automation-kenya" class="hover:text-white">WhatsApp automation</a></li>
+      </ul>
+    </div>
+    <div class="lg:col-span-2">
+      <h2 class="font-bold text-white text-base"><a href="/website-design" class="hover:underline">Websites</a></h2>
       <ul class="mt-3 space-y-2">
         <li><a href="/services/website-design-kenya" class="hover:text-white">Website design in Kenya</a></li>
         <li><a href="/services/ecommerce-website-kenya" class="hover:text-white">Online shop with M-Pesa</a></li>
-        <li><a href="/services/booking-system-kenya" class="hover:text-white">Booking system</a></li>
-        <li><a href="/services/rental-management-system-kenya" class="hover:text-white">Rental management system</a></li>
-        <li><a href="/services/pos-system-kenya" class="hover:text-white">POS system</a></li>
+        <li><a href="/services/website-redesign-kenya" class="hover:text-white">Website rescue & redesign</a></li>
       </ul>
-    </div>
-    <div class="md:col-span-3">
-      <h2 class="font-bold text-white text-base">KRA & registration</h2>
+      <h2 class="mt-6 font-bold text-white text-base"><a href="/kra-services" class="hover:underline">KRA & eTIMS</a></h2>
       <ul class="mt-3 space-y-2">
-        <li><a href="/services/kra-returns-filing" class="hover:text-white">KRA returns filing</a></li>
         <li><a href="/services/etims-registration" class="hover:text-white">eTIMS registration</a></li>
-        <li><a href="/services/kra-pin-registration" class="hover:text-white">KRA PIN registration</a></li>
-        <li><a href="/services/business-name-registration-kenya" class="hover:text-white">Business name registration</a></li>
+        <li><a href="/services/kra-returns-filing" class="hover:text-white">KRA returns filing</a></li>
         <li><a href="/services/start-a-business-in-kenya" class="hover:text-white">Start a business in Kenya</a></li>
       </ul>
     </div>
-    <div class="md:col-span-2">
+    <div class="lg:col-span-2">
+      <h2 class="font-bold text-white text-base"><a href="/industries" class="hover:underline">Industries</a></h2>
+      <ul class="mt-3 space-y-2">
+        {% for slug, name in {'hotels-restaurants': 'Hotels & restaurants', 'property-managers': 'Property managers', 'retail-shops': 'Retail shops'} %}
+          <li><a href="/industries/{{ slug }}" class="hover:text-white">{{ name }}</a></li>
+        {% endfor %}
+      </ul>
+      <h2 class="mt-6 font-bold text-white text-base">Company</h2>
+      <ul class="mt-3 space-y-2">
+        <li><a href="/about" class="hover:text-white">About</a></li>
+        <li><a href="/work" class="hover:text-white">Our work</a></li>
+        <li><a href="/guides" class="hover:text-white">Guides</a></li>
+        <li><a href="/tools" class="hover:text-white">Free tools</a></li>
+      </ul>
+    </div>
+    <div class="lg:col-span-2">
       <h2 class="font-bold text-white text-base">Contact</h2>
       <ul class="mt-3 space-y-2">
         <li><a href="{{ wa_link() }}" class="hover:text-white" rel="noopener">{{ settings.phone_display }}</a></li>
         <li><a href="mailto:{{ settings.email_public|obf|raw }}" class="hover:text-white break-all">{{ settings.email_public|obf|raw }}</a></li>
-        <li>{{ settings.address_locality }}, Kenya</li>
+        <li>{{ settings.address_street ? settings.address_street ~ ', ' : '' }}{{ settings.address_locality }}, Kenya</li>
         <li class="text-white/50">{{ settings.business_hours }}</li>
         <li><button type="button" data-cookie-settings class="underline underline-offset-2 hover:text-white">Cookie settings</button></li>
       </ul>
@@ -44,7 +69,7 @@
   <div class="border-t border-white/10">
     <div class="wrap py-5 flex flex-col sm:flex-row gap-2 justify-between text-xs">
       <p>© {{ year }} {{ settings.site_name }}. Independent service provider, not a government agency.</p>
-      <p><a href="/about" class="hover:text-white">About</a> · <a href="/guides" class="hover:text-white">Guides</a> · <a href="/tools" class="hover:text-white">Tools</a> · <a href="/privacy" class="hover:text-white">Privacy</a> · <a href="/terms" class="hover:text-white">Terms</a> · <a href="/data-deletion" class="hover:text-white">Data deletion</a> · <a href="/sitemap.xml" class="hover:text-white">Sitemap</a></p>
+      <p><a href="/privacy" class="hover:text-white">Privacy</a> · <a href="/terms" class="hover:text-white">Terms</a> · <a href="/data-deletion" class="hover:text-white">Data deletion</a> · <a href="/sitemap.xml" class="hover:text-white">Sitemap</a></p>
     </div>
   </div>
 </footer>

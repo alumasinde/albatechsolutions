@@ -6,9 +6,28 @@ use App\Core\Migration;
 return new class extends Migration {
     public function up(PDO $db): void
     {
+        // Lookup table for service groups (no ENUMs): each row is a hub on the site.
+        $db->exec("CREATE TABLE IF NOT EXISTS service_categories (
+            code VARCHAR(20) NOT NULL PRIMARY KEY,
+            name VARCHAR(60) NOT NULL,
+            hub_path VARCHAR(120) NULL,
+            sort_order INT NOT NULL DEFAULT 0
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+        $cat = $db->prepare('INSERT IGNORE INTO service_categories (code, name, hub_path, sort_order) VALUES (?, ?, ?, ?)');
+        foreach ([
+            ['it', 'IT support', '/it-support', 1],
+            ['system', 'Business systems', '/business-systems', 2],
+            ['website', 'Websites', '/website-design', 3],
+            ['compliance', 'KRA & eTIMS', '/kra-services', 4],
+            ['bundle', 'Bundle', null, 5],
+            ['addon', 'Add-on', null, 6],
+        ] as $row) {
+            $cat->execute($row);
+        }
+
         $db->exec("CREATE TABLE IF NOT EXISTS services (
             id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-            category ENUM('website','system','compliance','bundle','addon') NOT NULL,
+            category VARCHAR(20) NOT NULL,
             name VARCHAR(150) NOT NULL,
             slug VARCHAR(160) NOT NULL,
             tagline VARCHAR(120) NULL,
@@ -37,7 +56,8 @@ return new class extends Migration {
             deleted_at DATETIME NULL,
             UNIQUE KEY uq_services_slug (slug),
             INDEX idx_services_cat (category, is_published, sort_order),
-            CONSTRAINT fk_services_image FOREIGN KEY (image_id) REFERENCES media(id) ON DELETE SET NULL
+            CONSTRAINT fk_services_image FOREIGN KEY (image_id) REFERENCES media(id) ON DELETE SET NULL,
+            CONSTRAINT fk_services_category FOREIGN KEY (category) REFERENCES service_categories(code) ON UPDATE CASCADE
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
 
         $db->exec("CREATE TABLE IF NOT EXISTS projects (
@@ -49,6 +69,9 @@ return new class extends Migration {
             location VARCHAR(80) NULL,
             summary VARCHAR(300) NOT NULL,
             body MEDIUMTEXT NULL,
+            problem TEXT NULL,
+            solution TEXT NULL,
+            results TEXT NULL,
             highlights TEXT NULL,
             live_url VARCHAR(255) NULL,
             service_id INT UNSIGNED NULL,
@@ -86,5 +109,6 @@ return new class extends Migration {
         $db->exec('DROP TABLE IF EXISTS faqs');
         $db->exec('DROP TABLE IF EXISTS projects');
         $db->exec('DROP TABLE IF EXISTS services');
+        $db->exec('DROP TABLE IF EXISTS service_categories');
     }
 };

@@ -36,19 +36,31 @@ final class SeoController extends Controller
         $allServices = self::newest(array_values($byCategory));
         $allProjects = self::newest(array_column($projects, 1));
 
+        // Industry pages live in config/industries.php and list services and projects.
+        $industriesModified = self::newest([
+            is_file($f = dirname(__DIR__, 3) . '/config/industries.php') ? date('Y-m-d H:i:s', (int) filemtime($f)) : null,
+            $allServices, $allProjects,
+        ]);
+        $industries = [];
+        foreach (array_keys(IndustryController::registry()) as $slug) {
+            $industries[] = ['/industries/' . $slug, $industriesModified, '0.8'];
+        }
+
         $hubs = [
             ['/', self::newest([$allServices, $allProjects]), '1.0'],
             ['/services', $allServices, '0.9'],
+            ['/it-support', $byCategory['it'] ?? null, '0.9'],
             ['/website-design', $byCategory['website'] ?? null, '0.9'],
             ['/business-systems', $byCategory['system'] ?? null, '0.9'],
             ['/kra-services', $byCategory['compliance'] ?? null, '0.9'],
+            ['/industries', $industriesModified, '0.8'],
             ['/work', $allProjects, '0.7'],
             ['/guides', self::newest(array_column($guides, 1)), '0.7'],
             ['/tools', self::newest(array_column($tools, 1)), '0.8'],
             ['/about', null, '0.5'],
             ['/contact', null, '0.6'],
         ];
-        return array_merge($hubs, $tools, $services, $projects, $guides);
+        return array_merge($hubs, $industries, $tools, $services, $projects, $guides);
     }
 
     /** The latest of a list of dates (any strtotime() format), or null if there are none. */
@@ -130,10 +142,20 @@ final class SeoController extends Controller
             '',
             '> ' . $s->get('default_meta_description'),
             '',
-            'Nairobi-based team building websites, business systems (booking, rentals, POS, custom software) and handling KRA/eTIMS/eCitizen compliance for Kenyan SMEs. Contact on WhatsApp: +' . $s->get('whatsapp_number') . ' or ' . $s->get('email_public') . '.',
+            'Nairobi-based IT support and software team for Kenyan small businesses: IT support (website maintenance, business email, data backup, IT health checks), business systems (booking, rentals, POS, WhatsApp automation, helpdesk, custom software), websites, and KRA/eTIMS help. Contact on WhatsApp: +' . $s->get('whatsapp_number') . ' or ' . $s->get('email_public') . '.',
             '',
-            '## Services',
+            '## Main pages',
         ];
+        foreach (ServiceController::hubs() as $h) {
+            $lines[] = '- [' . $h['title'] . '](' . $base . $h['path'] . ')';
+        }
+        $lines[] = '';
+        $lines[] = '## Industries';
+        foreach (IndustryController::registry() as $slug => $i) {
+            $lines[] = '- [' . $i['name'] . '](' . $base . '/industries/' . $slug . '): ' . $i['blurb'];
+        }
+        $lines[] = '';
+        $lines[] = '## Services';
         foreach ((new ServiceRepository())->sitemapRows() as $r) {
             $lines[] = '- [' . $r['title'] . '](' . $base . '/services/' . $r['slug'] . ')';
         }

@@ -21,7 +21,7 @@
     {{ cards.price(s) }}
     {% if s.timeline %}<p class="text-xs text-ink-500">{{ s.timeline }}</p>{% endif %}
     <div class="mt-auto pt-6 flex flex-col gap-2">
-      <a href="{{ wa_link(s.wa_message ?: 'Hi AlbaTech, I am interested in ' ~ s.name) }}" class="font-bold text-teal-700 hover:underline" data-track="wa_{{ s.slug }}" rel="noopener">{{ s.cta_label ?: 'Ask on WhatsApp' }} →</a>
+      <a href="{{ wa_link(s.wa_message ?: 'Hi AlbaTech, I am interested in ' ~ s.name) }}" class="font-bold text-teal-700 hover:underline" data-track="wa_{{ s.slug }}" rel="noopener">{{ s.cta_label ?: ({website: 'Get a fixed quote', it: 'Ask on WhatsApp'}[s.category] ?? 'Ask on WhatsApp') }} →</a>
       <a href="/services/{{ s.slug }}" class="text-sm text-ink-500 hover:text-ink">See details</a>
     </div>
   </article>
@@ -40,7 +40,7 @@
     </ul>
     {{ cards.price(s, 'text-xl') }}
     <div class="mt-auto pt-5 flex flex-col gap-2">
-      <a href="{{ wa_link(s.wa_message ?: 'Hi AlbaTech, I would like a demo of the ' ~ s.name) }}" class="font-bold text-teal-700 hover:underline" data-track="wa_{{ s.slug }}" rel="noopener">{{ s.cta_label ?: 'Request a demo' }} →</a>
+      <a href="{{ wa_link(s.wa_message ?: 'Hi AlbaTech, I would like a demo of the ' ~ s.name) }}" class="font-bold text-teal-700 hover:underline" data-track="wa_{{ s.slug }}" rel="noopener">{{ s.cta_label ?: 'Book a demo' }} →</a>
       <a href="/services/{{ s.slug }}" class="text-sm text-ink-500 hover:text-ink">See details</a>
     </div>
   </article>
@@ -76,4 +76,43 @@
       <a href="/work/{{ p.slug }}" class="mt-4 font-bold text-teal-700 hover:underline text-sm">Read the case study →</a>
     </div>
   </article>
+{% endmacro %}
+
+{# Dots and arrows under a [data-carousel] row; site.js fills the dots and hides the bar when nothing overflows #}
+{% macro carousel_bar(label = 'item') %}
+  <div class="carousel-bar" hidden>
+    <div class="carousel-dots" role="group" aria-label="Choose a {{ label }}"></div>
+    <div class="flex gap-2">
+      <button type="button" class="carousel-btn" data-prev aria-label="Previous {{ label }}"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button>
+      <button type="button" class="carousel-btn" data-next aria-label="Next {{ label }}"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </div>
+  </div>
+{% endmacro %}
+
+{# "Sound familiar?" problem card: [title, text] #}
+{% macro problem(p, dark = false) %}
+  <article class="rounded-2xl p-5 {{ dark ? 'bg-white/5 border border-white/10' : 'bg-white border border-line' }}">
+    <p class="flex items-center gap-2 font-bold {{ dark ? 'text-white' : 'text-ink' }}"><span class="h-2 w-2 rounded-full bg-amber shrink-0" aria-hidden="true"></span>{{ p[0] }}</p>
+    <p class="mt-2 text-sm leading-relaxed {{ dark ? 'text-white/70' : 'text-ink-500' }}">{{ p[1] }}</p>
+  </article>
+{% endmacro %}
+
+{# Industry tile linking to /industries/{slug} #}
+{% macro industry(i) %}
+  {% import 'site/partials/icons.twig' as icon %}
+  <a href="/industries/{{ i.slug }}" class="card-hover p-6 flex flex-col group">
+    {{ icon.tile(i.icon, 'amber') }}
+    <h3 class="mt-4 text-lg font-bold group-hover:text-teal-700">{{ i.name }}</h3>
+    <p class="mt-2 text-sm text-ink-500 flex-1">{{ i.blurb }}</p>
+    <span class="mt-4 text-sm font-bold text-teal-700">See how we help →</span>
+  </a>
+{% endmacro %}
+
+{# Auto-advancing client projects showcase #}
+{% macro showcase(projects, media, dark = false) %}
+  {% import _self as cards %}
+  <div data-carousel data-autoplay="6000" data-label="project" class="{{ dark ? 'on-dark' : '' }}">
+    <div class="snap-row scroller">{% for p in projects %}{{ cards.project(p, media) }}{% endfor %}</div>
+    {{ cards.carousel_bar('project') }}
+  </div>
 {% endmacro %}

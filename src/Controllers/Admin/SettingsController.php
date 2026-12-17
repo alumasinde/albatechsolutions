@@ -44,6 +44,10 @@ final class SettingsController extends Controller
             'instagram_url' => 'url',
             'linkedin_url' => 'url',
             'tiktok_url' => 'url',
+            'gbp_url' => 'url',
+            'address_street' => 'max:150',
+            'postal_code' => 'max:20',
+            'founder_name' => 'max:100',
             'default_meta_title' => 'max:70',
             'default_meta_description' => 'max:170',
             'auto_reply_message' => 'max:1000',
@@ -54,6 +58,10 @@ final class SettingsController extends Controller
         $data['hours_days'] = implode(',', $days);
         foreach (['hours_open' => '08:00', 'hours_close' => '19:00'] as $k => $fallback) {
             $data[$k] = preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', (string) ($data[$k] ?? '')) ? $data[$k] : $fallback;
+        }
+        foreach (['geo_lat' => 90, 'geo_lng' => 180] as $k => $limit) {
+            $val = trim((string) ($data[$k] ?? ''));
+            $data[$k] = is_numeric($val) && abs((float) $val) <= $limit ? $val : '';
         }
         if (isset($data['wa_business_account_id'])) {
             $data['wa_business_account_id'] = preg_replace('/\D+/', '', (string) $data['wa_business_account_id']);

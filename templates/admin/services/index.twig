@@ -3,7 +3,7 @@
 {% block title %}Services{% endblock %}
 {% block content %}
 {{ ui.page_header('Services', 'Each service has its own page, price and SEO keyword.', '<a href="/admin/services/create" class="btn-teal btn-sm">+ New service</a>') }}
-{% set cats = {'': 'All', website: 'Websites', system: 'Systems', compliance: 'KRA & registration', bundle: 'Bundles', addon: 'Add-ons'} %}
+{% set cats = {'': 'All'}|merge(categories) %}
 <div class="flex flex-wrap gap-2 mb-4">
   {% for k, v in cats %}<a href="/admin/services{{ k ? '?category=' ~ k : '' }}" class="px-3 py-1.5 rounded-lg text-sm {{ (category ?? '') == k ? 'bg-teal text-white' : 'bg-white border border-line hover:border-teal' }}">{{ v }}</a>{% endfor %}
 </div>

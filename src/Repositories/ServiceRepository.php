@@ -28,6 +28,20 @@ final class ServiceRepository extends Repository
         return $this->one("SELECT * FROM services WHERE slug = ? AND is_published = 1 AND category <> 'addon' AND deleted_at IS NULL", [$slug]);
     }
 
+    /** Published, page-bearing services for the given slugs, in the order the slugs are listed. */
+    public function publishedBySlugs(array $slugs): array
+    {
+        if (!$slugs) {
+            return [];
+        }
+        $rows = $this->many(
+            "SELECT * FROM services WHERE is_published = 1 AND category <> 'addon' AND deleted_at IS NULL AND slug IN (" . implode(',', array_fill(0, count($slugs), '?')) . ')',
+            array_values($slugs)
+        );
+        $bySlug = array_column($rows, null, 'slug');
+        return array_values(array_filter(array_map(static fn($s) => $bySlug[$s] ?? null, $slugs)));
+    }
+
     public function related(array $service, int $limit = 3): array
     {
         $stmt = $this->db->prepare("SELECT * FROM services WHERE category = ? AND id <> ? AND is_published = 1 AND category <> 'addon' AND deleted_at IS NULL ORDER BY sort_order LIMIT ?");
@@ -40,18 +54,18 @@ final class ServiceRepository extends Repository
 
     public function adminList(?string $category = null, string $q = ''): array
     {
-        $sql = 'SELECT * FROM services WHERE deleted_at IS NULL';
+        $sql = 'SELECT s.* FROM services s LEFT JOIN service_categories c ON c.code = s.category WHERE s.deleted_at IS NULL';
         $params = [];
         if ($category) {
-            $sql .= ' AND category = ?';
+            $sql .= ' AND s.category = ?';
             $params[] = $category;
         }
         if ($q !== '') {
-            $sql .= ' AND (name LIKE ? OR focus_keyword LIKE ?)';
+            $sql .= ' AND (s.name LIKE ? OR s.focus_keyword LIKE ?)';
             $params[] = "%$q%";
             $params[] = "%$q%";
         }
-        return $this->many($sql . " ORDER BY FIELD(category,'website','system','compliance','bundle','addon'), sort_order, id", $params);
+        return $this->many($sql . ' ORDER BY c.sort_order, s.sort_order, s.id', $params);
     }
 
     public function forSelect(): array

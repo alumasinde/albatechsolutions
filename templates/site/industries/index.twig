@@ -1,0 +1,25 @@
+{% extends 'site/layout.twig' %}
+{% import 'site/partials/cards.twig' as cards %}
+{% import 'site/partials/icons.twig' as icon %}
+
+{% block content %}
+<section class="relative overflow-hidden bg-ink text-white">
+  <div class="hero-glow" aria-hidden="true"></div>
+  <div class="relative wrap py-12 md:py-20">
+    {% include 'site/partials/breadcrumbs.twig' with {crumbs: {'Home': '/', 'Industries': '/industries'}} %}
+    <p class="mt-6 text-sm font-bold uppercase tracking-widest text-amber">Industries</p>
+    <h1 class="mt-2 text-3xl md:text-5xl font-bold max-w-3xl leading-tight">IT support and business systems for the way your industry works</h1>
+    <p class="mt-4 text-white/75 text-[17px] max-w-2xl leading-relaxed">A hotel, a block of flats and a shop each lose time and money in different places. Pick yours to see the problems we fix and the systems we build for it.</p>
+  </div>
+</section>
+
+<section class="wrap py-14 md:py-20">
+  <div data-carousel data-label="industry">
+    <div class="snap-row cols-3">{% for i in industries %}{{ cards.industry(i) }}{% endfor %}</div>
+    {{ cards.carousel_bar('industry') }}
+  </div>
+  <p class="mt-10 text-ink-500 max-w-2xl">Not on the list? Most of what we do, from backups and business email to booking and POS systems, works for any small business. <a href="/it-support" class="font-semibold text-teal-700 hover:underline">See IT support</a> or <a href="/business-systems" class="font-semibold text-teal-700 hover:underline">business systems</a>.</p>
+</section>
+
+{% include 'site/partials/cta.twig' with {cta_title: 'Tell us how your business works. We will show you what we would fix first.', cta_message: 'Hi AlbaTech, I run a business in: '} %}
+{% endblock %}

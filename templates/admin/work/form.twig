@@ -17,7 +17,10 @@
         {{ ui.input('location', 'Location', v.location ?? '', e|merge({max: 80, placeholder: 'Nairobi'})) }}
       </div>
       {{ ui.textarea('summary', 'Summary', v.summary ?? '', e|merge({required: true, max: 300, rows: 2})) }}
-      {{ ui.textarea('body', 'Case study (HTML allowed)', v.body ?? '', e|merge({rows: 12, mono: true, help: 'Problem → what we built → result. Use H2 headings.'})) }}
+      {{ ui.textarea('problem', 'The problem', v.problem ?? '', e|merge({rows: 3, help: 'What was going wrong before, in the client\'s words if you can. Plain text.'})) }}
+      {{ ui.textarea('solution', 'What we built, one item per line', v.solution ?? '', e|merge({rows: 5})) }}
+      {{ ui.textarea('results', 'Results, one per line', v.results ?? '', e|merge({rows: 4, help: 'Real outcomes only, e.g. "Bookings now come in online instead of by phone" or a figure the client confirmed. Leave blank until you have them.'})) }}
+      {{ ui.textarea('body', 'More detail (optional, HTML allowed)', v.body ?? '', e|merge({rows: 8, mono: true, help: 'Shown under the problem, solution and results. Use H2 headings.'})) }}
       {{ ui.textarea('highlights', 'Highlights, one per line', v.highlights ?? '', e|merge({rows: 4})) }}
     </section>
     <section class="card p-5 space-y-4">

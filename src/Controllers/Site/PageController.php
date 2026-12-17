@@ -12,7 +12,7 @@ final class PageController extends Controller
     {
         $seo = new SeoService();
         $this->view('site/pages/about.twig', [
-            'seo' => $seo->page('/about', 'About AlbaTech Solutions: Nairobi Web & Systems Team', 'AlbaTech Solutions is a Nairobi-based team building websites, business systems and handling KRA compliance for Kenyan SMEs and landlords.', [
+            'seo' => $seo->page('/about', 'About AlbaTech: IT Support and Developers in Nairobi', 'AlbaTech Solutions is a Nairobi-based IT support and software team: we look after business technology and build the booking, rent and POS systems businesses run on.', [
                 $seo->breadcrumbs(['Home' => '/', 'About' => '/about']),
             ]),
         ]);

@@ -364,7 +364,7 @@ HTML,
     ],
 
     'website-redesign-kenya' => [
-        'h1' => 'Website Redesign in Kenya: Faster, Found on Google, Bringing Enquiries',
+        'h1' => 'Website Redesign in Kenya: Rescue a Slow, Broken or Outdated Site',
         'steps' => "Send your link: Share your website address on WhatsApp.\nFree audit: Within a day you get the top problems with speed, Google visibility and enquiries, plus a fixed quote.\nRedesign on a preview: We rebuild the site on a private link, keeping your best content, and you approve it.\nSwitch over safely: Old links are redirected, the new sitemap goes to Google and your email keeps working.",
         'requirements' => "Your current website address\nLogin details for your hosting or domain (or we help you find them)\nAny new photos, prices or services you want added\nAccess to Google Search Console, if you have it",
         'body' => <<<'HTML'

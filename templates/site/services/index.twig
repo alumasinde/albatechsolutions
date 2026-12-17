@@ -6,7 +6,7 @@
   <div class="wrap py-12 md:py-16">
     {% include 'site/partials/breadcrumbs.twig' with {crumbs: {'Home': '/', 'Services': '/services'}} %}
     <h1 class="mt-4 text-3xl md:text-5xl font-bold max-w-3xl">All services{{ prices_on ? ' and prices' : '' }}</h1>
-    <p class="mt-4 text-white/75 text-[17px] max-w-2xl">Website design, business systems with M-Pesa, and KRA and registration help, {{ prices_on ? 'every price in KES, upfront' : 'with a fixed quote before any work starts' }}.</p>
+    <p class="mt-4 text-white/75 text-[17px] max-w-2xl">IT support, business systems with M-Pesa, websites, and KRA and eTIMS help, {{ prices_on ? 'with prices in KES where we can fix them upfront' : 'with a fixed quote before any work starts' }}.</p>
     <div class="mt-6 flex flex-wrap gap-2">
       {% for g in groups %}<a href="#{{ g.key }}" class="btn-ghost-light btn-sm">{{ g.meta.eyebrow }}</a>{% endfor %}
       {% if bundle %}<a href="#launch" class="btn-ghost-light btn-sm">Launch Kit</a>{% endif %}
@@ -23,7 +23,10 @@
     {% if g.key == 'compliance' %}
       <ul class="mt-8 divide-y divide-line rounded-2xl border border-line bg-white overflow-hidden max-w-4xl">{% for s in g.items %}{{ cards.row(s) }}{% endfor %}</ul>
     {% else %}
-      <div class="mt-8 snap-row cols-4">{% for s in g.items %}{{ g.key == 'system' ? cards.system(s) : cards.product(s) }}{% endfor %}</div>
+      <div class="mt-8" data-carousel data-label="service">
+        <div class="snap-row cols-{{ g.items|length % 3 == 0 ? 3 : 4 }}">{% for s in g.items %}{{ g.key == 'system' ? cards.system(s) : cards.product(s) }}{% endfor %}</div>
+        {{ cards.carousel_bar('service') }}
+      </div>
     {% endif %}
     {% if g.key == 'website' and addons is not empty %}
       <ul class="mt-6 grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">

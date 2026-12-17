@@ -6,10 +6,12 @@ namespace App\Core;
 /** Picks a line-icon key for a service, so pages never depend on what is stored in services.icon. */
 final class ServiceIcon
 {
-    public const KEYS = ['monitor', 'zap', 'cart', 'refresh', 'calendar', 'building', 'receipt', 'code', 'file-text', 'id-card', 'file-check', 'briefcase', 'folder-check', 'landmark', 'user-file', 'rocket', 'globe', 'map-pin', 'search', 'shield', 'sparkles'];
+    public const KEYS = ['monitor', 'zap', 'cart', 'refresh', 'calendar', 'building', 'receipt', 'code', 'file-text', 'id-card', 'file-check', 'briefcase', 'folder-check', 'landmark', 'user-file', 'rocket', 'globe', 'map-pin', 'search', 'shield', 'sparkles', 'mail', 'database', 'activity', 'wrench', 'message', 'headset', 'wifi', 'utensils', 'store'];
 
     /** First keyword found in the slug/name wins. */
     private const KEYWORDS = [
+        'maintenance' => 'wrench', 'email' => 'mail', 'backup' => 'database', 'health-check' => 'activity',
+        'whatsapp' => 'message', 'helpdesk' => 'headset', 'network' => 'wifi',
         'landing' => 'zap', 'ecommerce' => 'cart', 'shop' => 'cart', 'redesign' => 'refresh', 'website' => 'monitor',
         'booking' => 'calendar', 'reservation' => 'calendar', 'rental' => 'building', 'property' => 'building',
         'pos' => 'receipt', 'stock' => 'receipt', 'inventory' => 'receipt', 'custom' => 'code', 'software' => 'code',
@@ -20,7 +22,7 @@ final class ServiceIcon
         'google-business' => 'map-pin', 'seo' => 'search', 'care' => 'shield', 'kra' => 'file-text',
     ];
 
-    private const CATEGORY_DEFAULT = ['website' => 'monitor', 'system' => 'code', 'compliance' => 'file-text', 'bundle' => 'rocket', 'addon' => 'shield'];
+    private const CATEGORY_DEFAULT = ['it' => 'headset', 'website' => 'monitor', 'system' => 'code', 'compliance' => 'file-text', 'bundle' => 'rocket', 'addon' => 'shield'];
 
     public static function for(array $s): string
     {

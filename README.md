@@ -6,7 +6,7 @@ PHP 8.1+ · Twig 3 · MySQL/MariaDB · Tailwind (pre-built) · vanilla JS. Frame
 
 | Area | What it does |
 |---|---|
-| **Public site** | Home, `/services`, `/guides`, keyword landing pages (`/website-design`, `/business-systems`, `/kra-services`), one page per service (`/services/{slug}`), case studies (`/work`), contact form, about/privacy/terms |
+| **Public site** | Home, `/services`, `/guides`, keyword landing pages (`/it-support`, `/business-systems`, `/website-design`, `/kra-services`), industry pages (`/industries`, `/industries/{slug}` from `config/industries.php`), one page per service (`/services/{slug}`), case studies (`/work`), contact form, about/privacy/terms |
 | **SEO** | Per-page title/description/canonical/OG, JSON-LD (ProfessionalService, Service + price, FAQPage, BreadcrumbList, WebSite), dynamic `sitemap.xml` + `robots.txt`, clean URLs, 1 focus keyword per page, admin SEO checklist + Google preview |
 | **Speed** | ~7 KB CSS (gzipped), ~2 KB JS, system body font + 2 self-hosted Poppins weights, uploads auto-converted to responsive WebP (480/960/1440) with lazy loading, 1-year asset caching, gzip |
 | **Unified inbox** | Website enquiries, **email (Gmail or any IMAP mailbox, add as many as you like)** and **WhatsApp (Cloud API)** in one inbox. Reply by email or WhatsApp from the dashboard, internal notes, open/pending/closed, unread badge |

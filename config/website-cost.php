@@ -18,6 +18,6 @@ return [
         'domain' => ['label' => '.co.ke domain + hosting', 'price' => 6500, 'suffix' => '/ year'],
         'seo' => ['label' => 'Local SEO setup', 'price' => 12000, 'suffix' => 'one-off'],
         'gbp' => ['label' => 'Google Business Profile', 'price' => 4000, 'suffix' => 'one-off'],
-        'care' => ['label' => 'Care plan: updates, backups, support', 'price' => 3000, 'suffix' => '/ month'],
+        'care' => ['label' => 'Website maintenance: updates, backups, support', 'price' => 3000, 'suffix' => '/ month'],
     ],
 ];

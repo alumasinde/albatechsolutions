@@ -18,7 +18,7 @@
       {% endfor %}
       {% if recurring|length %}
       <tr>
-        <td class="px-4 py-3 text-ink-600">Ongoing (domain, care plan)</td>
+        <td class="px-4 py-3 text-ink-600">Ongoing (domain, maintenance)</td>
         <td class="px-4 py-3 text-right font-semibold whitespace-nowrap">
           {% for a in recurring %}{{ ui.m(a.price) }} <span class="text-ink-400 font-normal text-xs">{{ a.suffix }}</span>{% if not loop.last %} + {% endif %}{% endfor %}
         </td>

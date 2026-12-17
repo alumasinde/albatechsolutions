@@ -20,6 +20,12 @@
     {{ ui.input('business_hours', 'Business hours', val.business_hours, e) }}
     {{ ui.input('address_locality', 'Town / city', val.address_locality, e) }}
     {{ ui.input('service_area', 'Service area', val.service_area, e) }}
+    {{ ui.input('address_street', 'Street address (optional)', val.address_street, e|merge({help: 'Building and street, as on your Google Business Profile. Leave blank to keep it off the site.'})) }}
+    {{ ui.input('postal_code', 'Postal code (optional)', val.postal_code, e) }}
+    {{ ui.input('geo_lat', 'Map latitude (optional)', val.geo_lat, e|merge({placeholder: '-1.2864', help: 'From Google Maps: right-click your pin and copy the numbers.'})) }}
+    {{ ui.input('geo_lng', 'Map longitude (optional)', val.geo_lng, e|merge({placeholder: '36.8172'})) }}
+    {{ ui.input('gbp_url', 'Google Business Profile link (optional)', val.gbp_url, e|merge({type: 'url', help: 'The share link of your profile on Google Maps.'})) }}
+    {{ ui.input('founder_name', 'Founder name on the About page (optional)', val.founder_name, e|merge({help: 'Leave blank to keep the About page about the team.'})) }}
     <div class="sm:col-span-2 rounded-xl bg-mist border border-line p-4 grid sm:grid-cols-2 gap-4 items-center">
       {{ ui.checkbox('show_prices', 'Show prices on the website', val.show_prices != '0', 'Untick to switch every service to "Get a quote". Prices stay saved and come back when you tick it again.') }}
       {{ ui.input('quote_label', 'Text shown instead of a price', val.quote_label, e|merge({placeholder: 'Get a free quote'})) }}

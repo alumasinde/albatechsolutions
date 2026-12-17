@@ -59,6 +59,16 @@ foreach (SettingsService::DEFAULTS as $k => $v) {
         $settings->setIfMissing($k, $v);
     }
 }
+// 2026-12 redesign: move the site-wide title and tagline to the IT-support-first wording,
+// but only where they still hold an earlier default (an admin edit is kept).
+foreach ([
+    'tagline' => ['Websites, business systems & KRA services for Kenyan businesses'],
+    'default_meta_title' => ['AlbaTech Solutions: Digital Services Company in Nairobi', 'Web Design, Business Systems & KRA Services | AlbaTech'],
+    'default_meta_description' => ['Website design that brings enquiries, booking, rental and POS systems with M-Pesa, and fixed-fee KRA, eTIMS and business registration help. Nairobi-based.'],
+] as $k => $old) {
+    $db->prepare('UPDATE settings SET setting_value = ? WHERE setting_key = ? AND setting_value IN (' . implode(',', array_fill(0, count($old), '?')) . ')')
+        ->execute([SettingsService::DEFAULTS[$k], $k, ...$old]);
+}
 echo "Settings: ok\n";
 
 // ---- Services ----
@@ -80,7 +90,7 @@ foreach ($services as $s) {
 echo "Services: $added added (" . (count($services) - $added) . " already existed)\n";
 
 // Replace old emoji icons with line-icon keys (never touches an icon you picked in the admin)
-$iconKeys = ['monitor', 'zap', 'cart', 'refresh', 'calendar', 'building', 'receipt', 'code', 'file-text', 'id-card', 'file-check', 'briefcase', 'folder-check', 'landmark', 'user-file', 'rocket', 'globe', 'map-pin', 'search', 'shield', 'sparkles'];
+$iconKeys = \App\Core\ServiceIcon::KEYS;
 $fixIcon = $db->prepare('UPDATE services SET icon = ? WHERE slug = ? AND (icon IS NULL OR icon NOT IN (' . implode(',', array_fill(0, count($iconKeys), '?')) . '))');
 $fixed = 0;
 foreach ($services as $s) {
@@ -92,6 +102,11 @@ foreach ($services as $s) {
 if ($fixed) {
     echo "Icons: $fixed updated to line icons\n";
 }
+
+// 2026-12 redesign: rename seeded services and retire the care plan add-on (folded into
+// Website Maintenance). Only rows still holding the original seed text are touched.
+$db->prepare("UPDATE services SET name = 'Website Rescue & Redesign', tagline = 'Slow, broken or outdated?' WHERE slug = 'website-redesign-kenya' AND name = 'Website Redesign & Speed Fix'")->execute();
+$db->prepare("UPDATE services SET deleted_at = NOW() WHERE slug = 'addon-care-plan' AND deleted_at IS NULL AND summary = 'Hosting, backups, updates and small changes every month.'")->execute();
 
 // ---- FAQs (only for services that have none yet) ----
 $faqs = require BASE_PATH . '/database/seeds/faqs.php';
@@ -121,20 +136,33 @@ echo "FAQs: $addedF added\n";
 
 // ---- Portfolio ----
 $bookingId = $db->query("SELECT id FROM services WHERE slug = 'booking-system-kenya'")->fetchColumn() ?: null;
-$db->prepare('INSERT IGNORE INTO projects (title, slug, client_name, industry, location, summary, body, highlights, live_url, service_id, meta_title, meta_description, is_featured, sort_order)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 10)')->execute([
+$bkProblem = 'Big Kahuna Car Hire needed more than a brochure site. Customers wanted to see available cars, pick dates and pay without back-and-forth phone calls, and the team needed one place to manage bookings, vehicles and payments.';
+$bkSolution = "A fast, mobile-first website with a browsable fleet\nOnline booking with live availability and pick-up locations\nM-Pesa STK Push and card payments\nAn operations admin for bookings, vehicles, payments and customers";
+$bkResults = "Bookings and payments now happen in one flow\nThe team sees the day's pick-ups and returns at a glance";
+$db->prepare('INSERT IGNORE INTO projects (title, slug, client_name, industry, location, summary, problem, solution, results, body, highlights, live_url, service_id, meta_title, meta_description, is_featured, sort_order)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 10)')->execute([
     'Big Kahuna Car Hire',
     'big-kahuna-car-hire',
     'Big Kahuna Car Hire',
     'Car hire',
     'Nairobi',
     'A car rental website where customers browse the fleet, book their dates and pay online with M-Pesa or card, while the team runs daily operations from an admin panel.',
-    '<p>Big Kahuna Car Hire needed more than a brochure site. Customers wanted to see available cars, pick dates and pay without back-and-forth phone calls, and the team needed one place to manage bookings, vehicles and payments.</p><h2>What we built</h2><ul><li>A fast, mobile-first website with a browsable fleet</li><li>Online booking with live availability and pick-up locations</li><li>M-Pesa STK Push and card payments</li><li>An operations admin for bookings, vehicles, payments and customers</li></ul><h2>The result</h2><p>Bookings and payments now happen in one flow, and the team sees the day\'s pick-ups and returns at a glance.</p>',
+    $bkProblem,
+    $bkSolution,
+    $bkResults,
+    null,
     "Online booking with live availability\nM-Pesa STK Push and card payments\nAdmin panel for daily operations",
     'https://bigkahunacarhire.co.ke',
     $bookingId,
     'Big Kahuna Car Hire: Booking Website Case Study',
     'How AlbaTech built a car hire booking website for Big Kahuna in Nairobi with live availability, M-Pesa and card payments, and an operations admin.',
+]);
+// An older install has this case study as one HTML body. Move it into the
+// problem / solution / results fields, but only while nobody has edited it.
+$db->prepare('UPDATE projects SET problem = ?, solution = ?, results = ?, body = NULL
+    WHERE slug = ? AND problem IS NULL AND solution IS NULL AND results IS NULL AND body = ?')->execute([
+    $bkProblem, $bkSolution, $bkResults, 'big-kahuna-car-hire',
+    '<p>Big Kahuna Car Hire needed more than a brochure site. Customers wanted to see available cars, pick dates and pay without back-and-forth phone calls, and the team needed one place to manage bookings, vehicles and payments.</p><h2>What we built</h2><ul><li>A fast, mobile-first website with a browsable fleet</li><li>Online booking with live availability and pick-up locations</li><li>M-Pesa STK Push and card payments</li><li>An operations admin for bookings, vehicles, payments and customers</li></ul><h2>The result</h2><p>Bookings and payments now happen in one flow, and the team sees the day\'s pick-ups and returns at a glance.</p>',
 ]);
 echo "Portfolio: ok\n";
 
@@ -168,7 +196,18 @@ $addedR = 0;
 foreach (require BASE_PATH . '/database/seeds/redirects.php' as $from => $to) {
     $addedR += $redirects->insertIgnore($from, $to, 'Old site URL');
 }
-echo "Redirects: $addedR added\n";
+// Seeded redirects whose target changed in the 2026-12 redesign; updated only if never edited in the admin.
+$retargeted = 0;
+foreach ([
+    '/services/business-email-setup' => ['/website-design', '/services/business-email-setup-kenya'],
+    '/services/it-support' => ['/services', '/it-support'],
+    '/services/computer-repair' => ['/services', '/it-support'],
+    '/services/networking' => ['/services', '/it-support'],
+    '/services/wifi-networking' => ['/services', '/it-support'],
+] as $from => [$oldTo, $newTo]) {
+    $retargeted += $redirects->retarget($from, $oldTo, $newTo);
+}
+echo "Redirects: $addedR added, $retargeted retargeted\n";
 
 // ---- Saved replies (only when there are none, so your edits and deletions stay) ----
 $savedRepo = new App\Repositories\SavedReplyRepository();
@@ -178,6 +217,9 @@ if ($savedRepo->count() === 0) {
     }
     echo "Saved replies: added starters (edit them in Admin → Saved replies)\n";
 }
+
+// Seeded content shows on cached public pages, so clear them.
+\App\Core\PageCache::flush();
 
 $admins = (int) $db->query("SELECT COUNT(*) FROM users")->fetchColumn();
 echo $admins ? "Done.\n" : "Done. Now create your login:  php bin/create-admin.php \"Albert Masinde\" you@example.com\n";

@@ -16,11 +16,15 @@ final class HomeController extends Controller
     {
         $services = new ServiceRepository();
         $all = $services->published();
-        $grouped = ['website' => [], 'system' => [], 'compliance' => [], 'bundle' => [], 'addon' => []];
+        $grouped = ['it' => [], 'system' => [], 'website' => [], 'compliance' => [], 'bundle' => [], 'addon' => []];
         foreach ($all as $s) {
             $grouped[$s['category']][] = $s;
         }
-        $projects = (new ProjectRepository())->published(3, true) ?: (new ProjectRepository())->published(3);
+        // Featured projects first, then the rest, for the auto-advancing showcase
+        $projectRepo = new ProjectRepository();
+        $featured = $projectRepo->published(8, true);
+        $ids = array_column($featured, 'id');
+        $projects = array_slice([...$featured, ...array_filter($projectRepo->published(12), static fn($p) => !in_array($p['id'], $ids, true))], 0, 8);
         $media = (new MediaRepository())->findMany(array_column($projects, 'image_id'));
         $faqs = (new FaqRepository())->published();
 
@@ -36,6 +40,8 @@ final class HomeController extends Controller
             'projects' => $projects,
             'media' => $media,
             'faqs' => $faqs,
+            'hubs' => ServiceController::hubs(),
+            'industries' => IndustryController::cards(),
         ]);
     }
 }

@@ -55,6 +55,12 @@ final class RedirectRepository extends Repository
         );
     }
 
+    /** Move a redirect to a new target, but only while it still points at $oldTo (an admin edit is kept). */
+    public function retarget(string $from, string $oldTo, string $newTo): int
+    {
+        return $this->run('UPDATE redirects SET to_path = ? WHERE from_path = ? AND to_path = ?', [$newTo, self::normalize($from), $oldTo]);
+    }
+
     public function insertIgnore(string $from, string $to, ?string $note = null): int
     {
         return $this->run('INSERT IGNORE INTO redirects (from_path, to_path, note) VALUES (?, ?, ?)', [self::normalize($from), $to, $note]);

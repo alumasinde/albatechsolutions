@@ -7,6 +7,7 @@ use App\Controllers\Controller;
 use App\Core\Response;
 use App\Core\Session;
 use App\Repositories\MediaRepository;
+use App\Repositories\ServiceCategoryRepository;
 use App\Repositories\ServiceRepository;
 use App\Services\CatalogService;
 use App\Services\SeoService;
@@ -14,7 +15,7 @@ use App\Services\SeoService;
 final class ServiceAdminController extends Controller
 {
     private const RULES = [
-        'category' => 'required|in:website,system,compliance,bundle,addon',
+        'category' => 'required|max:20',
         'name' => 'required|max:150',
         'h1' => 'max:150',
         'slug' => 'slug|max:160',
@@ -29,25 +30,28 @@ final class ServiceAdminController extends Controller
     public function index(): void
     {
         $this->authorize('content.manage');
+        $cats = (new ServiceCategoryRepository())->options();
         $cat = $this->request->query('category');
-        $rows = (new ServiceRepository())->adminList(in_array($cat, ['website', 'system', 'compliance', 'bundle', 'addon'], true) ? $cat : null, (string) $this->request->query('q', ''));
+        $cat = is_string($cat) && isset($cats[$cat]) ? $cat : null;
+        $rows = (new ServiceRepository())->adminList($cat, (string) $this->request->query('q', ''));
         foreach ($rows as &$r) {
             $audit = SeoService::audit($r);
             $r['seo_score'] = (int) round(count(array_filter($audit, static fn($a) => $a['ok'])) / count($audit) * 100);
         }
-        $this->view('admin/services/index.twig', ['rows' => $rows, 'category' => $cat]);
+        $this->view('admin/services/index.twig', ['rows' => $rows, 'category' => $cat, 'categories' => $cats]);
     }
 
     public function create(): void
     {
         $this->authorize('content.manage');
-        $this->view('admin/services/form.twig', ['item' => ['is_published' => 1, 'category' => $this->request->query('category', 'website')], 'audit' => [], 'image' => null]);
+        $this->view('admin/services/form.twig', ['item' => ['is_published' => 1, 'category' => $this->request->query('category', 'website')], 'audit' => [], 'image' => null, 'categories' => (new ServiceCategoryRepository())->options()]);
     }
 
     public function store(): void
     {
         $this->authorize('content.manage');
         $data = $this->validate(self::RULES, '/admin/services/create');
+        $this->checkCategory($data, '/admin/services/create');
         try {
             $id = (new CatalogService())->saveService($data, $this->request->file('image'));
         } catch (\RuntimeException $e) {
@@ -67,7 +71,7 @@ final class ServiceAdminController extends Controller
             Response::abort(404);
         }
         $media = $item['image_id'] ? ((new MediaRepository())->findMany([$item['image_id']])[$item['image_id']] ?? null) : null;
-        $this->view('admin/services/form.twig', ['item' => $item, 'audit' => SeoService::audit($item), 'image' => $media]);
+        $this->view('admin/services/form.twig', ['item' => $item, 'audit' => SeoService::audit($item), 'image' => $media, 'categories' => (new ServiceCategoryRepository())->options()]);
     }
 
     public function update(string $id): void
@@ -77,6 +81,7 @@ final class ServiceAdminController extends Controller
             Response::abort(404);
         }
         $data = $this->validate(self::RULES, "/admin/services/$id/edit");
+        $this->checkCategory($data, "/admin/services/$id/edit");
         try {
             (new CatalogService())->saveService($data, $this->request->file('image'), (int) $id);
         } catch (\RuntimeException $e) {
@@ -93,5 +98,15 @@ final class ServiceAdminController extends Controller
         (new ServiceRepository())->softDelete((int) $id);
         $this->flash('success', 'Service deleted. If the page had Google traffic, add a redirect under Redirects.');
         $this->redirect('/admin/services');
+    }
+
+    /** The category must be a row in the service_categories lookup table. */
+    private function checkCategory(array $data, string $back): void
+    {
+        if (!(new ServiceCategoryRepository())->exists((string) ($data['category'] ?? ''))) {
+            Session::withOld($data, ['category' => 'Pick a category from the list.']);
+            $this->flash('error', 'Please fix the highlighted fields.');
+            $this->redirect($back);
+        }
     }
 }

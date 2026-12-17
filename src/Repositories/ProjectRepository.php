@@ -7,7 +7,7 @@ final class ProjectRepository extends Repository
 {
     protected string $table = 'projects';
     protected array $fillable = [
-        'title', 'slug', 'client_name', 'industry', 'location', 'summary', 'body', 'highlights', 'live_url',
+        'title', 'slug', 'client_name', 'industry', 'location', 'summary', 'body', 'problem', 'solution', 'results', 'highlights', 'live_url',
         'service_id', 'image_id', 'meta_title', 'meta_description', 'sort_order', 'is_featured', 'is_published',
     ];
 
@@ -32,6 +32,19 @@ final class ProjectRepository extends Repository
     public function forService(int $serviceId, int $limit = 3): array
     {
         return $this->many('SELECT * FROM projects WHERE service_id = ? AND is_published = 1 AND deleted_at IS NULL ORDER BY sort_order LIMIT ' . (int) $limit, [$serviceId]);
+    }
+
+    /** Published case studies whose industry contains any of the given words. */
+    public function forIndustries(array $words, int $limit = 6): array
+    {
+        if (!$words) {
+            return [];
+        }
+        $where = implode(' OR ', array_fill(0, count($words), 'LOWER(industry) LIKE ?'));
+        return $this->many(
+            "SELECT * FROM projects WHERE is_published = 1 AND deleted_at IS NULL AND ($where) ORDER BY sort_order, id DESC LIMIT " . (int) $limit,
+            array_map(static fn($w) => '%' . strtolower($w) . '%', $words)
+        );
     }
 
     public function adminList(): array

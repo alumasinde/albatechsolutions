@@ -68,6 +68,23 @@
   .snap-row.cols-4 { grid-template-columns: repeat(2, 1fr); }
 }
 @media (min-width: 1024px) { .snap-row.cols-4 { grid-template-columns: repeat(4, 1fr); } }
+/* .scroller keeps the row sliding on every screen (projects showcase); cards peek at the edge */
+.snap-row { scroll-padding-left: 16px; scroll-behavior: smooth; }
+@media (min-width: 768px) {
+  .snap-row.scroller { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: calc((100% - 14px) / 2.15); overflow-x: auto; padding: 6px 0 18px; scroll-padding-left: 0; }
+}
+@media (min-width: 1024px) { .snap-row.scroller { grid-auto-columns: calc((100% - 28px) / 3.1); } }
+.carousel-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 4px; }
+.carousel-bar[hidden] { display: none; }
+.carousel-dots { display: flex; flex-wrap: wrap; gap: 6px; }
+.carousel-dot { width: 8px; height: 8px; border-radius: 9999px; background: #E2E9EB; transition: width .2s, background-color .2s; }
+.carousel-dot[aria-current="true"] { width: 22px; background: #078B9A; }
+.carousel-btn { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 9999px; border: 1px solid #E2E9EB; background: #fff; color: #172126; }
+.carousel-btn:hover { border-color: #078B9A; color: #066F7B; }
+.carousel-btn:disabled { opacity: .4; cursor: default; }
+.on-dark .carousel-dot { background: rgba(255,255,255,.25); }
+.on-dark .carousel-dot[aria-current="true"] { background: #F7B93E; }
+.on-dark .carousel-btn { background: transparent; border-color: rgba(255,255,255,.25); color: #fff; }
 
 .hero-glow { position: absolute; right: -180px; bottom: -220px; width: 620px; height: 620px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, rgba(7,139,154,.35), rgba(7,139,154,0) 65%); pointer-events: none; }
 .type-caret { display: inline-block; width: 3px; height: .95em; margin-left: 3px; background: #F7B93E; vertical-align: -0.1em; animation: blink 1s steps(1) infinite; }
@@ -76,4 +93,4 @@ details > summary { list-style: none; cursor: pointer; }
 details > summary::-webkit-details-marker { display: none; }
 details[open] .faq-icon { transform: rotate(45deg); }
 .faq-icon { transition: transform .15s; }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .type-caret { animation: none; } * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { html, .snap-row { scroll-behavior: auto; } .type-caret { animation: none; } * { transition: none !important; } }

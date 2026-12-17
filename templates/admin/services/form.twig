@@ -14,7 +14,7 @@
       <h2 class="font-bold">Basics</h2>
       <div class="grid sm:grid-cols-2 gap-4">
         {{ ui.input('name', 'Service name', v.name ?? '', e|merge({required: true, max: 150, attrs: 'data-seo-name'})) }}
-        {{ ui.select('category', 'Category', v.category ?? 'website', {website: 'Website', system: 'Business system', compliance: 'KRA & registration', bundle: 'Bundle (e.g. Launch Kit)', addon: 'Add-on (no page)'}) }}
+        {{ ui.select('category', 'Category', v.category ?? 'website', categories|map((n, k) => k == 'addon' ? n ~ ' (no page)' : (k == 'bundle' ? n ~ ' (e.g. Launch Kit)' : n))) }}
       </div>
       {{ ui.input('tagline', 'Small label above the name', v.tagline ?? '', e|merge({max: 120, help: 'e.g. "For most SMEs" or "Car hire · salons · clinics"'})) }}
       {{ ui.textarea('summary', 'Short summary (shown on cards)', v.summary ?? '', e|merge({required: true, max: 300, rows: 2})) }}
@@ -82,7 +82,7 @@
       <div>
         <p class="field-label">Icon</p>
         <div class="grid grid-cols-6 gap-2">
-          {% for key, label in {'monitor': 'Monitor', 'zap': 'Zap', 'cart': 'Cart', 'refresh': 'Refresh', 'calendar': 'Calendar', 'building': 'Building', 'receipt': 'Receipt', 'code': 'Code', 'file-text': 'File text', 'id-card': 'Id card', 'file-check': 'File check', 'briefcase': 'Briefcase', 'folder-check': 'Folder check', 'landmark': 'Landmark', 'user-file': 'User file', 'rocket': 'Rocket', 'globe': 'Globe', 'map-pin': 'Map pin', 'search': 'Search', 'shield': 'Shield', 'sparkles': 'Sparkles'} %}
+          {% for key, label in {'monitor': 'Monitor', 'zap': 'Zap', 'cart': 'Cart', 'refresh': 'Refresh', 'calendar': 'Calendar', 'building': 'Building', 'receipt': 'Receipt', 'code': 'Code', 'file-text': 'File text', 'id-card': 'Id card', 'file-check': 'File check', 'briefcase': 'Briefcase', 'folder-check': 'Folder check', 'landmark': 'Landmark', 'user-file': 'User file', 'rocket': 'Rocket', 'globe': 'Globe', 'map-pin': 'Map pin', 'search': 'Search', 'shield': 'Shield', 'sparkles': 'Sparkles', 'mail': 'Mail', 'database': 'Backup', 'activity': 'Health check', 'wrench': 'Maintenance', 'message': 'Chat', 'headset': 'Support', 'wifi': 'Network', 'utensils': 'Restaurant', 'store': 'Shop'} %}
             <label class="cursor-pointer" title="{{ label }}">
               <input type="radio" name="icon" value="{{ key }}" class="peer sr-only" {{ (v.name is defined ? service_icon(v) : (v.icon ?? '')) == key ? 'checked' }}>
               <span class="grid place-items-center h-11 rounded-lg border border-line text-ink-500 peer-checked:border-teal peer-checked:bg-teal-50 peer-checked:text-teal-700 hover:border-teal">{{ icon.svc(key, 'w-5 h-5') }}</span>

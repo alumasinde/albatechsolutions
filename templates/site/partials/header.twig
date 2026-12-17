@@ -1,30 +1,43 @@
 {% import 'site/partials/icons.twig' as icon %}
 {% set nav = [
-  {href: '/website-design', label: 'Websites'},
+  {href: '/it-support', label: 'IT support'},
   {href: '/business-systems', label: 'Business systems'},
-  {href: '/kra-services', label: 'KRA & registration'},
+  {href: '/industries', label: 'Industries'},
   {href: '/work', label: 'Our work'},
-  {href: '/guides', label: 'Guides'},
-  {href: '/tools', label: 'Tools'},
+  {href: '/website-design', label: 'Websites'},
+  {href: '/kra-services', label: 'KRA & eTIMS'},
   {href: '/contact', label: 'Contact'}
 ] %}
 <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-line">
   <div class="wrap h-[68px] flex items-center justify-between gap-4">
     {% include 'site/partials/brand.twig' %}
-    <nav class="hidden lg:flex items-center gap-7 text-[15px] font-medium text-ink-700" aria-label="Main">
+    <nav class="hidden lg:flex items-center gap-5 xl:gap-7 text-[14.5px] xl:text-[15px] font-medium text-ink-700" aria-label="Main">
       {% for item in nav %}
-        <a href="{{ item.href }}" class="hover:text-teal {{ current_path starts with item.href ? 'text-teal' : '' }}" {% if current_path starts with item.href %}aria-current="page"{% endif %}>{{ item.label }}</a>
+        <a href="{{ item.href }}" class="whitespace-nowrap hover:text-teal {{ current_path starts with item.href ? 'text-teal' : '' }}" {% if current_path starts with item.href %}aria-current="page"{% endif %}>{{ item.label }}</a>
       {% endfor %}
     </nav>
     <div class="flex items-center gap-2">
-      <a href="{{ wa_link('Hi AlbaTech, I would like help with: ') }}" class="hidden sm:inline-flex btn-amber btn-sm" data-track="wa_header" rel="noopener">{{ icon.wa('w-4 h-4') }} WhatsApp us</a>
+      <a href="{{ wa_link('Hi AlbaTech, I would like help with: ') }}" class="hidden sm:inline-flex btn-amber btn-sm whitespace-nowrap" data-track="wa_header" rel="noopener">{{ icon.wa('w-4 h-4') }}<span class="lg:hidden xl:inline">WhatsApp us</span><span class="hidden lg:inline xl:hidden">Chat</span></a>
       <button type="button" data-menu-toggle class="lg:hidden p-2 rounded-lg hover:bg-mist" aria-expanded="false" aria-controls="mobileNav" aria-label="Open menu">
         <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
     </div>
   </div>
-  <nav id="mobileNav" class="hidden lg:hidden border-t border-line bg-white px-4 pb-4 font-medium" aria-label="Mobile">
-    {% for item in nav %}<a href="{{ item.href }}" class="block py-3 border-b border-line last:border-0">{{ item.label }}</a>{% endfor %}
-    <a href="{{ wa_link('Hi AlbaTech, I would like help with: ') }}" class="mt-3 w-full btn-amber" rel="noopener" data-track="wa_mobile_nav">{{ icon.wa() }} WhatsApp us</a>
+  <nav id="mobileNav" class="hidden lg:hidden border-t border-line bg-white px-4 pb-4 font-medium max-h-[calc(100vh-68px)] overflow-y-auto" aria-label="Mobile">
+    <p class="pt-4 pb-1 text-xs font-bold uppercase tracking-wider text-ink-300">What we do</p>
+    {% for item in [
+      {href: '/it-support', label: 'IT support', note: 'Maintenance, email, backups, health check', icon: 'headset'},
+      {href: '/business-systems', label: 'Business systems', note: 'Booking, POS, rental, WhatsApp, helpdesk', icon: 'code'},
+      {href: '/website-design', label: 'Websites', note: 'New sites, online shops, rescue and redesign', icon: 'monitor'},
+      {href: '/kra-services', label: 'KRA & eTIMS', note: 'Returns, PINs, eTIMS, registration', icon: 'file-text'}
+    ] %}
+      <a href="{{ item.href }}" class="flex items-center gap-3 py-3 border-b border-line">{{ icon.tile(item.icon, 'teal', 'w-9 h-9') }}<span><span class="block">{{ item.label }}</span><span class="block text-xs font-normal text-ink-500">{{ item.note }}</span></span></a>
+    {% endfor %}
+    <div class="grid grid-cols-2 gap-x-4">
+      {% for item in [{href: '/industries', label: 'Industries'}, {href: '/work', label: 'Our work'}, {href: '/about', label: 'About'}, {href: '/contact', label: 'Contact'}, {href: '/guides', label: 'Guides'}, {href: '/tools', label: 'Free tools'}] %}
+        <a href="{{ item.href }}" class="block py-3 border-b border-line">{{ item.label }}</a>
+      {% endfor %}
+    </div>
+    <a href="{{ wa_link('Hi AlbaTech, I would like help with: ') }}" class="mt-4 w-full btn-amber" rel="noopener" data-track="wa_mobile_nav">{{ icon.wa() }} WhatsApp us</a>
   </nav>
 </header>

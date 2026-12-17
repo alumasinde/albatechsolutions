@@ -1,0 +1,65 @@
+{% extends 'site/layout.twig' %}
+{% import 'site/partials/cards.twig' as cards %}
+{% import 'site/partials/icons.twig' as icon %}
+{% set i = industry %}
+
+{% block content %}
+<section class="relative overflow-hidden bg-ink text-white">
+  <div class="hero-glow" aria-hidden="true"></div>
+  <div class="relative wrap py-12 md:py-20">
+    {% include 'site/partials/breadcrumbs.twig' with {crumbs: {'Home': '/', 'Industries': '/industries', (i.name): '/industries/' ~ slug}} %}
+    <p class="mt-6 flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-amber">{{ icon.svc(i.icon, 'w-5 h-5') }} {{ i.name }}</p>
+    <h1 class="mt-2 text-3xl md:text-5xl font-bold max-w-3xl leading-tight">{{ i.h1 }}</h1>
+    <p class="mt-4 text-white/75 text-[17px] max-w-2xl leading-relaxed">{{ i.intro }}</p>
+    <div class="mt-8 flex flex-col sm:flex-row gap-3">
+      <a href="{{ wa_link('Hi AlbaTech, I run a business in ' ~ i.name|lower ~ ' and need help with: ') }}" class="btn-amber px-6 py-4" data-track="wa_industry_{{ slug }}" rel="noopener">{{ icon.wa() }} Talk to us on WhatsApp</a>
+      <a href="#services" class="btn-ghost-light px-6 py-4">See what we do</a>
+    </div>
+  </div>
+</section>
+
+{% if i.problems is not empty %}
+<section class="bg-mist border-b border-line">
+  <div class="wrap py-12 md:py-16">
+    <h2 class="h2">Problems we fix for {{ i.name|lower }}</h2>
+    <div class="mt-6" data-carousel data-label="problem">
+      <div class="snap-row cols-4">{% for p in i.problems %}{{ cards.problem(p) }}{% endfor %}</div>
+      {{ cards.carousel_bar('problem') }}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if services is not empty %}
+<section id="services" class="wrap py-16 md:py-20">
+  <h2 class="h2">What we set up for you</h2>
+  <div class="mt-8" data-carousel data-label="service">
+    <div class="snap-row cols-3">{% for s in services %}{{ s.category == 'system' ? cards.system(s) : cards.product(s) }}{% endfor %}</div>
+    {{ cards.carousel_bar('service') }}
+  </div>
+</section>
+{% endif %}
+
+{% if projects is not empty %}
+<section class="bg-mist border-y border-line">
+  <div class="wrap py-14 md:py-20">
+    <h2 class="h2">Our work in {{ i.name|lower }}</h2>
+    <div class="mt-8">{{ cards.showcase(projects, media) }}</div>
+  </div>
+</section>
+{% endif %}
+
+{% include 'site/partials/faq.twig' with {faq_title: 'Questions from ' ~ i.name|lower} %}
+
+{% if others is not empty %}
+<section class="wrap pb-14">
+  <p class="font-bold">Other industries</p>
+  <div class="mt-3 flex flex-wrap gap-2">
+    {% for o in others %}<a href="/industries/{{ o.slug }}" class="btn-ghost btn-sm">{{ o.name }}</a>{% endfor %}
+    <a href="/industries" class="btn-ghost btn-sm">All industries</a>
+  </div>
+</section>
+{% endif %}
+
+{% include 'site/partials/cta.twig' with {cta_message: 'Hi AlbaTech, I run a business in ' ~ i.name|lower ~ ' and need help with: '} %}
+{% endblock %}

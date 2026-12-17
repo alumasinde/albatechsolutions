@@ -6,6 +6,126 @@ declare(strict_types=1);
  * Prices are starting points, edit them in Admin → Services.
  */
 return [
+    // ---------------- IT support ----------------
+    [
+        'category' => 'it', 'sort_order' => 10, 'icon' => 'wrench', 'badge' => 'Most chosen', 'is_featured' => 1,
+        'name' => 'Website Maintenance', 'slug' => 'website-maintenance-kenya', 'tagline' => 'Monthly care',
+        'h1' => 'Website Maintenance in Kenya: Updates, Backups and Small Changes Every Month',
+        'focus_keyword' => 'website maintenance Kenya',
+        'summary' => 'We keep your website online, backed up, updated and secure, and make the small changes you ask for each month.',
+        'price_from' => 3000, 'price_suffix' => '/ month', 'timeline' => 'Starts this week', 'cta_label' => 'Ask about maintenance',
+        'wa_message' => "Hi AlbaTech, I'd like monthly maintenance for my website: ",
+        'meta_title' => 'Website Maintenance in Kenya: From KES 3,000 a Month',
+        'meta_description' => 'Website maintenance in Kenya: backups, updates, security fixes, hosting checks and small content changes every month. From KES 3,000 a month, any platform.',
+        'features' => "Regular backups you can restore from\nSoftware, theme and plugin updates\nSSL and domain renewal reminders\nSmall text, price and photo changes\nA quick check when something looks broken\nOne WhatsApp number to report problems",
+        'audience' => 'Businesses whose website was built once and then left alone',
+        'steps' => "Send your link: Share your website address and what it runs on.\nFirst check: We look at backups, updates, security and speed, and fix anything urgent.\nMonthly care: Backups, updates and your small changes happen every month.\nOne number for problems: WhatsApp us when something looks wrong and we look into it.",
+        'requirements' => "Your website address\nHosting and domain login details (or we help you find them)\nWho at your business sends change requests",
+        'body' => <<<'HTML'
+<p><strong>Website maintenance in Kenya</strong> is the work nobody sees until it is missing: backups, updates, renewals and the small changes a business needs every month. Most websites are built once and then left alone until something breaks, a domain expires or Google starts showing a "Not secure" warning.</p>
+<h2>What we look after</h2>
+<ul>
+<li>Backups of your files and database, kept somewhere other than your hosting</li>
+<li>Updates to WordPress, themes and plugins, or to your custom code</li>
+<li>SSL certificates and domain renewals, so your site does not go offline by surprise</li>
+<li>Contact forms and WhatsApp buttons, checked so enquiries keep reaching you</li>
+<li>Small changes: new prices, photos, staff, opening hours or a short new section</li>
+</ul>
+<h2>Any website, not only ours</h2>
+<p>We maintain sites we built and sites built by someone else, including WordPress, plain HTML and PHP sites. On the first check we tell you plainly what state the site is in and what we would fix first.</p>
+<h2>When the site needs more than maintenance</h2>
+<p>If the site is very slow, broken on phones or not bringing enquiries, monthly care will not fix that on its own. See <a href="/services/website-redesign-kenya">website rescue and redesign</a> for that kind of work.</p>
+<h2>Price</h2>
+<p>Maintenance starts at KES 3,000 a month for a small business website. Larger sites, online shops and systems are quoted after the first check.</p>
+HTML,
+    ],
+    [
+        'category' => 'it', 'sort_order' => 20, 'icon' => 'mail', 'badge' => null, 'is_featured' => 0,
+        'name' => 'Business Email Setup', 'slug' => 'business-email-setup-kenya', 'tagline' => 'you@yourbusiness.co.ke',
+        'h1' => 'Business Email Setup in Kenya: Professional Email on Your Own Domain',
+        'focus_keyword' => 'business email setup Kenya',
+        'summary' => 'Email on your own domain, set up on every phone and computer, with old mail moved across and spam kept out.',
+        'price_from' => null, 'price_label' => 'Quoted per mailbox', 'timeline' => 'Usually 1–3 days', 'cta_label' => 'Ask about business email',
+        'wa_message' => "Hi AlbaTech, I need business email for my company.",
+        'meta_title' => 'Business Email Setup in Kenya on Your Own .co.ke Domain',
+        'meta_description' => 'Business email setup in Kenya: mailboxes on your own domain, set up on phones and laptops, old Gmail or Yahoo mail moved across, and spam and spoofing protection.',
+        'features' => "Mailboxes on your own domain\nSet up on staff phones and computers\nOld mail and contacts moved across\nSPF, DKIM and DMARC so your mail lands in inboxes\nShared addresses like info@ and accounts@\nA short guide for your staff",
+        'audience' => 'Businesses still using Gmail or Yahoo addresses for customers and suppliers',
+        'steps' => "Tell us who needs email: List the people and shared addresses you need.\nPick the right option: Hosting email, Google Workspace or Microsoft 365, based on your budget and how you work.\nSet up and move mail: We create the mailboxes, connect your domain and move old mail across.\nSet up devices: Every phone and computer is connected and tested before we leave.",
+        'requirements' => "Your domain name (or we help you register one)\nA list of staff and the addresses they need\nLogins for any old email you want moved across",
+        'body' => <<<'HTML'
+<p><strong>Business email setup in Kenya</strong> gives your team addresses on your own domain, like accounts@yourbusiness.co.ke, instead of personal Gmail or Yahoo accounts. Customers trust it more, and when a staff member leaves, the mailbox and its history stay with the business.</p>
+<h2>What we set up</h2>
+<ul>
+<li>Mailboxes for each person and shared addresses such as info@ and sales@</li>
+<li>Email on staff phones, laptops and desktop computers</li>
+<li>Old emails and contacts moved across from Gmail, Yahoo or an old host</li>
+<li>SPF, DKIM and DMARC records, so your mail lands in inboxes and others cannot easily fake your address</li>
+</ul>
+<h2>Which email option suits you</h2>
+<p>Email that comes with your hosting is the cheapest and fine for a few people. Google Workspace or Microsoft 365 cost more per person but add shared calendars, file storage and stronger spam filtering. We explain the difference in plain terms and set up whichever fits.</p>
+<h2>Email that stops working</h2>
+<p>If mail is bouncing, landing in spam or your mailbox is full, we find the cause and fix it. That is often a missing DNS record or an old hosting plan.</p>
+HTML,
+    ],
+    [
+        'category' => 'it', 'sort_order' => 30, 'icon' => 'database', 'badge' => null, 'is_featured' => 0,
+        'name' => 'Data Backup', 'slug' => 'data-backup-nairobi', 'tagline' => 'Before you need it',
+        'h1' => 'Data Backup in Nairobi for Small Businesses',
+        'focus_keyword' => 'data backup Nairobi',
+        'summary' => 'Automatic backups of your office computers, accounts and system data, with a tested way to get them back.',
+        'price_from' => null, 'price_label' => 'Quoted after a short check', 'timeline' => 'Usually within a week', 'cta_label' => 'Ask about backups',
+        'wa_message' => "Hi AlbaTech, I'd like to set up backups for my business.",
+        'meta_title' => 'Data Backup in Nairobi for Small Businesses | AlbaTech',
+        'meta_description' => 'Data backup in Nairobi for small businesses: automatic backups of computers, accounts data and systems to the cloud and a local drive, with restores tested.',
+        'features' => "Automatic daily backups\nOne copy in the cloud, one in the office\nAccounting, POS and system databases included\nRestores tested, not just assumed\nAlerts when a backup fails",
+        'audience' => 'Offices, shops, hotels and clinics that keep records on one or two computers',
+        'steps' => "Find what matters: We list the computers, folders and databases you cannot afford to lose.\nSet up backups: Automatic backups go to the cloud and to a drive in your office.\nTest a restore: We bring files back from the backup to prove it works.\nKeep it working: You get alerts if a backup fails, and we check it regularly.",
+        'requirements' => "Access to the computers and systems to back up\nAn idea of how much data you keep\nWho should get backup alerts",
+        'body' => <<<'HTML'
+<p>Most small businesses only think about <strong>data backup</strong> after a laptop is stolen, a hard drive fails or a computer gets ransomware. By then, years of invoices, customer records and photos can be gone. We set up backups in Nairobi offices, shops and hotels so that one bad day does not become a lost business.</p>
+<h2>What we back up</h2>
+<ul>
+<li>Office computers: documents, desktop folders and email</li>
+<li>Accounting and POS data, including the database behind them</li>
+<li>Websites and web systems</li>
+<li>Shared folders on a server or network drive</li>
+</ul>
+<h2>Two copies, one tested restore</h2>
+<p>We keep one copy in the cloud and one on a drive in your office, so a fire, theft or ransomware attack does not take both. A backup you have never restored is a guess, so we test a restore when we set it up.</p>
+<h2>Outside Nairobi</h2>
+<p>Much of the setup can be done remotely. Where we need to be on site, we agree a visit with you first.</p>
+HTML,
+    ],
+    [
+        'category' => 'it', 'sort_order' => 40, 'icon' => 'activity', 'badge' => null, 'is_featured' => 0,
+        'name' => 'IT Health Check', 'slug' => 'it-health-check', 'tagline' => 'Start here',
+        'h1' => 'IT Health Check for Small Businesses in Nairobi',
+        'focus_keyword' => 'IT health check',
+        'summary' => 'We review your computers, Wi-Fi, email, backups and website, then give you a plain list of what to fix first.',
+        'price_from' => null, 'price_label' => 'Fixed price, quoted first', 'timeline' => 'Report within a few days', 'cta_label' => 'Book an IT health check',
+        'wa_message' => "Hi AlbaTech, I'd like to book an IT health check.",
+        'meta_title' => 'IT Health Check for Small Businesses in Nairobi',
+        'meta_description' => 'An IT health check for Nairobi small businesses: computers, Wi-Fi, email, backups, passwords and website reviewed, with a plain list of what to fix first.',
+        'features' => "Computers, Wi-Fi and printers reviewed\nEmail, passwords and accounts checked\nBackups found and tested\nWebsite and domain renewals checked\nA short written report, most urgent first",
+        'audience' => 'Owners who are not sure what state their IT is in',
+        'steps' => "Book a time: Agree a visit or a remote session.\nWe look around: Computers, network, email, backups, accounts and website.\nYou get a report: A short list in plain words, most urgent first, with a quote for each fix.\nYou decide: Fix things yourself, with us, or not at all.",
+        'requirements' => "Someone who knows the office computers and passwords\nAbout two hours of access for a small office\nAny past IT invoices or notes, if you have them",
+        'body' => <<<'HTML'
+<p>An <strong>IT health check</strong> is a short review of the technology your business runs on, done by someone who has supported offices and hotels day to day. You get a clear picture of what is fine, what is at risk and what to fix first, without being sold things you do not need.</p>
+<h2>What we check</h2>
+<ul>
+<li>Computers: age, updates, antivirus and disk health</li>
+<li>Wi-Fi and network: coverage, guest access and who has the router password</li>
+<li>Email and accounts: shared passwords, ex-staff who still have access</li>
+<li>Backups: whether they exist, and whether they work</li>
+<li>Website and domain: renewals, security warnings and contact forms</li>
+</ul>
+<h2>What you get</h2>
+<p>A short written report in plain language, ordered from most urgent to least, with a quote for any fix you want us to do. You are free to use it with your own IT person.</p>
+HTML,
+    ],
+
     // ---------------- Websites ----------------
     [
         'category' => 'website', 'sort_order' => 10, 'icon' => 'zap', 'badge' => null, 'is_featured' => 0,
@@ -48,7 +168,7 @@ return [
     ],
     [
         'category' => 'website', 'sort_order' => 40, 'icon' => 'refresh', 'badge' => null, 'is_featured' => 0,
-        'name' => 'Website Redesign & Speed Fix', 'slug' => 'website-redesign-kenya', 'tagline' => 'Already have one?',
+        'name' => 'Website Rescue & Redesign', 'slug' => 'website-redesign-kenya', 'tagline' => 'Slow, broken or outdated?',
         'focus_keyword' => 'website redesign Kenya',
         'summary' => 'Slow, outdated or not bringing enquiries? We rebuild it to load fast and convert visitors.',
         'price_from' => 25000, 'price_label' => null, 'timeline' => 'Free audit first', 'cta_label' => 'Get a free website audit',
@@ -114,6 +234,64 @@ return [
         'body' => '<p>Sometimes no ready-made app fits. Our <strong>custom software in Kenya</strong> service turns the spreadsheets, notebooks and WhatsApp groups your team juggles into one simple web system, accessible on any phone or computer.</p><h2>Typical projects</h2><ul><li>Order and delivery tracking for distributors</li><li>Member contributions and loans for chamas and SACCOs</li><li>Approval workflows for purchases and leave</li><li>Client and job tracking for service teams</li></ul><h2>How we keep it affordable</h2><p>We start with the one process that wastes the most time, build that first, and get your team using it within weeks. Further modules are added in stages, so you only pay for what proves useful.</p><h2>Start with a conversation</h2><p>Describe how the work flows today on WhatsApp or a short call. We will map it, suggest what to automate first, and send a fixed quote for stage one.</p>',
     ],
 
+    [
+        'category' => 'system', 'sort_order' => 50, 'icon' => 'message', 'is_featured' => 0,
+        'name' => 'WhatsApp Business Automation', 'slug' => 'whatsapp-business-automation-kenya', 'tagline' => 'Answer faster, lose fewer leads',
+        'h1' => 'WhatsApp Business Automation in Kenya: Replies, Orders and a Shared Inbox',
+        'focus_keyword' => 'WhatsApp Business automation Kenya',
+        'summary' => 'Instant replies, a shared team inbox, order and booking alerts, and follow-ups, on the official WhatsApp Business API.',
+        'price_from' => null, 'price_label' => 'Quoted per setup', 'timeline' => 'Usually 1–2 weeks', 'cta_label' => 'Book a demo',
+        'wa_message' => "Hi AlbaTech, I'd like to automate our WhatsApp Business.",
+        'meta_title' => 'WhatsApp Business Automation in Kenya | AlbaTech',
+        'meta_description' => 'WhatsApp Business automation in Kenya: official API setup, instant and after-hours replies, a shared team inbox, order and booking alerts and follow-ups.',
+        'features' => "Official WhatsApp Business API setup\nInstant and after-hours auto-replies\nShared inbox so several staff can answer\nSaved replies for common questions\nOrder, booking and payment alerts\nEvery chat kept with the customer's history",
+        'audience' => 'Businesses where most enquiries arrive on WhatsApp',
+        'steps' => "See your chats: We look at what customers ask most and where replies get delayed.\nSet up the API: We connect your number to the official WhatsApp Business API with Meta.\nBuild the flows: Auto-replies, saved answers and alerts from your website or system.\nTrain your team: Staff learn the shared inbox and we adjust the replies after the first weeks.",
+        'requirements' => "The WhatsApp number you use for business\nAccess to your Facebook Business account (or we help you create one)\nYour most common customer questions and answers",
+        'body' => <<<'HTML'
+<p>For most Kenyan businesses, WhatsApp is where customers ask, order and complain. <strong>WhatsApp Business automation in Kenya</strong> stops enquiries getting lost on one staff member's phone: every chat lands in one shared inbox, customers get an answer straight away, and orders or bookings from your website arrive as WhatsApp alerts.</p>
+<h2>What it fixes</h2>
+<ul>
+<li>Enquiries missed because they came in after hours or while staff were busy</li>
+<li>One phone that only one person can answer</li>
+<li>Typing the same price list and directions many times a day</li>
+<li>No record of what was promised to which customer</li>
+</ul>
+<h2>Official API, not a hack</h2>
+<p>We set this up on the official WhatsApp Business API through Meta, which is the approved way to automate replies and connect several staff to one number. Meta charges for some message types, and we explain those costs before you commit.</p>
+<h2>Works with your website and systems</h2>
+<p>Website forms, bookings, online shop orders and M-Pesa payments can send a WhatsApp message to the customer and an alert to your team. See <a href="/services/booking-system-kenya">booking systems</a> and <a href="/services/ecommerce-website-kenya">online shops</a>.</p>
+HTML,
+    ],
+    [
+        'category' => 'system', 'sort_order' => 60, 'icon' => 'headset', 'is_featured' => 0,
+        'name' => 'Helpdesk System', 'slug' => 'helpdesk-system-kenya', 'tagline' => 'Every request tracked',
+        'h1' => 'Helpdesk System in Kenya: Track Every Request Until It Is Done',
+        'focus_keyword' => 'helpdesk system Kenya',
+        'summary' => 'Requests from customers, tenants or staff become tickets with an owner, a status and a deadline, so nothing is forgotten.',
+        'price_from' => null, 'price_label' => 'Quoted per project', 'timeline' => '2–4 weeks', 'cta_label' => 'Book a demo',
+        'wa_message' => "Hi AlbaTech, I'd like a demo of a helpdesk system.",
+        'meta_title' => 'Helpdesk System in Kenya for Support and Maintenance Teams',
+        'meta_description' => 'Helpdesk and ticketing system in Kenya: requests from email, WhatsApp and web forms become tickets with an owner, status and deadline, plus reports.',
+        'features' => "Tickets from email, WhatsApp and a web form\nEach ticket has an owner, status and deadline\nCustomers get updates without calling\nRoles and permissions for staff\nReports on response times and open work",
+        'audience' => 'Support teams, property managers, hotels, schools and service companies',
+        'steps' => "Map the requests: We list where requests come from and who handles them today.\nSet up the helpdesk: Categories, staff roles, deadlines and the messages customers receive.\nConnect your channels: Email, WhatsApp and a web form all create tickets.\nGo live: Your team works from the helpdesk and you see what is open at a glance.",
+        'requirements' => "The kinds of requests you get and who handles each\nThe email addresses and WhatsApp numbers requests arrive on\nHow quickly you want each kind answered",
+        'body' => <<<'HTML'
+<p>A <strong>helpdesk system</strong> turns requests scattered across phones, emails and notebooks into tickets your team can see and close. Each request gets an owner, a status and a deadline, so the customer is not chasing you and you are not guessing what is still open.</p>
+<h2>Who it suits</h2>
+<ul>
+<li>IT and support teams handling staff or client requests</li>
+<li>Property managers taking repair requests from tenants</li>
+<li>Hotels tracking guest and maintenance requests</li>
+<li>Service companies with field technicians</li>
+</ul>
+<h2>What your team gets</h2>
+<p>One list of open work, filtered by person, category or deadline. Requests can come in by email, WhatsApp or a form on your website, and customers get a message when their ticket is updated or closed.</p>
+<h2>What you see as the owner</h2>
+<p>How many requests came in, how long they took and where work piles up, so you can fix the process rather than chase people.</p>
+HTML,
+    ],
     // ---------------- Compliance ----------------
     [
         'category' => 'compliance', 'sort_order' => 10, 'icon' => 'file-text', 'is_featured' => 1,
@@ -227,5 +405,4 @@ return [
     ['icon' => 'globe', 'category' => 'addon', 'sort_order' => 10, 'name' => '.co.ke domain + hosting', 'slug' => 'addon-domain-hosting', 'summary' => 'Your .co.ke domain, fast SSD hosting, SSL and business email.', 'price_from' => 6500, 'price_suffix' => '/ year'],
     ['icon' => 'map-pin', 'category' => 'addon', 'sort_order' => 20, 'name' => 'Google Business Profile', 'slug' => 'addon-google-business-profile', 'summary' => 'Set up and verified so you appear on Google Maps.', 'price_from' => 4000, 'price_suffix' => 'one-off'],
     ['icon' => 'search', 'category' => 'addon', 'sort_order' => 30, 'name' => 'Local SEO setup', 'slug' => 'addon-local-seo', 'summary' => 'Keyword research, Search Console and local listings.', 'price_from' => 12000, 'price_suffix' => 'one-off'],
-    ['icon' => 'shield', 'category' => 'addon', 'sort_order' => 40, 'name' => 'Care plan', 'slug' => 'addon-care-plan', 'summary' => 'Hosting, backups, updates and small changes every month.', 'price_from' => 3000, 'price_suffix' => '/ month'],
 ];

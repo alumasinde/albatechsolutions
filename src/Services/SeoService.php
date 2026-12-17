@@ -53,10 +53,50 @@ final class SeoService
             'areaServed' => ['@type' => 'Country', 'name' => $s->get('service_area')],
             'priceRange' => 'KES',
         ];
+        // Local SEO details, added only once they are filled in under Admin → Settings
+        if ($street = trim((string) $s->get('address_street'))) {
+            $org['address']['streetAddress'] = $street;
+        }
+        if ($postal = trim((string) $s->get('postal_code'))) {
+            $org['address']['postalCode'] = $postal;
+        }
+        $lat = trim((string) $s->get('geo_lat'));
+        $lng = trim((string) $s->get('geo_lng'));
+        if (is_numeric($lat) && is_numeric($lng)) {
+            $org['geo'] = ['@type' => 'GeoCoordinates', 'latitude' => (float) $lat, 'longitude' => (float) $lng];
+        }
+        if ($gbp = trim((string) $s->get('gbp_url'))) {
+            $org['hasMap'] = $gbp;
+            $same[] = $gbp;
+        }
+        if ($hours = $this->openingHours()) {
+            $org['openingHoursSpecification'] = $hours;
+        }
+        if ($founder = trim((string) $s->get('founder_name'))) {
+            $org['founder'] = ['@type' => 'Person', 'name' => $founder];
+        }
         if ($same) {
-            $org['sameAs'] = $same;
+            $org['sameAs'] = array_values(array_unique($same));
         }
         return $org;
+    }
+
+    /** Opening hours from the same settings that drive the WhatsApp auto-reply. */
+    private function openingHours(): array
+    {
+        $names = [1 => 'Monday', 2 => 'Tuesday', 3 => 'Wednesday', 4 => 'Thursday', 5 => 'Friday', 6 => 'Saturday', 7 => 'Sunday'];
+        $days = array_values(array_filter(array_map('intval', explode(',', (string) $this->settings->get('hours_days'))), static fn($d) => isset($names[$d])));
+        $open = (string) $this->settings->get('hours_open');
+        $close = (string) $this->settings->get('hours_close');
+        if (!$days || !preg_match('/^\d{2}:\d{2}$/', $open) || !preg_match('/^\d{2}:\d{2}$/', $close)) {
+            return [];
+        }
+        return [[
+            '@type' => 'OpeningHoursSpecification',
+            'dayOfWeek' => array_map(static fn($d) => $names[$d], $days),
+            'opens' => $open,
+            'closes' => $close,
+        ]];
     }
 
     public function breadcrumbs(array $items): array

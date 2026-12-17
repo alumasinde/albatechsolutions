@@ -14,6 +14,85 @@
     nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { nav.classList.add('hidden'); toggle.setAttribute('aria-expanded', 'false'); }));
   }
 
+  // Carousels: any [data-carousel] wrapping a .snap-row gets dots and arrows while the row
+  // overflows (phones, or .scroller rows everywhere). data-autoplay="ms" advances it on its own,
+  // pausing on hover, focus, touch, a hidden tab, off-screen, and never with reduced motion.
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('[data-carousel]').forEach(root => {
+    const track = root.querySelector('.snap-row');
+    const bar = root.querySelector('.carousel-bar');
+    if (!track || !bar) return;
+    const dotsEl = bar.querySelector('.carousel-dots');
+    const prev = bar.querySelector('[data-prev]');
+    const next = bar.querySelector('[data-next]');
+    const label = root.dataset.label || 'item';
+    let stops = [], current = 0, timer = null, paused = false, visible = true, resumeAt = 0;
+
+    const measure = () => {
+      const items = Array.from(track.children);
+      if (!items.length) return;
+      const max = track.scrollWidth - track.clientWidth;
+      if (max < 4) { stops = []; bar.hidden = true; return; }
+      const base = track.getBoundingClientRect().left - track.scrollLeft;
+      const first = items[0].getBoundingClientRect().left - base;
+      const seen = new Set();
+      stops = [];
+      items.forEach(it => {
+        const pos = Math.min(Math.round(it.getBoundingClientRect().left - base - first), Math.round(max));
+        if (!seen.has(pos)) { seen.add(pos); stops.push(pos); }
+      });
+      bar.hidden = stops.length < 2;
+      dotsEl.innerHTML = '';
+      stops.forEach((pos, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'carousel-dot';
+        b.setAttribute('aria-label', `Show ${label} ${i + 1} of ${stops.length}`);
+        b.addEventListener('click', () => { go(i); hold(); });
+        dotsEl.appendChild(b);
+      });
+      sync();
+    };
+    const sync = () => {
+      if (!stops.length) return;
+      const x = track.scrollLeft;
+      let best = 0;
+      stops.forEach((pos, i) => { if (Math.abs(pos - x) < Math.abs(stops[best] - x)) best = i; });
+      current = best;
+      dotsEl.querySelectorAll('.carousel-dot').forEach((d, i) => d.setAttribute('aria-current', String(i === current)));
+      if (prev) prev.disabled = current === 0;
+      if (next) next.disabled = current === stops.length - 1;
+    };
+    const go = i => { if (stops.length) track.scrollTo({ left: stops[(i + stops.length) % stops.length], behavior: still ? 'auto' : 'smooth' }); };
+    const hold = (ms = 8000) => { resumeAt = Date.now() + ms; };
+
+    prev && prev.addEventListener('click', () => { go(current - 1); hold(); });
+    next && next.addEventListener('click', () => { go(current + 1); hold(); });
+    let raf = 0;
+    track.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(sync); }, { passive: true });
+    let rt = 0;
+    addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(measure, 150); });
+    measure();
+    addEventListener('load', measure);
+
+    const delay = parseInt(root.dataset.autoplay || '0', 10);
+    if (delay >= 2000 && !still) {
+      root.addEventListener('mouseenter', () => { paused = true; });
+      root.addEventListener('mouseleave', () => { paused = false; });
+      root.addEventListener('focusin', () => { paused = true; });
+      root.addEventListener('focusout', () => { paused = false; });
+      track.addEventListener('touchstart', () => hold(10000), { passive: true });
+      track.addEventListener('pointerdown', () => hold(10000));
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(es => { visible = es[0].isIntersecting; }, { threshold: 0.4 }).observe(track);
+      }
+      timer = setInterval(() => {
+        if (paused || !visible || document.hidden || Date.now() < resumeAt || stops.length < 2) return;
+        go(current + 1);
+      }, delay);
+    }
+  });
+
   // Hero typing words (skipped when the visitor prefers reduced motion)
   const typing = document.querySelector('[data-typing]');
   if (typing && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
